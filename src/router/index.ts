@@ -1,0 +1,215 @@
+import { createRouter, createWebHistory } from 'vue-router'
+import HomeView from '../views/HomeView.vue'
+
+const router = createRouter({
+  history: createWebHistory(import.meta.env.BASE_URL),
+  routes: [
+    {
+      path: '/',
+      name: 'home',
+      component: HomeView,
+      meta: {
+        layout: 'MainLayout',
+        requireAuth: true
+      }
+    },
+    {
+      path: '/pos',
+      name: 'pos',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      components: {
+        default: () => import('../views/POS/POSView.vue'),
+        menu: () => import('../components/MainMenu.vue'),
+        header: () => import('../components/MainAppBar.vue')
+      },
+      meta: {
+        layout: 'MainLayout',
+        requireAuth: true
+      }
+    },
+    {
+      path: '/stock',
+      name: 'stock',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      components: {
+        default: () => import('../views/Stock/StockView.vue'),
+        menu: () => import('../components/MainMenu.vue'),
+        header: () => import('../components/MainAppBar.vue')
+      },
+      meta: {
+        layout: 'MainLayout',
+        requireAuth: true
+      }
+    },
+    {
+      path: '/add-stock',
+      name: 'add-stock',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import('../views/AddStock.vue'),
+      meta: {
+        layout: 'MainLayout',
+        requireAuth: true
+      }
+    },
+    {
+      path: '/employee',
+      name: 'employee',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      components: {
+        default: () => import('../views/EmployeeView.vue'),
+        menu: () => import('../components/MainMenu.vue'),
+        header: () => import('../components/MainAppBar.vue')
+      },
+      meta: {
+        layout: 'MainLayout',
+        requireAuth: true
+      }
+    },
+    {
+      path: '/salary',
+      name: 'salary',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      components: {
+        default: () => import('../views/SalaryView.vue'),
+        menu: () => import('../components/MainMenu.vue'),
+        header: () => import('../components/MainAppBar.vue')
+      },
+      meta: {
+        layout: 'MainLayout',
+        requireAuth: true
+      }
+    },
+    {
+      path: '/mem',
+      name: 'mem',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      components: {
+        default: () => import('../views/MemberView.vue'),
+        menu: () => import('../components/MainMenu.vue'),
+        header: () => import('../components/MainAppBar.vue')
+      },
+      meta: {
+        layout: 'MainLayout',
+        requireAuth: true
+      }
+    },
+    {
+      path: '/user',
+      name: 'user',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      components: {
+        default: () => import('../views/UserView.vue'),
+        menu: () => import('../components/MainMenu.vue'),
+        header: () => import('../components/MainAppBar.vue')
+      },
+      meta: {
+        layout: 'MainLayout',
+        requireAuth: true
+      }
+    },
+
+    {
+      path: '/check',
+      name: 'check',
+      components: {
+        default: () => import('../views/CheckTimeView.vue'),
+        menu: () => import('../components/MainMenu.vue'),
+        header: () => import('../components/MainAppBar.vue')
+      },
+      meta: {
+        layout: 'MainLayout',
+        requireAuth: true
+      }
+    },
+    {
+      path: '/pro',
+      name: 'pro',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      components: {
+        default: () => import('../views/POS/ProductView.vue'),
+        menu: () => import('../components/MainMenu.vue'),
+        header: () => import('../components/MainAppBar.vue')
+      },
+      meta: {
+        layout: 'MainLayout',
+        requireAuth: true
+      }
+    },
+    {
+      path: '/promo',
+      name: 'promo',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      components: {
+        default: () => import('../views/Promotion/PromotionView.vue'),
+        menu: () => import('../components/MainMenu.vue'),
+        header: () => import('../components/MainAppBar.vue')
+      },
+      meta: {
+        layout: 'MainLayout',
+        requireAuth: true
+      }
+    },
+    {
+      path: '/branch',
+      name: 'branch',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      components: {
+        default: () => import('../views/BranchView.vue'),
+        menu: () => import('../components/MainMenu.vue'),
+        header: () => import('../components/MainAppBar.vue')
+      },
+      meta: {
+        layout: 'MainLayout',
+        requireAuth: true
+      }
+    },
+    {
+      path: '/login',
+      name: 'login',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import('../views/LoginView.vue'),
+      meta: {
+        layout: 'FullLayout',
+        requireAuth: false
+      }
+    }
+  ]
+})
+
+function isLogin() {
+  const user = localStorage.getItem('user')
+  if (user) {
+    return true
+  }
+  return false
+}
+
+router.beforeEach((to, from) => {
+  if (to.meta.requireAuth && !isLogin()) {
+    router.replace('login')
+  }
+})
+
+export default router
