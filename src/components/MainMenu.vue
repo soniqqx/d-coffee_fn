@@ -99,12 +99,12 @@ onMounted(() => {
             :to="{ name: 'salary' }"
           ></v-list-item>
         </v-list-group>
-        <!-- <v-list-item
-          prepend-icon="mdi-account-box"
-          title="User"
-          value="user"
-          :to="{ name: 'user' }"
-        ></v-list-item> -->
+        <v-list-item
+          prepend-icon="mdi-receipt-clock-outline"
+          title="receiptHistory"
+          value="receiptHistory"
+          :to="{ name: 'receiptHistory' }"
+        ></v-list-item>
         <v-list-item
           prepend-icon="mdi-home-group"
           title="Branch"

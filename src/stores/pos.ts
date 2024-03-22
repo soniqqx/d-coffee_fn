@@ -1,18 +1,17 @@
 import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
 import type { Product } from '@/types/Product'
-import { useLoadingStore } from '@/stores/loading'
+import { useLoadingStore } from './loading'
 import productService from '@/service/product'
-import { useMessageStore } from './massage'
 
 export const usePosStore = defineStore('pos', () => {
   const loadingStore = useLoadingStore()
-  const messageStore = useMessageStore()
+  const productCard = ref(false)
   const products1 = ref<Product[]>([])
   const products2 = ref<Product[]>([])
   const products3 = ref<Product[]>([])
   async function getProducts() {
-    try{
+    try {
       loadingStore.doLoad()
       let res = await productService.getProductsByType(1)
       products1.value = res.data
@@ -21,11 +20,10 @@ export const usePosStore = defineStore('pos', () => {
       res = await productService.getProductsByType(3)
       products3.value = res.data
       loadingStore.finish()
-    } catch(e: any) {
+    } catch (e: any) {
       loadingStore.finish()
-      messageStore.showMessage(e.message)
     }
   }
 
-  return { products1, products2, products3, getProducts }
+  return { products1, products2, products3, productCard, getProducts }
 })

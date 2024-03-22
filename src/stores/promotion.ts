@@ -9,22 +9,24 @@ export const usePromotionStore = defineStore('promotion', () => {
   const loadingStore = useLoadingStore()
   const messageStore = useMessageStore()
   const promotions = ref<Promotion[]>([])
-  const initialPromotion: Promotion & { files: File[] }= {
+  const initialPromotion: Promotion & { files: File[] } = {
     name: '',
     condition: '',
     discount: 0,
     image: 'noimage.png',
     files: []
   }
-  const editedPromotion = ref<Promotion & { files: File[] }>(JSON.parse(JSON.stringify(initialPromotion)))
+  const editedPromotion = ref<Promotion & { files: File[] }>(
+    JSON.parse(JSON.stringify(initialPromotion))
+  )
 
   async function getPromotion(id: number) {
-    try{
+    try {
       loadingStore.doLoad()
       const res = await promotionService.getPromotion(id)
       editedPromotion.value = res.data
       loadingStore.finish()
-    } catch(e: any) {
+    } catch (e: any) {
       loadingStore.finish()
       messageStore.showMessage(e.message)
     }
@@ -68,5 +70,13 @@ export const usePromotionStore = defineStore('promotion', () => {
   function clearForm() {
     editedPromotion.value = JSON.parse(JSON.stringify(initialPromotion))
   }
-  return { promotions, getPromotions, savePromotion, deletePromotion, editedPromotion, getPromotion, clearForm }
+  return {
+    promotions,
+    getPromotions,
+    savePromotion,
+    deletePromotion,
+    editedPromotion,
+    getPromotion,
+    clearForm
+  }
 })

@@ -5,6 +5,7 @@ import type { User } from './User'
 type Receipt = {
   id: number
   createdDate: Date
+  qty: number
   total: number
   totalNet: number
   memberDiscount: number

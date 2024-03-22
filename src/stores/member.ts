@@ -8,42 +8,43 @@ import { useMessageStore } from './massage'
 export const useMemberStore = defineStore('member', () => {
   const loadingStore = useLoadingStore()
   const messageStore = useMessageStore()
+  const tel = ref('')
   const members = ref<Member[]>([])
   const initialMember: Member = {
     id: -1,
     name: '',
     tel: '',
-    point: 0,
+    point: 0
   }
   const editedMember = ref<Member>(JSON.parse(JSON.stringify(initialMember)))
 
   async function getMember(id: number) {
-    try{
+    try {
       loadingStore.doLoad()
       const res = await memberService.getMember(id)
       editedMember.value = res.data
       loadingStore.finish()
-    } catch(e: any) {
+    } catch (e: any) {
       loadingStore.finish()
       messageStore.showMessage(e.message)
     }
   }
 
   async function getMemberByTel(tel: string) {
-    try{
+    try {
       loadingStore.doLoad()
       const res = await memberService.getMemberbyTel(tel)
       editedMember.value = res.data
       loadingStore.finish()
-    } catch(e: any) {
+    } catch (e: any) {
       loadingStore.finish()
       editedMember.value = {
         id: -1,
         name: 'Not Found',
         tel: '',
-        point: 0,
+        point: 0
       }
-      messageStore.showMessage("Member Not Found")
+      messageStore.showMessage('Member Not Found')
     }
   }
 
@@ -84,7 +85,22 @@ export const useMemberStore = defineStore('member', () => {
   }
 
   function clearForm() {
+    tel.value = ''
     editedMember.value = JSON.parse(JSON.stringify(initialMember))
   }
-  return { members, getMembers, saveMember, deleteMember, editedMember, getMember, clearForm, getMemberByTel }
+  function clearSearch() {
+    tel.value = ''
+  }
+  return {
+    members,
+    initialMember,
+    editedMember,
+    getMembers,
+    saveMember,
+    deleteMember,
+    getMember,
+    clearForm,
+    getMemberByTel,
+    clearSearch
+  }
 })

@@ -19,12 +19,12 @@ export const useTypeStore = defineStore('type', () => {
     loadingStore.finish()
   }
   async function getTypes() {
-    try{
+    try {
       loadingStore.doLoad()
       const res = await typeService.getTypes()
       types.value = res.data
       loadingStore.finish()
-    } catch(e) {
+    } catch (e) {
       loadingStore.finish()
     }
   }

@@ -16,8 +16,8 @@ const route = useRoute()
 </script>
 
 <template>
-  <MainLayout v-if="route.meta.layout==='MainLayout'"></MainLayout>
-  <FullLayout v-if="route.meta.layout==='FullLayout'"></FullLayout>
+  <MainLayout v-if="route.meta.layout === 'MainLayout'"></MainLayout>
+  <FullLayout v-if="route.meta.layout === 'FullLayout'"></FullLayout>
   <LoadingDialogVue></LoadingDialogVue>
   <MessageBox></MessageBox>
 </template>

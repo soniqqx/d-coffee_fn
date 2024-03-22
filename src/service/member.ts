@@ -2,28 +2,27 @@ import type { Member } from '@/types/Member'
 import http from './http'
 
 function addMember(member: Member) {
-    return http.post('/member', member)
+  return http.post('/member', member)
 }
 
 function updateMember(member: Member) {
-    return http.patch(`/member/${member.id}`, member)
+  return http.patch(`/member/${member.id}`, member)
 }
 
 function delMember(member: Member) {
-    return http.delete(`/member/${member.id}`)
+  return http.delete(`/member/${member.id}`)
 }
 
 function getMember(id: number) {
-    return http.get(`/member/${id}`)
+  return http.get(`/member/${id}`)
 }
 
 function getMemberbyTel(tel: string) {
-    return http.get('/member/tel/'+ tel)
+  return http.get('/member/tel/' + tel)
 }
 
 function getMembers() {
-    return http.get('/member')
+  return http.get('/member')
 }
 
 export default { addMember, updateMember, delMember, getMember, getMembers, getMemberbyTel }
-

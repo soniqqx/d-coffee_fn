@@ -9,22 +9,36 @@ export const useProductStore = defineStore('product', () => {
   const loadingStore = useLoadingStore()
   const messageStore = useMessageStore()
   const products = ref<Product[]>([])
-  const initialProduct: Product & { files: File[] }= {
+  const product = ref<Product>()
+  const initialProduct: Product & { files: File[] } = {
     name: '',
     price: 0,
-    type: {id: 2, name: 'drinks'},
+    type: { id: 2, name: 'drinks' },
     image: 'noimage.png',
+    category: '',
+    sweet: 100,
     files: []
   }
   const editedProduct = ref<Product & { files: File[] }>(JSON.parse(JSON.stringify(initialProduct)))
+  initProduct()
 
+  function initProduct() {
+    product.value = {
+      name: '',
+      price: 0,
+      type: { id: 2, name: 'bekery' },
+      category: '',
+      sweet: 100,
+      image: 'noimage.png'
+    }
+  }
   async function getProduct(id: number) {
-    try{
+    try {
       loadingStore.doLoad()
       const res = await productService.getProduct(id)
       editedProduct.value = res.data
       loadingStore.finish()
-    } catch(e: any) {
+    } catch (e: any) {
       loadingStore.finish()
       messageStore.showMessage(e.message)
     }
@@ -56,6 +70,10 @@ export const useProductStore = defineStore('product', () => {
       loadingStore.finish()
     }
   }
+  function addProduct(p: Product) {
+    product.value = p
+    console.log('addProduct' + p)
+  }
   async function deleteProduct() {
     loadingStore.doLoad()
     const product = editedProduct.value
@@ -65,8 +83,67 @@ export const useProductStore = defineStore('product', () => {
     loadingStore.finish()
   }
 
+  function updateProduct(p: Product) {
+    product.value = p
+    console.log('updateProduct' + product.value)
+  }
+
+  function changCategory(category: number, product: Product) {
+    if (category === 1) {
+      product.category = 'hot'
+      updateProduct(product)
+    } else if (category === 2) {
+      product.category = 'cool'
+      updateProduct(product)
+    } else if (category === 3) {
+      product.category = 'blended'
+      updateProduct(product)
+    }
+  }
+  function incSweetProduct(product: Product) {
+    if (product.sweet < 200) {
+      product.sweet += 50
+    } else {
+      product.sweet = 200
+    }
+    updateProduct(product)
+  }
+
+  function decSweetProduct(product: Product) {
+    if (product.sweet >= 25) {
+      product.sweet -= 50
+    } else {
+      product.sweet = 0
+    }
+    updateProduct(product)
+  }
+
   function clearForm() {
     editedProduct.value = JSON.parse(JSON.stringify(initialProduct))
   }
-  return { products, getProducts, saveProduct, deleteProduct, editedProduct, getProduct, clearForm }
+  function clear() {
+    product.value = {
+      name: '',
+      price: 0,
+      type: { id: 2, name: 'drink' },
+      category: '',
+      sweet: 100,
+      image: 'noimage.png'
+    }
+  }
+  return {
+    products,
+    product,
+    editedProduct,
+    getProducts,
+    saveProduct,
+    deleteProduct,
+    getProduct,
+    clearForm,
+    addProduct,
+    clear,
+    changCategory,
+    incSweetProduct,
+    decSweetProduct
+  }
 })

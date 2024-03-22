@@ -1,10 +1,10 @@
-import type { StockReceiptItem } from "./StockReceiptItem";
+import type { StockReceiptItem } from './StockReceiptItem'
 
-type StockReceipt={
-    id: number;
-    receiptDate: Date;
-    totalPrice: number;
-    totalQuantity: number;
-    stockReceiptItem?: StockReceiptItem[]
+type StockReceipt = {
+  id: number
+  receiptDate: Date
+  totalPrice: number
+  totalQuantity: number
+  stockReceiptItem?: StockReceiptItem[]
 }
-export{ type StockReceipt }
+export { type StockReceipt }

@@ -27,7 +27,8 @@ onMounted(() => {
       <v-spacer></v-spacer>
       <clockRealTime style="padding: 1%; font-size: 35px"></clockRealTime>
       <v-list-item :to="{ name: 'login' }">
-        <v-icon size="50px">mdi-account-circle</v-icon></v-list-item>
+        <v-icon size="50px">mdi-account-circle</v-icon></v-list-item
+      >
       <div style="padding-right: 3%; padding-left: 5px">
         <p>User: {{ userStore.getCurrentUser()?.fullName }}</p>
         <p>Role: {{ userStore.getCurrentUser()?.roles }}</p>

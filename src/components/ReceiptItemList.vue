@@ -13,9 +13,12 @@ const scrollToBottom = () => {
   div.value!.scrollTo(0, div.value!.scrollHeight)
 }
 
-const props = withDefaults(defineProps<{
-  editable: boolean
-}>(), { editable: true })
+const props = withDefaults(
+  defineProps<{
+    editable: boolean
+  }>(),
+  { editable: true }
+)
 defineExpose({
   scrollToBottom
 })
@@ -27,35 +30,57 @@ defineExpose({
       <v-table>
         <thead>
           <tr>
-            <td>#</td>
-            <td>name</td>
-            <td>price</td>
-            <td>unit</td>
-            <td>total</td>
-            <td></td>
+            <th>id</th>
+            <th>name</th>
+            <th>category</th>
+            <th>sweet</th>
+            <th>price</th>
+            <th>qty</th>
+            <th>total</th>
+            <th></th>
           </tr>
         </thead>
         <tbody>
-          <tr v-for="(item, index) of receiptStore.receiptItems" :key="index">
+          <tr
+            v-for="(item, index) of receiptStore.receiptItems"
+            :key="item.id"
+            :style="{ backgroundColor: index % 2 === 0 ? '#C0C0C0' : '#E5E8E8' }"
+          >
             <td>{{ index + 1 }}</td>
             <td>{{ item.name }}</td>
+            <td>{{ item.category }}</td>
+            <td>{{ item.sweet }}</td>
             <td>{{ item.price }}</td>
             <td>
-              <v-btn v-if="props.editable === true" size="small" icon="mdi-minus" density="compact" @click="() => {
-            receiptStore.decUnitOfReceiptItem(item)
-          }
-            "></v-btn><span class="pl-3 pr-3">{{ item.unit }}</span>
-              <v-btn v-if="props.editable === true" icon="mdi-plus" size="small" density="compact" @click="() => {
-            receiptStore.incUnitOfReceiptItem(item)
-          }
-            "></v-btn>
+              <v-btn
+                color="gray"
+                icon="mdi-minus"
+                density="compact"
+                size="s"
+                @click="receiptStore.decUnitOfReceiptItem(item)"
+              ></v-btn>
+              {{ item.unit }}
+              <v-btn
+                color="gray"
+                icon="mdi-plus"
+                density="compact"
+                size="s"
+                @click="receiptStore.incUnitOfReceiptItem(item)"
+              ></v-btn>
             </td>
             <td>{{ item.price * item.unit }}</td>
             <td>
-              <v-btn v-if="props.editable === true" density="compact" icon="mdi-delete" color="red" @click="() => {
-            receiptStore.removeItem(item)
-          }
-            "></v-btn>
+              <v-btn
+                color="red"
+                icon="mdi-delete"
+                density="compact"
+                size="s"
+                @click="
+                  () => {
+                    receiptStore.removeItem(item)
+                  }
+                "
+              ></v-btn>
             </td>
           </tr>
         </tbody>

@@ -110,7 +110,7 @@ const Recordheaders = [
     value: 'actions',
     sortable: false
   }
-];
+]
 const OutofStockCount = computed(() =>
   filteredProducts.value.filter((product) => product.quantity == 0)
 )
@@ -119,7 +119,7 @@ const AlmostOutofStockCount = computed(() =>
 )
 const formattedProducts = computed(() =>
   stockStore.products.map((product) => ({
-    ...product,
+    ...product
   }))
 )
 async function deleteItem(item: Stock) {
@@ -474,12 +474,7 @@ onMounted(() => {
                 @click="PrintDialog = false"
                 >close</v-btn
               >
-              <v-btn
-                color="green"
-                style="width: 120px; height: 45px"
-                variant="flat"
-                >Print</v-btn
-              >
+              <v-btn color="green" style="width: 120px; height: 45px" variant="flat">Print</v-btn>
             </v-card-actions>
           </v-card>
         </v-dialog>
@@ -504,8 +499,8 @@ onMounted(() => {
                   <th class="text-left">Actions</th>
                 </tr>
               </template>
-              <template v-slot:item="{ item }" >
-                <tr >
+              <template v-slot:item="{ item }">
+                <tr>
                   <td class="text-left">{{ item.id }}</td>
                   <td class="text-left">{{ item.dateTime }}</td>
                   <td class="text-left">
@@ -523,8 +518,8 @@ onMounted(() => {
         </v-dialog>
       </v-btn>
 
-    <br />
-  </div>
+      <br />
+    </div>
   </div>
 </template>
 

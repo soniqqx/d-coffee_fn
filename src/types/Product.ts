@@ -1,10 +1,12 @@
-import type { Type } from "./Type"
+import type { Type } from './Type'
 
 type Product = {
   id?: number
   name: string
   price: number
   type: Type
+  category: string
+  sweet: number
   image: string
 }
 function getImageUrl(product: Product) {

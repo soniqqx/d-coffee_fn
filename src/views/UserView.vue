@@ -69,7 +69,7 @@ const itemsPerPage = ref<any>(5)
 const pageCount = computed(() => {
   return Math.ceil(users.value.length / itemsPerPage.value)
 })
-function onSubmit() { }
+function onSubmit() {}
 
 function closeDelete() {
   dialogDelete.value = false
@@ -231,69 +231,137 @@ const filteredUsers = computed(() => {
         <v-spacer></v-spacer>
 
         <v-dialog v-model="dialog" persistent width="1024">
-          <v-card><v-card-text>
+          <v-card
+            ><v-card-text>
               <v-form ref="refForm" v-model="form" @submit.prevent="onSubmit">
                 <v-container>
                   <v-row>
                     <v-col cols="12" sm="12" md="4">
-                      <v-text-field v-model="editedUser.fullName" :readonly="loading"
-                        :rules="[(v) => !!v || 'required']" class="mb-2" clearable label="Full Name"
-                        variant="outlined"></v-text-field>
+                      <v-text-field
+                        v-model="editedUser.fullName"
+                        :readonly="loading"
+                        :rules="[(v) => !!v || 'required']"
+                        class="mb-2"
+                        clearable
+                        label="Full Name"
+                        variant="outlined"
+                      ></v-text-field>
                     </v-col>
 
                     <v-col cols="12" sm="12" md="4">
-                      <v-text-field v-model="editedUser.email" :readonly="loading" :rules="[(v) => !!v || 'required']"
-                        clearable label="Username or Email" placeholder="Enter your username"
-                        variant="outlined"></v-text-field>
+                      <v-text-field
+                        v-model="editedUser.email"
+                        :readonly="loading"
+                        :rules="[(v) => !!v || 'required']"
+                        clearable
+                        label="Username or Email"
+                        placeholder="Enter your username"
+                        variant="outlined"
+                      ></v-text-field>
                     </v-col>
 
                     <v-col cols="12" sm="12" md="4">
-                      <v-text-field v-model="editedUser.password" :readonly="loading"
-                        :rules="[(v) => !!v || 'required']" clearable label="Password" placeholder="Enter your password"
-                        variant="outlined"></v-text-field>
+                      <v-text-field
+                        v-model="editedUser.password"
+                        :readonly="loading"
+                        :rules="[(v) => !!v || 'required']"
+                        clearable
+                        label="Password"
+                        placeholder="Enter your password"
+                        variant="outlined"
+                      ></v-text-field>
                     </v-col>
 
                     <v-col cols="12" sm="6">
-                      <v-combobox label=" Select Gender" :items="['Male', 'Female', 'Others']" variant="outlined"
-                        v-model="editedUser.gender"></v-combobox>
+                      <v-combobox
+                        label=" Select Gender"
+                        :items="['Male', 'Female', 'Others']"
+                        variant="outlined"
+                        v-model="editedUser.gender"
+                      ></v-combobox>
                     </v-col>
 
                     <v-col cols="12" sm="6">
-                      <v-combobox v-model="editedUser.roles" :items="['Manager', 'Employee']" label="Select  role"
-                        variant="outlined" :return-object="false"></v-combobox>
+                      <v-combobox
+                        v-model="editedUser.roles"
+                        :items="['Manager', 'Employee']"
+                        label="Select  role"
+                        variant="outlined"
+                        :return-object="false"
+                      ></v-combobox>
                     </v-col>
                   </v-row>
                 </v-container>
               </v-form>
-              <small class="div">*indicates required field</small> </v-card-text><v-card-actions>
+              <small class="div">*indicates required field</small> </v-card-text
+            ><v-card-actions>
               <v-spacer></v-spacer>
-              <v-btn color="red" style="width: 150px; height: 50px" variant="flat" @click="closeDialog()"
-                class="ms-2">Cancel</v-btn>
+              <v-btn
+                color="red"
+                style="width: 150px; height: 50px"
+                variant="flat"
+                @click="closeDialog()"
+                class="ms-2"
+                >Cancel</v-btn
+              >
 
-              <v-btn style="width: 150px; height: 50px" variant="flat" @click="save()" class="ms-3"
-                color="success">Save</v-btn>
-            </v-card-actions></v-card>
+              <v-btn
+                style="width: 150px; height: 50px"
+                variant="flat"
+                @click="save()"
+                class="ms-3"
+                color="success"
+                >Save</v-btn
+              >
+            </v-card-actions></v-card
+          >
         </v-dialog>
-        <v-text-field v-model="search" prepend-inner-icon="mdi-magnify" density="compact" label="Search" single-line
-          flat hide-details variant="solo-filled"></v-text-field>
+        <v-text-field
+          v-model="search"
+          prepend-inner-icon="mdi-magnify"
+          density="compact"
+          label="Search"
+          single-line
+          flat
+          hide-details
+          variant="solo-filled"
+        ></v-text-field>
       </v-card-title>
       <v-dialog v-model="dialogDelete" max-width="500px">
         <v-card>
-          <v-card-title class="font ma-4 pt-6" style="text-align: center">you want to delete this info?
-            🗑️</v-card-title>
+          <v-card-title class="font ma-4 pt-6" style="text-align: center"
+            >you want to delete this info? 🗑️</v-card-title
+          >
           <v-card-actions>
             <v-spacer></v-spacer>
-            <v-btn color="red" variant="flat" style="width: 150px; height: 50px" class="mb-3"
-              @click="closeDelete">Cancel</v-btn>
-            <v-btn color="success" variant="flat" style="width: 150px; height: 50px" class="mb-3"
-              @click="deleteItemConfirm">OK</v-btn>
+            <v-btn
+              color="red"
+              variant="flat"
+              style="width: 150px; height: 50px"
+              class="mb-3"
+              @click="closeDelete"
+              >Cancel</v-btn
+            >
+            <v-btn
+              color="success"
+              variant="flat"
+              style="width: 150px; height: 50px"
+              class="mb-3"
+              @click="deleteItemConfirm"
+              >OK</v-btn
+            >
             <v-spacer></v-spacer>
           </v-card-actions>
         </v-card>
       </v-dialog>
     </div>
     <div>
-      <v-data-table v-model:page="page" :headers="headers" :items="filteredUsers" :items-per-page="itemsPerPage">
+      <v-data-table
+        v-model:page="page"
+        :headers="headers"
+        :items="filteredUsers"
+        :items-per-page="itemsPerPage"
+      >
         <template v-slot:bottom>
           <div class="text-center pt-2">
             <v-pagination v-model="page" :length="pageCount"></v-pagination>

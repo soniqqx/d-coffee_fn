@@ -4,7 +4,7 @@ import MainAppBar from '@/components/MainAppBar.vue'
 </script>
 
 <template>
-    <v-layout class="rounded rounded-md">
+  <v-layout class="rounded rounded-md">
     <MainAppBar></MainAppBar>
     <MainMenu></MainMenu>
     <v-main class="align-center justify-center" style="min-height: 300px">

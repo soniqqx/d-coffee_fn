@@ -5,8 +5,6 @@ import { computed, nextTick, ref } from 'vue'
 import { onMounted } from 'vue'
 import type { VForm } from 'vuetify/components'
 
-
-
 const orderReceiptsTable = ref<OrderReceipt[]>([])
 const headers = [
   {
