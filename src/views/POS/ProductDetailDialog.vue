@@ -89,4 +89,3 @@ function decSweetProduct() {
   </v-dialog>
 </template>
 
-<style scoped></style>

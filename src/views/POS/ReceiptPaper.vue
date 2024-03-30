@@ -24,13 +24,13 @@ function closeDialog() {
 
 <template>
   <v-dialog v-model="receiptStore.receiptPaperDialog" persistent width="690" height="auto">
-    <v-card style="background-color: #c9c9c9">
+    <v-card style="background-color: #fffff; font-family: 'Kanit';">
       <v-card-text>
         <v-container>
           <v-row>
             <v-col>
-              <v-card-title class="text-h5 text-center"
-                >Receipt
+              <h2 style="text-align: center;"
+                >D-Coffee
                 <v-sheet
                   width="140"
                   height="140"
@@ -44,7 +44,7 @@ function closeDialog() {
                     style="background-color: #ffffff"
                   ></v-img>
                 </v-sheet>
-              </v-card-title>
+              </h2>
             </v-col>
           </v-row>
           <v-row no-gutters>
@@ -53,7 +53,7 @@ function closeDialog() {
             ><v-col cols="6">{{ formatDate(receiptStore.receipt?.createdDate) }}</v-col>
             <v-col cols="6">Member</v-col
             ><v-col cols="6">{{
-              receiptStore.receipt!.memberDiscount === 0 ? '' : receiptStore.receipt?.member?.name
+              receiptStore.receipt?.member?.name ? receiptStore.receipt?.member?.name : '-'
             }}</v-col>
             <v-col cols="12">
               <v-divider></v-divider>
