@@ -5,20 +5,18 @@ import StockService from '@/service/stock'
 import type { Stock } from '@/types/Stock'
 
 export const useStockStore = defineStore('stock', () => {
-  const products = ref<Stock[]>([])
+  const stocks = ref<Stock[]>([])
   const loadingStore = useLoadingStore()
 
-  const initialStock: Stock & { files: File[] } = {
+  const initialStock: Stock  = {
     name: '',
     priceUnit: 0,
     quantity: 0,
     value: 0,
-    image: 'nostock.jpg',
-    files: [],
     stock: false
   }
 
-  const editedStock = ref<Stock & { files: File[] }>(JSON.parse(JSON.stringify(initialStock)))
+  const editedStock = ref<Stock>(JSON.parse(JSON.stringify(initialStock)))
 
   async function getStock(id: number) {
     try {
@@ -53,7 +51,7 @@ export const useStockStore = defineStore('stock', () => {
     try {
       loadingStore.doLoad()
       const res = await StockService.getStocks()
-      products.value = res.data
+      stocks.value = res.data
       loadingStore.finish()
     } catch (error) {
       loadingStore.finish()
@@ -83,7 +81,7 @@ export const useStockStore = defineStore('stock', () => {
     saveStock,
     deleteStock,
     clearForm,
-    products,
+    stocks,
     editedStock
   }
 })
