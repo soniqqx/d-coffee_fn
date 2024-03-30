@@ -16,37 +16,51 @@ const onSubmit = async () => {
   if (!valid) return
   authStore.login(email.value, password.value)
 }
+
+const visible = ref<boolean>(false)
 </script>
+
 <template>
-  <v-sheet class="bg-deep-purple pa-12" rounded>
-    <v-card class="mx-auto px-6 py-8" max-width="344">
-      <v-form ref="refForm" v-model="form" @submit.prevent="onSubmit">
-        <v-text-field
-          v-model="email"
-          :rules="[required]"
-          class="mb-2"
-          clearable
-          label="Email"
-        ></v-text-field>
-        <v-text-field
-          v-model="password"
-          :rules="[required]"
-          clearable
-          label="Password"
-          placeholder="Enter your password"
-        ></v-text-field>
-        <br />
-        <v-btn
-          :disabled="!form"
-          block
-          color="success"
-          size="large"
-          type="submit"
-          variant="elevated"
-        >
-          Sign In
-        </v-btn>
-      </v-form>
-    </v-card>
-  </v-sheet>
+  <div class="bg">
+    <v-container style="height: 200px;"></v-container>
+    <v-container class="d-flex justify-center">
+      <v-sheet
+        style="background-color: transparent; width: 380px; border: 2px solid white; border-radius: 10px; padding: 30px 40px; backdrop-filter: blur(20px); box-shadow: 0 0 10px rgba(0, 0, 0, .2);">
+        <v-form ref="refForm" v-model="form" @submit.prevent="onSubmit">
+          <h1 style="color: white; text-align: center;" class="mb-5">Login</h1>
+          <div style="color: white;">
+            <v-text-field v-model="email" :rules="[required]" class="mb-3 input" clearable label="Email"
+              prepend-inner-icon="mdi-email-outline" variant="outlined"></v-text-field>
+          </div>
+          <div style="color: white;">
+            <v-text-field v-model="password" :rules="[required]" clearable label="Password"
+              :append-inner-icon="visible ? 'mdi-eye-off' : 'mdi-eye'" :type="visible ? 'text' : 'password'"
+              class="input" prepend-inner-icon="mdi-lock-outline" variant="outlined"
+              @click:append-inner="visible = !visible"></v-text-field>
+          </div>
+          <v-btn :disabled="!form" block color="white" size="large" type="submit" variant="elevated" class="mb-5">
+            Sign In
+          </v-btn>
+        </v-form>
+      </v-sheet>
+    </v-container>
+
+  </div>
 </template>
+
+<style scoped>
+* {
+  font-family: 'Kanit';
+}
+
+.bg {
+  background-image: url('./bgc.jpg') !important;
+  height: 100%;
+  width: 100%;
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  background-size: cover;
+}
+</style>
