@@ -27,6 +27,7 @@ const handleCashClick = () => {
 
 const handleQRCodeClick = () => {
   receiptStore.setPaymentType('qrcode')
+  receiptStore.generatePromptPay()
 }
 </script>
 <template>
@@ -149,7 +150,7 @@ const handleQRCodeClick = () => {
                   <v-row>
                     <v-col cols="6">Total</v-col>
                     <v-col cols="6">{{ receiptStore.receipt?.total }}</v-col>
-                    <v-img src="/img/pormpay.jpg" width="150" height="146"> </v-img>
+                    <v-img v-bind:src="receiptStore.ppQrCode" id="pp_url" width="150" height="146"> </v-img>
                   </v-row>
                 </v-col>
               </v-card-text>

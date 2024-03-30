@@ -27,9 +27,9 @@ onMounted(() => {
       <v-spacer></v-spacer>
       <clockRealTime style="padding: 1%; font-size: 35px"></clockRealTime>
       <v-list-item :to="{ name: 'login' }">
-        <v-icon size="50px">mdi-account-circle</v-icon>
-        <p>User: {{ userStore.getCurrentUser()?.image }}</p>
-        <!-- <v-img :src="'http://localhost:3000/public/images/users' + userStore.getCurrentUser()?.image"></v-img> -->
+        <!-- <v-icon size="50px">mdi-account-circle</v-icon> -->
+        <!-- <p>User: {{ userStore.getCurrentUser()?.image }}</p> -->
+        <v-img :src="'http://localhost:3000/images/users/' + userStore.getCurrentUser()?.image"   width="50"></v-img>
       </v-list-item>
       <div style="padding-right: 3%; padding-left: 5px">
         <p>User: {{ userStore.getCurrentUser()?.fullName }}</p>

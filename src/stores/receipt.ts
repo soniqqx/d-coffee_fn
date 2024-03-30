@@ -251,8 +251,31 @@ export const useReceiptStore = defineStore('receipt', () => {
     receiptItems.value = []
     console.log(receipt.value)
   }
+  let element
+  const ppQrCode = ref('')
+  function generatePromptPay() {
+    const ppUrl = "https://promptpay.io/";
+    const phoneNumber = "0957328288";
+    const amount = receipt.value?.totalNet;
+
+    ppQrCode.value = ppUrl + phoneNumber + ".png" + "/" + amount;
+
+    element = document.getElementById('pp_url');
+
+    if (!element) {
+      const img = document.createElement('img');
+      img.id = 'pp_url';
+      document.body.appendChild(img);
+      element = img;
+    }
+    console.log(ppQrCode)
+    element.setAttribute('src', ppQrCode.value);
+    console.log(element)
+}
 
   return {
+    element,
+    ppQrCode,
     Orders,
     receiptItems,
     receipt,
@@ -266,6 +289,7 @@ export const useReceiptStore = defineStore('receipt', () => {
     receiptDialog,
     hidePaymentTypeDialog,
     showReceiptDialog,
+    generatePromptPay,
     showReceipt,
     calculateChange,
     setPaymentType,
