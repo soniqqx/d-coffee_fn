@@ -62,12 +62,36 @@ const router = createRouter({
       }
     },
     {
-      path: '/add-stock',
-      name: 'add-stock',
+      path: '/order-stock',
+      name: 'order-stock',
       // route level code-splitting
       // this generates a separate chunk (About.[hash].js) for this route
       // which is lazy-loaded when the route is visited.
-      component: () => import('../views/AddStock.vue'),
+      component: () => import('../views/Stock/OrderStockView.vue'),
+      meta: {
+        layout: 'MainLayout',
+        requireAuth: true
+      }
+    },
+    {
+      path: '/check-stock',
+      name: 'check-stock',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import('../views/Stock/CheckStockView.vue'),
+      meta: {
+        layout: 'MainLayout',
+        requireAuth: true
+      }
+    },
+    {
+      path: '/graph-stock',
+      name: 'graph-stock',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import('../views/Stock/GraphStockView.vue'),
       meta: {
         layout: 'MainLayout',
         requireAuth: true

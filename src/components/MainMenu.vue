@@ -53,23 +53,12 @@ onMounted(() => {
           value="promotion"
           :to="{ name: 'promo' }"
         ></v-list-item>
-        <v-list-group>
-          <template v-slot:activator="{ props }">
-            <v-list-item v-bind="props" prepend-icon="mdi-package" title="Stock"></v-list-item>
-          </template>
           <v-list-item
             prepend-icon="mdi-package-check"
             title="Stock"
             value="stock"
             :to="{ name: 'stock' }"
           ></v-list-item>
-          <v-list-item
-            prepend-icon="mdi-package-variant-plus"
-            title="Order Stock"
-            value="import-stock"
-            :to="{ name: 'add-stock' }"
-          ></v-list-item>
-        </v-list-group>
         <v-list-group>
           <template v-slot:activator="{ props }">
             <v-list-item
