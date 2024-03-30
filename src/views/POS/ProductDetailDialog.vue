@@ -50,33 +50,34 @@ function decSweetProduct() {
 </script>
 
 <template>
-  <v-dialog v-model="posStore.productCard" persistent width="700" height="400">
-    <v-container style="background-color: #eeeeee; font-family: 'Kanit';">
+  <v-dialog v-model="posStore.productCard" persistent width="550" height="400">
+    <v-container style="background-color: #ffffff; font-family: 'Kanit';">
       <v-row col="12" style="padding-top: 5%">
         <v-col cols="3"></v-col>
         <v-col cols="3">{{ productStore.product?.name }}</v-col>
-        <v-col cols="3">{{ productStore.product?.category }}</v-col>
+        <v-col cols="3">type : {{ productStore.product?.category }}</v-col>
       </v-row>
       <v-row col="12" style="padding: 5%">
-        <v-col cols="3">category </v-col>
+        <v-col cols="3">category :</v-col>
         <v-col cols="3">
           <v-btn rounded="xl" size="large" style="padding: 2" @click="changCategory(1)"
-            :color="categorycolor === 1 ? 'white-darken-1' : '#474747'">hot</v-btn>
+            :color="categorycolor === 1 ? '#474747' : 'white-darken-1'">hot</v-btn>
         </v-col>
         <v-col cols="3"><v-btn rounded="xl" size="large" style="padding: 2" @click="changCategory(2)"
-            :color="categorycolor === 2 ? 'white-darken-1' : '#474747'">cool</v-btn></v-col>
+            :color="categorycolor === 2 ? '#474747' : 'white-darken-1'">cool</v-btn></v-col>
         <v-col cols="3"><v-btn rounded="xl" size="large" style="padding: 2" @click="changCategory(3)"
-            :color="categorycolor === 3 ? 'white-darken-1' : '#474747'">blended</v-btn></v-col>
+            :color="categorycolor === 3 ? '#474747' : 'white-darken-1'">blended</v-btn></v-col>
       </v-row>
       <v-row col="12" style="padding: 5%">
-        <v-col cols="3">sweet</v-col>
+        <v-col cols="3">sweet :</v-col>
         <v-col cols="3">
-          <v-btn color="gray" rounded="xl" size="large" icon="mdi-minus" density="compact"
+          <v-btn color="gray" rounded="xl" size="30" icon="mdi-minus" density="compact" style="margin-right: 2px;"
             @click="decSweetProduct()"></v-btn>
           {{ productStore.product?.sweet }}
-          <v-btn color="gray" rounded="xl" size="large" icon="mdi-plus" density="compact"
+          <v-btn color="gray" rounded="xl" size="30" icon="mdi-plus" density="compact" style="margin-left: 2px;"
             @click="incSweetProduct()"></v-btn>
         </v-col>
+
         <v-col cols="3"><v-btn block rounded="xl" size="large" icon="mdi-delete" @click="posStore.productCard = false"
             color="red">
           </v-btn></v-col>
