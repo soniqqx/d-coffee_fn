@@ -26,7 +26,7 @@ defineExpose({
 
 <template>
   <div class="overflow-auto" ref="div">
-    <v-sheet max-width="600" min-width="300" height="280" elevation="3">
+    <v-sheet max-width="700" min-width="300" height="350" elevation="3">
       <v-table>
         <thead>
           <tr>
@@ -44,11 +44,11 @@ defineExpose({
           <tr v-for="(item, index) of receiptStore.receiptItems" :key="item.id"
             :style="{ backgroundColor: index % 2 === 0 ? '#eeeeee' : '#ffffff' }">
             <td>{{ index + 1 }}</td>
-            <td>{{ item.name }}</td>
+            <td class="truncate">{{ item.name }}</td>
             <td>{{ item.category }}</td>
             <td>{{ item.sweet }}</td>
             <td>{{ item.price }}</td>
-            <td>
+            <td class="truncate">
               <v-btn color="gray" icon="mdi-minus" density="compact" size="s"
                 @click="receiptStore.decUnitOfReceiptItem(item)"></v-btn>
               {{ item.unit }}
@@ -68,3 +68,11 @@ defineExpose({
     </v-sheet>
   </div>
 </template>
+
+<style scoped>
+.truncate {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+</style>
