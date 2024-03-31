@@ -75,20 +75,20 @@ const handleQRCodeClick = () => {
               <h2> Payment Type </h2>
               <v-card-text>
                 <v-row class="d-flex justify-center">
-                  <v-col cols="12" sm="8">
+                  <v-col cols="12" sm="7">
                     <v-sheet width="180" height="100" elevation="3" @click="handleCashClick" :style="{
     backgroundColor: receiptStore.paymentType === 'cash' ? '#c9c9c9' : '#ffffff'
   }">
                       Cash
-                      <v-img src="/img/cash.png" height="70"></v-img>
+                      <v-img src="src\assets\money.png" height="70"></v-img>
                     </v-sheet>
                   </v-col>
-                  <v-col cols="12" sm="8">
+                  <v-col cols="12" sm="7">
                     <v-sheet width="180" height="100" elevation="3" @click="handleQRCodeClick" :style="{
     backgroundColor: receiptStore.paymentType === 'qrcode' ? '#c9c9c9' : '#ffffff'
   }">
                       QRCode
-                      <v-img src="/img/qr-code.png" height="70"> </v-img>
+                      <v-img src="src\assets\qr.png" height="70"> </v-img>
                     </v-sheet>
                   </v-col>
                 </v-row>
@@ -123,14 +123,12 @@ const handleQRCodeClick = () => {
               </v-card-text>
               <v-card-actions>
                 <v-spacer></v-spacer>
-                <v-btn rounded="xl" color="white-darken-1" variant="text" style="background-color: red"
-                  @click="receiptStore.receiptDialog = false">
+                <v-btn rounded="xl" color="white" @click="receiptStore.receiptDialog = false"
+                  style="background-color: red; color: red;">
                   Cancel
                 </v-btn>
-                <v-btn rounded="xl" color="white-darken-1" variant="text" style="background-color: green" @click="() => {
-    receiptStore.hidePaymentTypeDialog()
-  }
-    ">
+                <v-btn rounded="xl" color="white" @click="() => { receiptStore.hidePaymentTypeDialog() }"
+                  style="background-color: green; color: white;">
                   Confirm
                 </v-btn>
               </v-card-actions>
