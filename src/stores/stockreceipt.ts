@@ -6,7 +6,7 @@ import StockReceiptService from '@/service/stockReceipt'
 import { useLoadingStore } from './loading'
 import type { Stock } from '@/types/Stock'
 
-export const useStockReceiptStore = defineStore('stockReceipt', () => {
+export const useStockReceiptStore = defineStore('stock-receipt', () => {
   const loadingStore = useLoadingStore()
   const stockReceipts = ref<StockReceipt>()
   const stockReceiptItems = ref<StockReceiptItem[]>([])
@@ -62,8 +62,9 @@ export const useStockReceiptStore = defineStore('stockReceipt', () => {
       getStockReceipts()
       loadingStore.finish()
     } catch (error) {
-      loadingStore.finish()
       console.error(error)
+      loadingStore.finish()
+    
     }
   }
   watch(
@@ -90,6 +91,10 @@ export const useStockReceiptStore = defineStore('stockReceipt', () => {
       value: editedStockReceiptItem.value.price * editedStockReceiptItem.value.quantity,
       stockId: s.id!,
       stock: s
+    }
+    if (newStockReceipt.quantity <= 0 || newStockReceipt.price <= 0) return
+    for (const item of stockReceiptItems.value) {
+      if (item.name.toUpperCase() === newStockReceipt.name.toUpperCase()) return
     }
     stockReceiptItems.value.push(newStockReceipt)
     clearStockReceiptItems()

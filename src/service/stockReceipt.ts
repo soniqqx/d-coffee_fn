@@ -7,24 +7,21 @@ type StockReceiptDto = {
     stockId: number
     quantity: number
   }[]
-  receiptDate: string
 }
 function getStockReceipt(id: number) {
-  return http.get(`stockReceipts/${id}`)
+  return http.get(`stock-receipt/${id}`)
 }
 function getStockReceipts() {
-  return http.get(`stockReceipts`)
+  return http.get(`stock-receipt`)
 }
 function addStockReceipt(stockReceipt: StockReceipt, stockReceiptItem: StockReceiptItem[]) {
   const stockReceiptDto: StockReceiptDto = {
     stockReceiptItems: [],
-    receiptDate: ''
   }
-  stockReceiptDto.receiptDate = stockReceipt.receiptDate.toISOString()
   stockReceiptDto.stockReceiptItems = stockReceiptItem.map((item) => ({
     stockId: item.stockId,
     quantity: item.quantity
   }))
-  return http.post('stockReceipts', stockReceiptDto)
+  return http.post('stock-receipt', stockReceiptDto)
 }
 export default { addStockReceipt, getStockReceipt, getStockReceipts }
