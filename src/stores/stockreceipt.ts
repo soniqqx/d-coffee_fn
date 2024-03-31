@@ -5,13 +5,15 @@ import { ref, watch } from 'vue'
 import StockReceiptService from '@/service/stockReceipt'
 import { useLoadingStore } from './loading'
 import type { Stock } from '@/types/Stock'
+import { useAuthStore } from './auth'
 
 export const useStockReceiptStore = defineStore('stock-receipt', () => {
   const loadingStore = useLoadingStore()
-  const stockReceipts = ref<StockReceipt>()
+  const authStore = useAuthStore()
   const stockReceiptItems = ref<StockReceiptItem[]>([])
+  const stockReceipts = ref<StockReceipt>()
   const stockReceiptsData = ref<StockReceipt[]>([])
-  const initialStockReceiptItem: StockReceiptItem = {
+  const initialStockReceiptItems: StockReceiptItem = {
     id: -1,
     name: '',
     price: 0,
@@ -20,17 +22,33 @@ export const useStockReceiptStore = defineStore('stock-receipt', () => {
     stockId: -1,
     stock: null!
   }
-  const initialStockReceipt: StockReceipt = {
+  const initialStockReceipts: StockReceipt = {
     id: 0,
     receiptDate: new Date(),
-    totalPrice: 0,
     totalQuantity: 0,
-    stockReceiptItem: []!
+    totalPrice: 0,
+    employeeId: 0,
+    employeeName: '',
+    stockReceiptItems: []!
   }
+
+  initOrderReceipt()
+  function initOrderReceipt() {
+    stockReceipts.value = {
+      id: -1,
+      receiptDate: new Date(),
+      totalQuantity: 0,
+      totalPrice: 0,
+      employeeId: authStore.getCurrentUser()!.id!,
+      employeeName: authStore.getCurrentUser()!.fullName
+    }
+    stockReceiptItems.value = []
+  }
+
   const editedStockReceiptItem = ref<StockReceiptItem>(
-    JSON.parse(JSON.stringify(initialStockReceiptItem))
+    JSON.parse(JSON.stringify(initialStockReceiptItems))
   )
-  const editedStockReceipt = ref<StockReceipt>(JSON.parse(JSON.stringify(initialStockReceipt)))
+  const editedStockReceipt = ref<StockReceipt>(JSON.parse(JSON.stringify(initialStockReceipts)))
 
   async function getStockReceipt(id: number) {
     try {
@@ -59,12 +77,12 @@ export const useStockReceiptStore = defineStore('stock-receipt', () => {
     try {
       loadingStore.doLoad()
       await StockReceiptService.addStockReceipt(stockReceipts.value!, stockReceiptItems.value)
+      initOrderReceipt()
       getStockReceipts()
       loadingStore.finish()
     } catch (error) {
       console.error(error)
       loadingStore.finish()
-    
     }
   }
   watch(
@@ -112,7 +130,9 @@ export const useStockReceiptStore = defineStore('stock-receipt', () => {
       id: -1,
       receiptDate: new Date(),
       totalPrice: 0,
-      totalQuantity: 0
+      totalQuantity: 0,
+      employeeName: '',
+      employeeId: 0
     }
   }
   function removeStockReceiptItem(stockReceiptItem: StockReceiptItem) {

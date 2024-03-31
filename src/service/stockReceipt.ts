@@ -6,6 +6,7 @@ type StockReceiptDto = {
   stockReceiptItems: {
     stockId: number
     quantity: number
+    price:number
   }[]
 }
 function getStockReceipt(id: number) {
@@ -20,7 +21,8 @@ function addStockReceipt(stockReceipt: StockReceipt, stockReceiptItem: StockRece
   }
   stockReceiptDto.stockReceiptItems = stockReceiptItem.map((item) => ({
     stockId: item.stockId,
-    quantity: item.quantity
+    quantity: item.quantity,
+    price:item.price
   }))
   return http.post('stock-receipt', stockReceiptDto)
 }

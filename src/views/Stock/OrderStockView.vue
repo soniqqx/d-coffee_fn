@@ -172,7 +172,7 @@ onMounted(async () => {
               {{ formatDate(OrderReceiptStore.editedStockReceipt.receiptDate) }}
             </td>
             <v-spacer></v-spacer>
-            <!-- <td>ผู้ซื้อสินค้า: {{ OrderReceiptStore.editedStockReceipt.employeeName }}</td> -->
+           <td>ผู้ซื้อสินค้า: {{ OrderReceiptStore.editedStockReceipt.employeeName }}</td> 
             <v-spacer></v-spacer>
             <v-card-text>
               <v-table>
@@ -189,7 +189,7 @@ onMounted(async () => {
                   <tbody>
                     <tr
                       v-for="(item, index) of OrderReceiptStore.editedStockReceipt
-                        .stockReceiptItem!"
+                        .stockReceiptItems!"
                       :key="item.id"
                     >
                       <td>{{ index + 1 }}</td>
