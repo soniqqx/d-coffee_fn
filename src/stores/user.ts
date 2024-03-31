@@ -18,6 +18,7 @@ export const useUserStore = defineStore('user', () => {
     image: 'noimage.png',
     files: [],
     bankAcc: '',
+    timework: 0,
     tel: ''
   }
   const editedUser = ref<User & { files: File[] }>(JSON.parse(JSON.stringify(initialUser)))

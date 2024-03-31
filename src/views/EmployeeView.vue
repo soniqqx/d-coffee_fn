@@ -42,6 +42,10 @@ const headers = [
     key: 'id'
   },
   {
+    title: 'Image',
+    key: 'image'
+  },
+  {
     title: 'Name',
     key: 'fullName'
   },
@@ -50,12 +54,13 @@ const headers = [
     key: 'gender'
   },
   {
-    title: 'Tel.',
-    key: 'tel'
+    title: 'BankAccount',
+    key: 'bankAcc'
   },
   {
-    title: 'Position',
-    key: 'roles'
+    title: 'Role',
+    key: 'roles',
+    value: (item: any | User) => item.roles.name
   },
   { title: '', key: 'actions', sortable: false }
 ]
@@ -85,50 +90,14 @@ async function deleteItem(item: User) {
   await userStore.getUser(item.id)
   dialogDelete.value = true
   editedIndex = -1
-  // if (!item.id) return
-  // await userStore.deleteEmployee()
-  // dialogDelete.value = true
-  // userStore.clearForm()
-  // // editedIndex = -1
 }
 
 async function editItem(employee: User) {
+  console.log(employee)
   await userStore.getUser(employee.id)
   dialog.value = true
 }
-// async function getEmployees() {
-//   loadingStore.doLoad()
-//   const res = await employeeService.getEmployees()
-//   Employees.value = res.data
-//   loadingStore.finish()
-// }
 
-// async function getIndex() {
-//   const res = await http.get('/employees')
-//   Employees.value = res.data
-//   let lastId = Employees.value.length
-// }
-
-// async function saveEmployee(employee: User) {
-//   loadingStore.doLoad()
-//   if (employee.id < 0) { //add new
-//     editedEmp.value.id = Employees.value.length + 1
-//     console.log("Post" + JSON.stringify(employee) + Employees.value.length)
-//     const res = await http.post('/employees', employee)
-//   } else {
-//     console.log("Patch" + JSON.stringify(employee))
-//     const res = await http.patch(`/employees/${employee.id}`, employee)
-//   }
-//   await getEmployees()
-//   loadingStore.finish()
-// }
-
-// async function deleteEmployee(employee: User) {
-//   loadingStore.doLoad()
-//   const res = await http.delete(`/employees/${employee.id}`)
-//   await getEmployees()
-//   loadingStore.finish()
-// }
 onMounted(async () => {
   //ดึงข้อมูลจาก backend
   await userStore.getUsers()
@@ -194,13 +163,13 @@ const filteredEmployees = computed(() => {
                             placeholder="Enter your name" variant="outlined"></v-text-field>
                         </v-col>
 
-                        <!-- <v-col cols="12" sm="12" md="4">
-                          <v-text-field v-model="userStore.editedUser." :readonly="loading" :rules="[
+                        <v-col cols="12" sm="12" md="4">
+                          <v-text-field v-model="userStore.editedUser.tel" :readonly="loading" :rules="[
             (v) => !!v || 'Field is Field is required',
             (v) => (v && v.length === 10) || 'Tel. number must be 10 digits',
             (v) => /^\d+$/.test(v) || 'Tel. number must contain only digits'
           ]" class="mb-2" clearable label="Tel." placeholder="Enter your tel." variant="outlined"></v-text-field>
-                        </v-col> -->
+                        </v-col>
 
                         <v-col cols="12" sm="12" md="4">
                           <v-text-field v-model="userStore.editedUser.email" :readonly="loading"
@@ -232,8 +201,22 @@ const filteredEmployees = computed(() => {
 
                         <v-col cols="12" sm="6">
                           <v-combobox v-model="userStore.editedUser.roles" :items="roleStore.roles"
-                            label="Select your role" :return-object="true" item-title="name" item-value="id"
+                            label="Select your role" :return-object="true" item-title="name" item-value="id" multiple
                             variant="outlined"></v-combobox>
+                        </v-col>
+
+                        <v-col cols="12" sm="12" md="6">
+                          <v-file-input v-model="userStore.editedUser.files" variant="outlined" :rules="[
+            (value) => {
+              return (
+                !value ||
+                !value.length ||
+                value[0].size < 2000000 ||
+                'Image size should be less than 2 MB!'
+              )
+            }
+          ]" accept="image/png, image/jpeg, image/bmp" label="Image" placeholder="Pick an avatar"
+                            prepend-icon="mdi-camera"></v-file-input>
                         </v-col>
                       </v-row>
                     </v-container>
@@ -285,7 +268,9 @@ const filteredEmployees = computed(() => {
                 <v-pagination v-model="page" :length="pageCount"></v-pagination>
               </div>
             </template>
-
+            <template v-slot:[`item.image`]="{ item }">
+              <v-img :src="'http://localhost:3000/images/products/' + item.image" width="100"></v-img>
+            </template>
             <!-- <template v-slot:item.actions="{ item }"> -->
             <template v-slot:[`item.actions`]="{ item }">
               <v-icon size="small" class="me-2" @click="editItem(item)"> mdi-pencil </v-icon>
