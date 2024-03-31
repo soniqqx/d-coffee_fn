@@ -5,6 +5,8 @@ type StockReceipt = {
   receiptDate: Date
   totalPrice: number
   totalQuantity: number
-  stockReceiptItem?: StockReceiptItem[]
+  employeeName: string
+  employeeId:number
+  stockReceiptItems?: StockReceiptItem[]
 }
 export { type StockReceipt }

@@ -53,12 +53,12 @@ onMounted(() => {
           value="promotion"
           :to="{ name: 'promo' }"
         ></v-list-item>
-          <v-list-item
-            prepend-icon="mdi-package-check"
-            title="Stock"
-            value="stock"
-            :to="{ name: 'stock' }"
-          ></v-list-item>
+        <v-list-item
+          prepend-icon="mdi-package-check"
+          title="Stock"
+          value="stock"
+          :to="{ name: 'stock' }"
+        ></v-list-item>
         <v-list-group>
           <template v-slot:activator="{ props }">
             <v-list-item
@@ -99,6 +99,12 @@ onMounted(() => {
           title="Branch"
           value="branch"
           :to="{ name: 'branch' }"
+        ></v-list-item>
+        <v-list-item
+          prepend-icon="mdi-invoice-list-outline"
+          title="Expense"
+          value="expense"
+          :to="{ name: 'expense' }"
         ></v-list-item>
       </v-list>
 

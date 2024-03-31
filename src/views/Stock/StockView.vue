@@ -12,6 +12,12 @@ const DeleteDialog = ref(false)
 const Addnewdialog = ref(false)
 const loading = ref(false)
 const tab =ref('')
+const AlmostOutofStockCount = computed(() =>
+filteredStock.value.filter((stock) => stock.quantity > 0 && stock.quantity <= 10)
+)
+const OutofStockCount = computed(() =>
+filteredStock.value.filter((stock) => stock.quantity == 0)
+)
 const refForm = ref<VForm | null>(null)
 const pageCount = computed(() => {
   return Math.ceil(stockStore.stocks.length / itemsPerPage.value);
@@ -70,11 +76,21 @@ function closeDialog() {
     stockStore.clearForm()
   })
 }
+function closeDelete() {
+  DeleteDialog.value = false
+  nextTick(() => {
+    stockStore.clearForm()
+  })
+}
 async function save() {
   const { valid } = await refForm.value!.validate()
   if (!valid) return
   closeDialog()
   await stockStore.saveStock()
+}
+async function deleteItemConfirm() {
+  await stockStore.deleteStock()
+  closeDelete()
 }
 onMounted(() => {
   stockStore.getStocks()
@@ -87,17 +103,18 @@ onMounted(() => {
       align-tabs="center"
       color="deep-purple-accent-4"
     >
-      <v-tab :to="{ name: 'stock' }">Stock</v-tab>
-      <v-tab :to="{ name: 'check-stock' }">Check Stock</v-tab>
-      <v-tab :to="{ name: 'order-stock' }">Order Stock</v-tab>
-      <v-tab :to="{ name:  'graph-stock' }">Graph</v-tab>
-    </v-tabs>
-  <!-- stock status -->
-    <div>
-    <div class="text-center">
-      <h1 style="text-align: left" class="ml-5">STOCK STATUS</h1>
+    <div >
+      <v-tab style="color: black;" :to="{ name: 'stock' }">Stock</v-tab>
+      <v-tab style="color: black;" :to="{ name: 'check-stock' }">Check Stock</v-tab>
+      <v-tab style="color: black;" :to="{ name: 'order-stock' }">Order Stock</v-tab>
+      <v-tab style="color: black;" :to="{ name:  'graph-stock' }">Graph</v-tab>
     </div>
-    <v-btn class="ma-2" style="background-color: darkorchid">
+  </v-tabs>
+
+  <!-- stock status -->
+    <div class="text-center">
+      <h1 style="text-align: left" class="ml-5">Stock</h1>
+    <v-btn class="ma-2" style="background-color: darkorchid " >
         <v-icon end icon="mdi-cart" size="25px" class="mr-3"></v-icon>
         <div style="text-align: left">Total Product <br />{{ stockStore.stocks.length }}</div>
     </v-btn>
@@ -114,13 +131,80 @@ onMounted(() => {
           Almost Out of Stock<br />
           {{filteredStock.filter((stock) => stock.quantity <= 10 && stock.quantity > 0).length}}
         </div>
-      </v-btn>
+          <v-dialog v-model:page="page" activator="parent" width="auto" height="auto">
+            <v-card>
+              <v-card-title>ALMOST OUT OF STOCK</v-card-title>
+              <v-data-table
+                v-model:page="page"
+                :headers="headers"
+                :items="AlmostOutofStockCount"
+                :items-per-page="itemsPerPage"
+              >
+                <template v-slot:bottom>
+                  <div class="text-center pt-2">
+                    <v-pagination v-model="page"></v-pagination>
+                  </div>
+                </template>
+                <template v-slot:[`item.stock`]="{}">
+                  <div class="text-left">
+                    <v-chip
+                      color="orange-darken-2"
+                      text="Almost Out of stock"
+                      class="text-uppercase"
+                      label
+                      size="small"
+                    ></v-chip>
+                  </div>
+                </template>
+                <template v-slot:[`item.actions`]="{ item }">
+                  <v-icon size="small" class="me-2" @click="editItem(item)">mdi-pencil</v-icon>
+                  <v-icon size="small" @click="deleteItem(item)" class="mr-2">mdi-delete</v-icon>
+                </template>
+              </v-data-table>
+              <br />
+            </v-card>
+          </v-dialog>
+        
+    </v-btn>
       <v-btn class="ma-2" style="background-color: crimson">
         <v-icon icon="mdi-cart-off" size="25px" class="mr-3"></v-icon>
         <div style="text-align: left">
           Out Of Stock<br />
           {{ filteredStock.filter((stock) => stock.quantity === 0).length }}
         </div>
+        <v-dialog v-model:page="page" activator="parent" width="auto" height="auto">
+          <v-card>
+            <v-card-title>OUT OF STOCK</v-card-title>
+            <v-data-table
+              v-model:page="page"
+              :headers="headers"
+              :items="OutofStockCount"
+              :items-per-page="itemsPerPage"
+            >
+              <template v-slot:bottom>
+                <div class="text-center pt-2">
+                  <v-pagination v-model="page"></v-pagination>
+                </div>
+              </template>
+              <template v-slot:[`item.stock`]="{}">
+                <div class="text-left">
+                  <v-chip
+                    color="red"
+                    text="Out of stock"
+                    class="text-uppercase"
+                    label
+                    size="small"
+                  ></v-chip>
+                </div>
+              </template>
+              <template v-slot:[`item.actions`]="{ item }">
+                <v-icon size="small" class="me-2" @click="editItem(item)"> mdi-pencil</v-icon>
+                <v-icon size="small" @click="deleteItem(item)" class="mr-2"> mdi-delete </v-icon>
+              </template>
+            </v-data-table>
+            <br />
+          </v-card>
+        </v-dialog>
       </v-btn>
     </div>
 
@@ -182,11 +266,11 @@ onMounted(() => {
         </template>
       </v-data-table>
 
-      <v-btn style="background-color: steelblue; width: 150px; height: 45px" class="mr-4">
+      <v-btn style="background-color: saddlebrown; width: 150px; height: 45px" class="mr-4">
         Add Product
         <v-dialog v-model="Addnewdialog" activator="parent" width="auto" persistent>
-          <v-sheet width="400" height="700" class="mx-auto">
-            <v-card-title style="text-align: center">Product</v-card-title>
+          <v-sheet width="400" height="400" class="mx-auto">
+            <v-card-title style="text-align: center" class="mt-5">Product</v-card-title>
             <v-form
               fast-fail
               @submit.prevent
@@ -240,6 +324,37 @@ onMounted(() => {
           </v-sheet>
         </v-dialog>
       </v-btn>
+
+    <!-- deleteDialog -->
+    <v-dialog v-model="DeleteDialog" max-width="500px">
+      <v-card>
+        <v-card-title class="font ma-4 pt-6" style="text-align: center"
+          >you want to delete this info? 🗑️</v-card-title
+        >
+        <v-card-actions>
+          <v-spacer></v-spacer>
+          <v-btn
+            color="red"
+            variant="flat"
+            style="width: 150px; height: 50px"
+            class="mb-3"
+            @click="closeDelete"
+            >Cancel</v-btn
+          >
+          <v-spacer></v-spacer>
+          <v-btn
+            color="success"
+            variant="flat"
+            style="width: 150px; height: 50px"
+            class="mb-3"
+            @click="deleteItemConfirm"
+            >OK</v-btn
+          >
+          <v-spacer></v-spacer>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+
 </template>
 
 <style scoped>
@@ -251,5 +366,13 @@ onMounted(() => {
 }
 div {
   font-family: 'Kanit';
+}
+.left-half {
+  height: 100%;
+  background-color: #f0f0f0;
+}
+.right-half {
+  height: 100%;
+  background-color: grey;
 }
 </style>

@@ -34,7 +34,7 @@ const headers = [
   {
     title: 'Open Date',
     key: 'openDate',
-    value: 'openDate'
+    value: (branch: any) => new Date(branch.openDate).toLocaleDateString('en-GB')
   },
 
   { title: 'Actions', key: 'actions', sortable: false }
