@@ -54,9 +54,9 @@ function decSweetProduct() {
     <v-container style="background-color: #ffffff; font-family: 'Kanit';" class="rounded-dialog">
       <h1 class="ml-6">Product Detail</h1>
       <v-row col="12" style="padding-top: 5%">
-        <v-col cols="2"></v-col>
-        <v-col cols="4">name : {{ productStore.product?.name }}</v-col>
+        <v-col cols="5" class="ml-6">name : {{ productStore.product?.name }}</v-col>
         <v-col cols="3">type : {{ productStore.product?.category }}</v-col>
+        <v-col cols="1"></v-col>
       </v-row>
       <v-row col="12" style="padding: 5%">
         <v-col cols="3">category :</v-col>

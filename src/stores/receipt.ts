@@ -179,7 +179,7 @@ export const useReceiptStore = defineStore('receipt', () => {
     const total = receipt.value?.total || 0
     const change = receivedAmount - total
     if (paymentType.value === 'cash') {
-      if (change > 0) {
+      if (change >= 0) {
         receipt.value!.paymentType = 'cash'
         receiptDialog.value = false
         receiptPaperDialog.value = true

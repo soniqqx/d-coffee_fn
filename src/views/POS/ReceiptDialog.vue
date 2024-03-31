@@ -35,11 +35,7 @@ const handleQRCodeClick = () => {
     <v-card style="background-color: #ffffff; font-family: 'Kanit';">
       <h1 style="text-align: center;">
         Confirm Order
-        <v-sheet width="200" height="200" elevation="3" cover
-          style="margin-left: auto; margin-right: auto; margin-top: 5%">
-          <v-img src="src\assets\favicon.png" height="200"
-            style="background-color: #c9c9c9; font-family: 'Kanit';"></v-img>
-        </v-sheet>
+        <v-img src="src\assets\latte.png" height="200"></v-img>
       </h1>
 
       <v-card-text>
