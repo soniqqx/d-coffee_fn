@@ -24,37 +24,23 @@ function closeDialog() {
 
 <template>
   <v-dialog v-model="receiptStore.receiptPaperDialog" persistent width="690" height="auto">
-    <v-card style="background-color: #c9c9c9">
+    <v-card style="background-color: #fffff; font-family: 'Kanit';">
       <v-card-text>
         <v-container>
           <v-row>
             <v-col>
-              <v-card-title class="text-h5 text-center"
-                >Receipt
-                <v-sheet
-                  width="140"
-                  height="140"
-                  elevation="3"
-                  cover
-                  style="margin-left: auto; margin-right: auto; margin-top: 4%"
-                >
-                  <v-img
-                    src="src\assets\POS\cafe.png"
-                    height="200"
-                    style="background-color: #ffffff"
-                  ></v-img>
-                </v-sheet>
-              </v-card-title>
+              <h2 style="text-align: center;">D-Coffee
+                <v-img src="src\assets\latte.png" height="200" style="background-color: #ffffff"></v-img>
+              </h2>
             </v-col>
           </v-row>
           <v-row no-gutters>
             <v-divider style="margin-top: 4%"></v-divider>
-            <v-col cols="6">Date</v-col
-            ><v-col cols="6">{{ formatDate(receiptStore.receipt?.createdDate) }}</v-col>
-            <v-col cols="6">Member</v-col
-            ><v-col cols="6">{{
-              receiptStore.receipt!.memberDiscount === 0 ? '' : receiptStore.receipt?.member?.name
-            }}</v-col>
+            <v-col cols="6">Employee</v-col><v-col cols="6">{{ receiptStore.receipt?.user?.fullName }}</v-col>
+            <v-col cols="6">Date</v-col><v-col cols="6">{{ formatDate(receiptStore.receipt?.createdDate) }}</v-col>
+            <v-col cols="6">Member</v-col><v-col cols="6">{{
+    receiptStore.receipt?.member?.name ? receiptStore.receipt?.member?.name : '-'
+  }}</v-col>
             <v-col cols="12">
               <v-divider></v-divider>
               <v-row>
@@ -64,39 +50,30 @@ function closeDialog() {
                 <v-col cols="2"><strong>Quantity</strong></v-col>
                 <v-col cols="2"><strong>Price</strong></v-col>
               </v-row>
-              <v-row v-for="item in receiptStore.receipt!.receiptItems" :key="item.productId">
+              <v-row v-for="item in receiptStore.receipt!.receiptItems" :key="item.productId" class="mb-2">
                 <v-col cols="4">{{ item.name }}</v-col>
                 <v-col cols="2">{{ item.category }}</v-col>
                 <v-col cols="2">{{ item.sweet }}</v-col>
                 <v-col cols="2">{{ item.unit }}</v-col>
                 <v-col cols="2">{{ item.price }}</v-col>
               </v-row>
+              <v-divider class="mb-2"></v-divider>
             </v-col>
-            <v-col cols="6">Total quantity</v-col
-            ><v-col cols="6">{{ receiptStore.receipt?.qty }}</v-col>
-            <v-col cols="6">TotalBefore</v-col
-            ><v-col cols="6">{{ receiptStore.receipt?.totalNet }}</v-col>
-            <v-col cols="6">MemberDiscount</v-col
-            ><v-col cols="6">{{ receiptStore.receipt?.memberDiscount }}</v-col>
-            <v-col cols="6">Total</v-col><v-col cols="6">{{ receiptStore.receipt?.total }}</v-col>
-            <v-col cols="6">Cash</v-col
-            ><v-col cols="6">{{ receiptStore.receipt?.receivedAmount }}</v-col>
-            <v-col cols="6">Change</v-col
-            ><v-col cols="6">{{ receiptStore.receipt?.change }}</v-col>
-            <v-col cols="6">Payment</v-col
-            ><v-col cols="6">{{ receiptStore.receipt!.paymentType }}</v-col>
+            <v-col cols="6">Total quantity</v-col><v-col cols="6">{{ receiptStore.receipt?.qty + ' unit' }}</v-col>
+            <v-col cols="6">TotalBefore</v-col><v-col cols="6">{{ receiptStore.receipt?.totalNet + ' ฿' }}</v-col>
+            <v-col cols="6">MemberDiscount</v-col><v-col cols="6">{{ '- ' + receiptStore.receipt?.memberDiscount + ' ฿'
+              }}</v-col>
+            <v-col cols="6">Total</v-col><v-col cols="6">{{ receiptStore.receipt?.total + ' ฿' }}</v-col>
+            <v-col cols="6">Cash</v-col><v-col cols="6">{{ receiptStore.receipt?.receivedAmount + ' ฿' }}</v-col>
+            <v-col cols="6">Change</v-col><v-col cols="6">{{ receiptStore.receipt?.change + ' ฿' }}</v-col>
+            <v-col cols="6">Payment</v-col><v-col cols="6">{{ receiptStore.receipt!.paymentType }}</v-col>
             <v-divider></v-divider>
           </v-row>
         </v-container>
       </v-card-text>
       <v-card-actions>
         <v-spacer></v-spacer>
-        <v-btn
-          color="white-darken-1"
-          variant="text"
-          @click="closeDialog()"
-          style="background-color: #c9c9cc"
-        >
+        <v-btn color="white-darken-1" variant="text" @click="closeDialog()" style="background-color: #c9c9cc">
           Close
         </v-btn>
       </v-card-actions>

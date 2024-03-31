@@ -35,11 +35,7 @@ const handleQRCodeClick = () => {
     <v-card style="background-color: #ffffff; font-family: 'Kanit';">
       <h1 style="text-align: center;">
         Confirm Order
-        <v-sheet width="200" height="200" elevation="3" cover
-          style="margin-left: auto; margin-right: auto; margin-top: 5%">
-          <v-img src="src\assets\favicon.png" height="200"
-            style="background-color: #c9c9c9; font-family: 'Kanit';"></v-img>
-        </v-sheet>
+        <v-img src="src\assets\latte.png" height="200"></v-img>
       </h1>
 
       <v-card-text>
@@ -63,14 +59,15 @@ const handleQRCodeClick = () => {
                   <v-row v-for="item in receiptStore.receiptItems" :key="item.productId">
                     <v-col cols="4" style="margin-left: 5%">{{ item.name }}</v-col>
                     <v-col cols="2">{{ item.unit }}</v-col>
-                    <v-col cols="2" style="margin-left: 5%">{{ item.price }}</v-col>
+                    <v-col cols="2" style="margin-left: 5%">{{ item.price * item.unit }}</v-col>
                   </v-row>
                 </v-col>
                 <v-divider></v-divider>
-                <v-col cols="6">Total quantity</v-col><v-col cols="6">{{ receiptStore.receipt?.qty }}</v-col>
-                <v-col cols="6">TotalBefore</v-col><v-col cols="6">{{ receiptStore.receipt?.totalNet }}</v-col>
-                <v-col cols="6">MemberDiscount</v-col><v-col cols="6">{{ receiptStore.receipt?.memberDiscount }}</v-col>
-                <v-col cols="6">Total</v-col><v-col cols="6">{{ receiptStore.receipt?.total }}</v-col>
+                <v-col cols="6">Total quantity :</v-col><v-col cols="6">{{ receiptStore.receipt?.qty }}</v-col>
+                <v-col cols="6">Total :</v-col><v-col cols="6">{{ receiptStore.receipt?.totalNet }}</v-col>
+                <v-col cols="6">MemberDiscount :</v-col><v-col cols="6">{{ receiptStore.receipt?.memberDiscount
+                  }}</v-col>
+                <v-col cols="6">Total Net :</v-col><v-col cols="6">{{ receiptStore.receipt?.total }}</v-col>
                 <v-divider></v-divider>
               </v-row>
             </th>
@@ -78,20 +75,20 @@ const handleQRCodeClick = () => {
               <h2> Payment Type </h2>
               <v-card-text>
                 <v-row class="d-flex justify-center">
-                  <v-col cols="12" sm="8">
+                  <v-col cols="12" sm="7">
                     <v-sheet width="180" height="100" elevation="3" @click="handleCashClick" :style="{
     backgroundColor: receiptStore.paymentType === 'cash' ? '#c9c9c9' : '#ffffff'
   }">
                       Cash
-                      <v-img src="/img/cash.png" height="70"></v-img>
+                      <v-img src="src\assets\money.png" height="70"></v-img>
                     </v-sheet>
                   </v-col>
-                  <v-col cols="12" sm="8">
+                  <v-col cols="12" sm="7">
                     <v-sheet width="180" height="100" elevation="3" @click="handleQRCodeClick" :style="{
     backgroundColor: receiptStore.paymentType === 'qrcode' ? '#c9c9c9' : '#ffffff'
   }">
                       QRCode
-                      <v-img src="/img/qr-code.png" height="70"> </v-img>
+                      <v-img src="src\assets\qr.png" height="70"> </v-img>
                     </v-sheet>
                   </v-col>
                 </v-row>
@@ -126,14 +123,12 @@ const handleQRCodeClick = () => {
               </v-card-text>
               <v-card-actions>
                 <v-spacer></v-spacer>
-                <v-btn rounded="xl" color="white-darken-1" variant="text" style="background-color: red"
-                  @click="receiptStore.receiptDialog = false">
+                <v-btn rounded="xl" color="white" @click="receiptStore.receiptDialog = false"
+                  style="background-color: red; color: red;">
                   Cancel
                 </v-btn>
-                <v-btn rounded="xl" color="white-darken-1" variant="text" style="background-color: green" @click="() => {
-    receiptStore.hidePaymentTypeDialog()
-  }
-    ">
+                <v-btn rounded="xl" color="white" @click="() => { receiptStore.hidePaymentTypeDialog() }"
+                  style="background-color: green; color: white;">
                   Confirm
                 </v-btn>
               </v-card-actions>

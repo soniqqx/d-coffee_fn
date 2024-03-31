@@ -1,16 +1,30 @@
 <script setup lang="ts">
-import type { User } from '@/types/Employee'
 import { ref, computed, onMounted } from 'vue'
+
+type CheckWorkHour = {
+  id: number
+  name: string
+  password: string
+  role: Role
+  timein: Date | string
+  timeout: Date | string
+  timework: number
+  status: status
+}
+type Role = 'barista' | 'cashier'
+
+type status = 'intime' | 'late'
 
 const page = ref(1)
 const itemsPerPage = ref<any>(8)
 const search = ref<string>('')
 
-const items = ref<User[]>([])
+const items = ref<CheckWorkHour[]>([])
 
 const headers = [
+  { title: 'ID', key: 'actions', sortable: false },
   {
-    title: 'ID',
+    title: 'Employee ID',
     key: 'id'
   },
   {
@@ -32,9 +46,8 @@ const headers = [
   {
     title: 'Work Hours',
     key: 'timework'
-  },
+  }
 
-  { title: '', key: 'actions', sortable: false }
 ]
 
 const pageCount = computed(() => {
@@ -45,102 +58,89 @@ onMounted(() => {
   initialize()
 })
 
+const filteredItems = computed(() => {
+  return items.value.filter(item => item.timein || item.timeout);
+});
+const checkInDialog = ref(false);
+const checkOutDialog = ref(false);
+const checkInData = ref({ name: '', password: '' });
+const checkOutData = ref({ name: '', password: '' });
+
+function checkIn() {
+  const user = items.value.find(item => item.name === checkInData.value.name && item.password === checkInData.value.password);
+  if (user) {
+    const currentTime = new Date();
+    user.timein = currentTime;
+    items.value.splice(items.value.indexOf(user), 1, { ...user });
+    checkInDialog.value = false;
+  } else {
+    alert('Invalid name or password');
+  }
+}
+
+function checkOut() {
+  const user = items.value.find(item => item.name === checkOutData.value.name && item.password === checkOutData.value.password);
+  if (user) {
+    if (!user.timein) {
+      alert('Cannot check out. User has not checked in.');
+    } else {
+      const currentTime = new Date();
+      user.timeout = currentTime;
+      const checkInTime = new Date(user.timein);
+      const checkOutTime = currentTime;
+      const hoursWorked = ((checkOutTime.getTime() - checkInTime.getTime()) / (1000 * 60 * 60)).toFixed(1);
+      user.timework = parseFloat(hoursWorked);
+      items.value.splice(items.value.indexOf(user), 1, { ...user });
+      checkOutDialog.value = false;
+    }
+  } else {
+    alert('Invalid name or password');
+  }
+}
+
 function initialize() {
   items.value = [
     {
       id: 1,
-      name: 'Tanakit Wongviroj',
-      gender: 'Male',
-      tel: '088-888-8888',
-      username: 'mark',
-      password: 'mark',
-      role: 'Manager',
+      name: 'bie',
+      password: 'pass',
+      role: 'barista',
       timein: '',
       timeout: '',
+      status: 'intime',
       timework: 0
     },
     {
       id: 2,
-      name: 'Sivat Ratanawong',
-      gender: 'Male',
-      tel: '088-888-8888',
-      username: 'arm',
-      password: 'arm',
-      role: 'Barista',
+      name: 'nui',
+      password: 'pass1',
+
+      role: 'barista',
       timein: '',
       timeout: '',
+      status: 'intime',
       timework: 0
     },
     {
       id: 3,
-      name: 'Kornnisa Thongiam',
-      gender: 'Female',
-      tel: '088-888-8888',
-      username: 'cake',
-      password: 'cake',
-      role: 'Manager',
-      timein: 'Sun Jan 14 2024 23:02:00 GMT+0700 (Indochina Time)',
+      name: 'nui',
+      password: 'pass',
+
+      role: 'barista',
+      timein: '',
       timeout: '',
+      status: 'intime',
       timework: 0
     },
     {
       id: 4,
-      name: 'Supasita Pochawat',
-      gender: 'Female',
-      tel: '088-888-8888',
-      username: 'john',
-      password: 'john',
-      role: 'Barista',
+      name: 'moi',
+      password: 'pass',
+
+      role: 'barista',
       timein: '',
       timeout: '',
-      timework: 0
-    },
-    {
-      id: 5,
-      name: 'Chanapa Pumthong',
-      gender: 'Female',
-      tel: '088-888-8888',
-      username: 'jane',
-      password: 'jane',
-      role: 'Barista',
-      timein: '',
-      timeout: '',
-      timework: 0
-    },
-    {
-      id: 6,
-      name: 'Aphiwit Pluemchit',
-      gender: 'Male',
-      tel: '088-888-8888',
-      username: 'jane',
-      password: 'jane',
-      role: 'Barista',
-      timein: 'Mon Jan 15 2024 07:57:45 GMT+0700 (Indochina Time)',
-      timeout: '',
-      timework: 0
-    },
-    {
-      id: 7,
-      name: 'Pimpisut Kaokritsadee',
-      gender: 'Female',
-      tel: '088-888-8888',
-      username: 'jane',
-      password: 'jane',
-      role: 'Barista',
-      timein: '',
-      timeout: '',
-      timework: 0
-    },
-    {
-      id: 8,
-      name: 'Tanapa Charoenjit',
-      gender: 'Female',
-      tel: '088-888-8888',
-      username: 'jane',
-      password: 'jane',
-      role: 'Barista',
-      timein: '',
-      timeout: '',
+      status: 'intime',
       timework: 0
     }
   ]
@@ -157,7 +157,7 @@ const filtereditems = computed(() => {
   return formatteditems.value.filter((item) => item.name.toLowerCase().includes(searchLower))
 })
 
-const submitPassword = (action: 'checkIn' | 'checkOut', index: number, item: User) => {
+const submitPassword = (action: 'checkIn' | 'checkOut', index: number, item: CheckWorkHour) => {
   if (index !== null) {
     if (action === 'checkIn') {
       // Check if the user has already checked in
@@ -202,67 +202,84 @@ const submitPassword = (action: 'checkIn' | 'checkOut', index: number, item: Use
 
 <template>
   <div>
+
+
+
+
+
     <!-- Data -->
     <div class="text-center">
       <h1 style="text-align: left">Working Attendance</h1>
     </div>
 
-    <div>
-      <!--title-->
-      <v-card-title class="d-flex align-center pe-2">
-        <v-icon icon="mdi mdi-account-clock"></v-icon> &nbsp; Working Hours
-        <v-spacer></v-spacer>
+    <!-- Buttons for Check-In and Check-Out -->
+    <v-btn large color="success" @click="checkInDialog = true">
+      <v-icon>mdi-login</v-icon>
+      Check In
+    </v-btn>
+    <v-btn large color="error" @click="checkOutDialog = true" class="ml-6">
+      Check Out
+      <v-icon>mdi-logout</v-icon>
+    </v-btn>
 
-        <!-- search -->
-        <v-text-field
-          v-model="search"
-          prepend-inner-icon="mdi-magnify"
-          density="compact"
-          label="Search"
-          single-line
-          flat
-          hide-details
-          variant="solo-filled"
-        ></v-text-field>
-      </v-card-title>
 
-      <!-- table -->
-      <div>
-        <v-data-table
-          v-model:page="page"
-          :headers="headers"
-          :items="filtereditems"
-          :items-per-page="itemsPerPage"
-        >
-          <template v-slot:bottom>
-            <div class="text-center pt-2">
-              <v-pagination v-model="page" :length="pageCount"></v-pagination>
-            </div>
-          </template>
 
-          <template v-slot:[`item.actions`]="{ index, item }">
-            <!-- Check IN Button -->
-            <v-btn
-              style="size: 5; background-color: rgb(75, 181, 67)"
-              class="me-2"
-              @click="() => submitPassword('checkIn', index, item)"
-            >
-              <v-icon>mdi mdi-clock-in</v-icon>
-            </v-btn>
 
-            <!-- Check OUT Button -->
-            <v-btn
-              style="size: 5; background-color: #ff0000"
-              @click="() => submitPassword('checkOut', index, item)"
-            >
-              <v-icon>mdi mdi-clock-out</v-icon>
-            </v-btn>
-          </template>
-        </v-data-table>
-      </div>
-    </div>
+
+
+    <!-- Check-In Dialog -->
+    <v-dialog v-model="checkInDialog" max-width="500">
+      <!-- Check-In Dialog Content -->
+      <v-card>
+        <v-card-title class="text-h5">Check In</v-card-title>
+        <v-card-text>
+          <v-text-field v-model="checkInData.name" label="Name"></v-text-field>
+          <v-text-field v-model="checkInData.password" label="Password" type="password"></v-text-field>
+        </v-card-text>
+        <v-card-actions class="align-center">
+          <v-btn color="primary" @click="checkIn" class="ml-10">Submit</v-btn>
+          <v-btn color="error" @click="checkInDialog = false">Cancel</v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+
+
+    <!-- Check-Out Dialog -->
+    <v-dialog v-model="checkOutDialog" max-width="500">
+      <!-- Check-Out Dialog Content -->
+      <v-card>
+        <v-card-title class="text-h5">Check Out</v-card-title>
+        <v-card-text>
+          <v-text-field v-model="checkOutData.name" label="Name"></v-text-field>
+          <v-text-field v-model="checkOutData.password" label="Password" type="password"></v-text-field>
+        </v-card-text>
+        <v-card-actions>
+          <v-btn color="primary" @click="checkOut" class="ml-10">Submit</v-btn>
+          <v-btn color="error" @click="checkOutDialog = false">Cancel</v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+
+    <!-- Data Table -->
+    <v-data-table :headers="headers" :items="filteredItems">
+      <!-- Table Content -->
+      <template v-slot:[`item.id`]="{ item }">
+        <span>{{ item.id }}</span>
+      </template>
+      <template v-slot:[`item.actions`]="{ index }">
+        <span>{{ index + 1 }}</span>
+      </template>
+      <template v-slot:bottom>
+        <div class="text-center pt-2">
+          <v-pagination v-model="page" :length="pageCount"></v-pagination>
+        </div>
+      </template>
+    </v-data-table>
   </div>
 </template>
+
+
+
 
 <style scoped>
 .left-half {
@@ -281,5 +298,12 @@ const submitPassword = (action: 'checkIn' | 'checkOut', index: number, item: Use
 
 div {
   font-family: 'Kanit';
+}
+
+.v-btn {
+  width: 200px;
+  height: 75px;
+  color: white;
+  font-family: Verdana, sans-serif;
 }
 </style>
