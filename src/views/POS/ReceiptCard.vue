@@ -62,14 +62,14 @@ const updatePointDiscount = (value: string) => {
   </v-container>
   <v-dialog v-model="dialogUseMemberPoint" max-width="300px">
     <v-card>
-      <v-card-title class="font ma-4" style="text-align: center">you want to use Point?
+      <v-card-title class="font ma-4" style="text-align: center">Use Point
       </v-card-title>
       <v-text-field v-model="point" :rules="[required]" clearable label="Point" variant="outlined" class="mr-7 ml-7"
         @input="updatePointDiscount(point)"></v-text-field>
       <v-card-actions>
-        <v-btn color="red" variant="flat" style="width: 100px; height: 40px" class="ml-5 mr-9"
+        <v-btn color="red" variant="flat" style="width: 100px; height: 40px" class="ml-5 mr-9" rounded="xl"
           @click="closeUseMemberPoint">Cancel</v-btn>
-        <v-btn color="success" variant="flat" style="width: 100px; height: 40px"
+        <v-btn color="success" variant="flat" style="width: 100px; height: 40px" rounded="xl"
           @click="useMemberPointConfirm">OK</v-btn>
         <v-spacer></v-spacer>
       </v-card-actions>
@@ -78,7 +78,7 @@ const updatePointDiscount = (value: string) => {
 </template>
 
 <style scoped>
-.font {
+* {
   font-family: 'Kanit';
 }
 

@@ -54,6 +54,7 @@ export const useReceiptStore = defineStore('receipt', () => {
       user: authStore.getCurrentUser()!,
       memberId: 0
     }
+    receiptItems.value = []
   }
   watch(
     receiptItems,
@@ -306,6 +307,7 @@ export const useReceiptStore = defineStore('receipt', () => {
     order,
     decUnitOfReceiptItem,
     removeItem,
-    clear
+    clear,
+    initReceipt
   }
 })

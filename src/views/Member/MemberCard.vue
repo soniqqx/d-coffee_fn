@@ -13,20 +13,11 @@ function onClick() {
 </script>
 
 <template>
-  <v-container class="font">
+  <v-container>
     <v-row no-gutters>
       <v-col cols="6">
-        <v-text-field
-          density="compact"
-          variant="solo"
-          label="Search Member"
-          append-inner-icon="mdi-magnify"
-          single-line
-          hide-details
-          @click:append-inner="onClick"
-          v-model="tel"
-          @keyup.enter="onClick"
-        ></v-text-field>
+        <v-text-field density="compact" variant="solo" label="Search Member" append-inner-icon="mdi-magnify" single-line
+          hide-details @click:append-inner="onClick" v-model="tel" @keyup.enter="onClick"></v-text-field>
       </v-col>
       <v-col cols="6" class="pa-2">
         {{ memberStore.editedMember?.name }}
@@ -36,7 +27,7 @@ function onClick() {
 </template>
 
 <style scoped>
-.font {
+* {
   font-family: 'Kanit';
 }
 </style>
