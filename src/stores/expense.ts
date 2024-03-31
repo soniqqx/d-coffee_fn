@@ -1,0 +1,79 @@
+import type { Expense } from '@/types/Expense'
+import { useLoadingStore } from './loading'
+import expenseService from '@/service/expense'
+
+import { defineStore } from 'pinia'
+import { ref } from 'vue'
+
+export const useExpenseStore = defineStore('expense', () => {
+  const loadingStore = useLoadingStore()
+  const expenses = ref<Expense[]>([])
+  const initialExpense: Expense = {
+    name: '',
+    branchName: '',
+    billType: 'Water',
+    totalAmount: 0,
+    createDate: new Date()
+  }
+  const editedExpense = ref<Expense>(JSON.parse(JSON.stringify(initialExpense)))
+
+  async function getExpense(id: number) {
+    loadingStore.doLoad()
+    const res = await expenseService.getExpense(id)
+    editedExpense.value = res.data
+    loadingStore.finish()
+  }
+  //Data function
+
+  async function getExpenses() {
+    try {
+      loadingStore.doLoad()
+      const res = await expenseService.getExpenses()
+      expenses.value = res.data
+      loadingStore.finish()
+    } catch (e) {
+      loadingStore.finish()
+    }
+  }
+
+  async function saveExpense() {
+    loadingStore.doLoad()
+    const expense = editedExpense.value
+    try {
+      if (!expense.id) {
+        //Add new
+        console.log('Post ' + JSON.stringify(expense))
+        const res = await expenseService.addExpense(expense)
+      } else {
+        // Update
+        console.log('Patch ' + JSON.stringify(expense))
+        const res = await expenseService.updateExpense(expense)
+      }
+      await getExpenses()
+    } catch (error) {
+      console.error('Error saving expense:', error)
+    } finally {
+      loadingStore.finish()
+    }
+
+    //  catch (e) {
+    //   // messageStore.showMessage(e.message)
+    //   loadingStore.finish()
+    //   console.error(e)
+    // }
+  }
+
+  async function deleteExpense() {
+    loadingStore.doLoad()
+    const expense = editedExpense.value
+    const res = await expenseService.delExpense(expense)
+
+    await getExpenses()
+    loadingStore.finish()
+  }
+
+  function clearForm() {
+    editedExpense.value = JSON.parse(JSON.stringify(initialExpense))
+  }
+  return { expenses, getExpense, getExpenses, saveExpense, deleteExpense, clearForm, editedExpense }
+})

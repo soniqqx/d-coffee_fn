@@ -4,7 +4,7 @@ type Branch = {
   address: string
   email: string
   tel: string
-  openDate: Date
+  openDate: string
 }
 
 export type { Branch }

@@ -14,7 +14,7 @@ export const useBranchStore = defineStore('branch', () => {
     address: '',
     email: '',
     tel: '',
-    openDate: new Date()
+    openDate: ''
   }
   const editedBranch = ref<Branch>(JSON.parse(JSON.stringify(initialBranch)))
 
