@@ -16,7 +16,9 @@ export const useUserStore = defineStore('user', () => {
     gender: 'male',
     roles: [{ id: 2, name: 'user' }],
     image: 'noimage.png',
-    files: []
+    files: [],
+    bankAcc: '',
+    tel: ''
   }
   const editedUser = ref<User & { files: File[] }>(JSON.parse(JSON.stringify(initialUser)))
 
@@ -33,6 +35,7 @@ export const useUserStore = defineStore('user', () => {
   async function getUsers() {
     loadingStore.doLoad()
     const res = await userService.getUsers()
+    console.log(res)
     users.value = res.data
     loadingStore.finish()
   }
