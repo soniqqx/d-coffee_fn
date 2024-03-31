@@ -116,9 +116,14 @@ export const useReceiptStore = defineStore('receipt', () => {
   }
   function calReceipt() {
     let total = 0
+    let qty = 0
     for (const item of receiptItems.value) {
       total = total + item.price * item.unit
     }
+    for (const item of receiptItems.value) {
+      qty = qty + item.unit
+    }
+    receipt.value!.qty = qty
     const cash = receipt.value!.receivedAmount
     receipt.value!.total = total
     const point = receipt.value!.memberDiscount
