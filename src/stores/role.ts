@@ -1,7 +1,7 @@
 import { useLoadingStore } from './loading'
 import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
-import roleService from '@/services/role'
+import roleService from '@/service/role'
 import type { Role } from '@/types/Role'
 
 export const useRoleStore = defineStore('role', () => {

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import ErrorLoginDialog from './ErrorLoginDialog.vue'
-import LoginDialog from './LoginDialog.vue'
 
 type Material = {
   id: number
@@ -145,12 +144,7 @@ const OutofStock = computed(() =>
     <v-carousel hide-delimiters>
       <!-- First Carousel Item -->
       <v-carousel-item src="./img/bg/coffee-shop-background.jpg" cover>
-        <v-row
-          align="center"
-          justify="center"
-          class="fill-height"
-          style="backdrop-filter: blur(2px)"
-        >
+        <v-row align="center" justify="center" class="fill-height" style="backdrop-filter: blur(2px)">
           <v-col align="center">
             <h1>HOME</h1>
           </v-col>
@@ -159,12 +153,7 @@ const OutofStock = computed(() =>
 
       <!-- Second Carousel Item -->
       <v-carousel-item src="./img/bg/cup.jpg" cover>
-        <v-row
-          align="center"
-          justify="center"
-          class="fill-height"
-          style="backdrop-filter: blur(2px)"
-        >
+        <v-row align="center" justify="center" class="fill-height" style="backdrop-filter: blur(2px)">
           <v-col align="center">
             <h1>MAKE COFFEE</h1>
           </v-col>
@@ -173,12 +162,7 @@ const OutofStock = computed(() =>
 
       <!-- Third Carousel Item -->
       <v-carousel-item src="./img/bg/rustic.jpg" cover>
-        <v-row
-          align="center"
-          justify="center"
-          class="fill-height"
-          style="backdrop-filter: blur(2px)"
-        >
+        <v-row align="center" justify="center" class="fill-height" style="backdrop-filter: blur(2px)">
           <v-col align="center">
             <h1>MAKE YOU HAPPY</h1>
           </v-col>
@@ -189,11 +173,8 @@ const OutofStock = computed(() =>
   <v-card elevation="3" class="mb-3">
     <v-row>
       <v-col>
-        <v-card-title style="color: rgb(0, 0, 0); text-align: center"
-          >POPULAR PRODUCTS</v-card-title
-        >
-        <v-container style="width: 320px; height: 240px; border-radius: 5%"
-          ><v-row>
+        <v-card-title style="color: rgb(0, 0, 0); text-align: center">POPULAR PRODUCTS</v-card-title>
+        <v-container style="width: 320px; height: 240px; border-radius: 5%"><v-row>
             <v-col>
               <v-sheet class="sheet">
                 <v-img src="/img/coffee/product2.png"></v-img>
@@ -240,9 +221,7 @@ const OutofStock = computed(() =>
       <v-divider vertical></v-divider>
       <!-- unpopular products -->
       <v-col>
-        <v-card-title style="color: rgb(0, 0, 0); text-align: center"
-          >UNPOPULAR PRODUCTS</v-card-title
-        >
+        <v-card-title style="color: rgb(0, 0, 0); text-align: center">UNPOPULAR PRODUCTS</v-card-title>
         <v-container style="width: 320px; height: 240px; border-radius: 5%">
           <v-row>
             <v-col>
@@ -265,28 +244,18 @@ const OutofStock = computed(() =>
             </v-col>
           </v-row>
           <br />
-          <v-row> </v-row
-        ></v-container>
+          <v-row> </v-row></v-container>
       </v-col>
       <v-divider vertical></v-divider>
       <!-- Out of stock -->
       <v-col>
         <v-card-title style="color: rgb(0, 0, 0); text-align: center">OUT OF STOCK</v-card-title>
-        <v-data-table-virtual
-          v-model:page="page"
-          :headers="headers"
-          :items="OutofStock"
-          :items-per-page="itemsPerPage"
-        >
+        <v-data-table-virtual v-model:page="page" :headers="headers" :items="OutofStock" :items-per-page="itemsPerPage">
           <template v-slot:[`item.stock`]="{ item }">
             <div class="text-left">
-              <v-chip
-                :color="item.quantity > 0 ? 'green' : 'red'"
-                :text="item.quantity > 0 ? 'In stock' : 'Out of stock'"
-                class="text-uppercase"
-                label
-                size="small"
-              ></v-chip>
+              <v-chip :color="item.quantity > 0 ? 'green' : 'red'"
+                :text="item.quantity > 0 ? 'In stock' : 'Out of stock'" class="text-uppercase" label
+                size="small"></v-chip>
             </div>
           </template>
         </v-data-table-virtual>
@@ -294,7 +263,6 @@ const OutofStock = computed(() =>
     </v-row>
   </v-card>
   <ErrorLoginDialog></ErrorLoginDialog>
-  <LoginDialog></LoginDialog>
 </template>
 <style scoped>
 div {

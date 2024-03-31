@@ -6,13 +6,16 @@ import type { VForm } from 'vuetify/components'
 import http from '@/service/http'
 import { useLoadingStore } from '@/stores/loading'
 import employeeService from '@/service/employee'
+import { useUserStore } from '@/stores/user'
+import { useRoleStore } from '@/stores/role'
 
 const form = ref(false)
 const refForm = ref<VForm | null>(null)
 const dialog = ref(false)
 const dialogDelete = ref(false)
 const loading = ref(false)
-const employeeStore = useEmployeeStore()
+const userStore = useUserStore()
+const roleStore = useRoleStore()
 const loadingStore = useLoadingStore()
 // const intilEmployee: User = {
 //   id: -1,
@@ -40,7 +43,7 @@ const headers = [
   },
   {
     title: 'Name',
-    key: 'name'
+    key: 'fullName'
   },
   {
     title: 'Gender',
@@ -52,7 +55,7 @@ const headers = [
   },
   {
     title: 'Position',
-    key: 'role'
+    key: 'roles'
   },
   { title: '', key: 'actions', sortable: false }
 ]
@@ -64,33 +67,33 @@ function onSubmit() { }
 function closeDelete() {
   dialogDelete.value = false
   nextTick(() => {
-    employeeStore.clearForm()
+    userStore.clearForm()
   })
 }
 
 async function deleteItemConfirm() {
   closeDelete()
   // console.log(Employees.value)
-  await employeeStore.deleteEmployee()
+  await userStore.deleteUser()
 }
 
 const pageCount = computed(() => {
-  return Math.ceil(employeeStore.employees.length / itemsPerPage.value)
+  return Math.ceil(userStore.users.length / itemsPerPage.value)
 })
 
 async function deleteItem(item: User) {
-  await employeeStore.getEmployee(item.id)
+  await userStore.getUser(item.id)
   dialogDelete.value = true
   editedIndex = -1
   // if (!item.id) return
-  // await employeeStore.deleteEmployee()
+  // await userStore.deleteEmployee()
   // dialogDelete.value = true
-  // employeeStore.clearForm()
+  // userStore.clearForm()
   // // editedIndex = -1
 }
 
 async function editItem(employee: User) {
-  await employeeStore.getEmployee(employee.id)
+  await userStore.getUser(employee.id)
   dialog.value = true
 }
 // async function getEmployees() {
@@ -126,15 +129,16 @@ async function editItem(employee: User) {
 //   await getEmployees()
 //   loadingStore.finish()
 // }
-onMounted(() => {
+onMounted(async () => {
   //ดึงข้อมูลจาก backend
-  employeeStore.getEmployees()
+  await userStore.getUsers()
+  await roleStore.getRoles()
 })
 
 function closeDialog() {
   dialog.value = false
   nextTick(() => {
-    employeeStore.clearForm()
+    userStore.clearForm()
     editedIndex = -1
   })
 }
@@ -144,17 +148,17 @@ async function save() {
 
   if (!valid) return
   closeDialog()
-  await employeeStore.saveEmployee()
+  await userStore.saveUser()
 }
 
 const formattedEmployees = computed(() =>
-  employeeStore.employees.map((Employee) => ({ ...Employee }))
+  userStore.users.map((User) => ({ ...User }))
 )
 
 const filteredEmployees = computed(() => {
   const searchLower = search.value.toLowerCase()
   return formattedEmployees.value.filter((Employee) =>
-    Employee.name.toLowerCase().includes(searchLower)
+    Employee.fullName.toLowerCase().includes(searchLower)
   )
 })
 </script>
@@ -185,34 +189,33 @@ const filteredEmployees = computed(() => {
                     <v-container>
                       <v-row>
                         <v-col cols="12" sm="12" md="4">
-                          <v-text-field v-model="employeeStore.editedEmp.name" :readonly="loading"
+                          <v-text-field v-model="userStore.editedUser.fullName" :readonly="loading"
                             :rules="[(v) => !!v || 'Field is required']" class="mb-2" clearable label="Full Name"
                             placeholder="Enter your name" variant="outlined"></v-text-field>
                         </v-col>
 
-                        <v-col cols="12" sm="12" md="4">
-                          <v-text-field v-model="employeeStore.editedEmp.tel" :readonly="loading" :rules="[
+                        <!-- <v-col cols="12" sm="12" md="4">
+                          <v-text-field v-model="userStore.editedUser." :readonly="loading" :rules="[
             (v) => !!v || 'Field is Field is required',
             (v) => (v && v.length === 10) || 'Tel. number must be 10 digits',
             (v) => /^\d+$/.test(v) || 'Tel. number must contain only digits'
-          ]" class="mb-2" clearable label="Tel." placeholder="Enter your tel."
-                            variant="outlined"></v-text-field>
-                        </v-col>
+          ]" class="mb-2" clearable label="Tel." placeholder="Enter your tel." variant="outlined"></v-text-field>
+                        </v-col> -->
 
                         <v-col cols="12" sm="12" md="4">
-                          <v-text-field v-model="employeeStore.editedEmp.username" :readonly="loading"
+                          <v-text-field v-model="userStore.editedUser.email" :readonly="loading"
                             :rules="[(v) => !!v || 'Field is required']" clearable label="Username"
                             placeholder="Enter your username" variant="outlined"></v-text-field>
                         </v-col>
 
                         <v-col cols="12" sm="12" md="4">
-                          <v-text-field v-model="employeeStore.editedEmp.password" :readonly="loading"
+                          <v-text-field v-model="userStore.editedUser.password" :readonly="loading"
                             :rules="[(v) => !!v || 'Field is required']" clearable label="Password"
                             placeholder="Enter your password" variant="outlined"></v-text-field>
                         </v-col>
 
                         <v-col cols="12" sm="12" md="4">
-                          <v-text-field v-model="employeeStore.editedEmp.bankAccount" :readonly="loading" :rules="[
+                          <v-text-field v-model="userStore.editedUser.bankAcc" :readonly="loading" :rules="[
             (v) => !!v || 'Field is Field is required',
             (v) =>
               (v && v.length === 10) || 'Bank Account number must be 10 digits',
@@ -224,12 +227,13 @@ const filteredEmployees = computed(() => {
 
                         <v-col cols="12" sm="6">
                           <v-combobox label="Gender" :items="['Male', 'Female', 'Others']"
-                            v-model="employeeStore.editedEmp.gender" variant="outlined"></v-combobox>
+                            v-model="userStore.editedUser.gender" variant="outlined"></v-combobox>
                         </v-col>
 
                         <v-col cols="12" sm="6">
-                          <v-combobox v-model="employeeStore.editedEmp.role" :items="['Manager', 'Barista']"
-                            label="Select your role" :return-object="false" variant="outlined"></v-combobox>
+                          <v-combobox v-model="userStore.editedUser.roles" :items="roleStore.roles"
+                            label="Select your role" :return-object="true" item-title="name" item-value="id"
+                            variant="outlined"></v-combobox>
                         </v-col>
                       </v-row>
                     </v-container>
@@ -275,8 +279,7 @@ const filteredEmployees = computed(() => {
 
         <!-- table -->
         <div>
-          <v-data-table v-model:page="page" :headers="headers" :items="filteredEmployees"
-            :items-per-page="itemsPerPage">
+          <v-data-table v-model:page="page" :headers="headers" :items="userStore.users" :items-per-page="itemsPerPage">
             <template v-slot:bottom>
               <div class="text-center pt-2">
                 <v-pagination v-model="page" :length="pageCount"></v-pagination>
@@ -289,7 +292,7 @@ const filteredEmployees = computed(() => {
               <v-icon size="small" @click="deleteItem(item)"> mdi-delete </v-icon>
             </template>
             <template v-slot:no-data>
-              <v-btn color="primary" @click="employeeStore.getEmployees()">Reset</v-btn>
+              <v-btn color="primary" @click="userStore.getUsers()">Reset</v-btn>
             </template>
           </v-data-table>
         </div>

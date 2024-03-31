@@ -8,6 +8,8 @@ type User = {
   image: string
   gender: Gender // Male, Female, Others
   roles: Role[] // admin, user
+  bankAcc: string
+  tel: string
 }
 
 export type { Gender, User }
