@@ -1,18 +1,38 @@
-<script lang="ts" setup>
-import { computed, nextTick, onMounted, ref } from 'vue'
-import type { VForm } from 'vuetify/components'
+<script setup lang="ts">
 import type { Promotion } from '@/types/Promotion'
-import http from '@/services/http'
-import { useLoadingStore } from '@/stores/loading'
-import promotionService from '@/services/promotion'
+import { ref, nextTick, computed, onMounted } from 'vue'
+import type { VForm } from 'vuetify/components'
 import { usePromotionStore } from '@/stores/promotion'
-import { useTypeStore } from '@/stores/type'
-const promotionStore = usePromotionStore()
+
+const form = ref(false)
+const refForm = ref<VForm | null>(null)
+const dialog = ref(false)
+const dialogDelete = ref(false)
+const loading = ref(false)
+const PromotionStore = usePromotionStore()
+// const intilEmployee: Promotion = {
+//   id: -1,
+//   name: "",
+//   gender: 'male',
+//   tel: "",
+//   Promotionname: "",
+//   password: "",
+//   role: 'barista',
+//   bankAccount: ''
+// }
+
+// const editedEmp = ref<Promotion>(JSON.parse(JSON.stringify(intilEmployee)))
+
+const page = ref(1)
+const itemsPerPage = ref<any>(5)
+const search = ref<string>('')
+
+// const Employees = ref<Promotion[]>([])
+
 const headers = [
   {
-    title: 'Id',
-    key: 'id',
-    value: 'id'
+    title: 'ID',
+    key: 'id'
   },
   {
     title: 'Image',
@@ -20,233 +40,279 @@ const headers = [
   },
   {
     title: 'Name',
-    key: 'name',
-    value: 'name'
+    key: 'name'
   },
   {
     title: 'Condition',
-    key: 'condition',
-    value: 'condition'
+    key: 'condition'
   },
   {
-    title: 'Discount',
-    key: 'discount',
-    value: 'discount'
+    title: 'PercentDiscount',
+    key: 'percentDiscount'
   },
-  { title: 'Actions', key: 'actions', sortable: false }
+  {
+    title: 'PriceDiscount',
+    key: 'priceDiscount',
+  },
+  {
+    title: 'MinQty',
+    key: 'minQty',
+  },
+  {
+    title: 'MinPrice',
+    key: 'minPrice',
+  },
+  {
+    title: 'start_date',
+    key: 'start_date',
+  },
+  {
+    title: 'end_date',
+    key: 'end_date',
+  },
+  { title: '', key: 'actions', sortable: false }
 ]
 
-const typeStore = useTypeStore()
-const form = ref(false)
-const refForm = ref<VForm | null>(null)
-const dialog = ref(false)
-const dialogDelete = ref(false)
-const loading = ref(false)
-const promotions = ref<Promotion[]>([])
-
 let editedIndex = -1
-let lastId = 4
-function onSubmit() {}
+
+function onSubmit() { }
 
 function closeDelete() {
   dialogDelete.value = false
   nextTick(() => {
-    promotionStore.clearForm()
+    PromotionStore.clearForm()
   })
 }
+
 async function deleteItemConfirm() {
-  // Delete item from list
-  await promotionStore.deletePromotion()
   closeDelete()
+  // console.log(Employees.value)
+  await PromotionStore.deletePromotion()
 }
-async function editItem(item: Promotion) {
-  if (!item.id) return
-  await promotionStore.getPromotion(item.id)
-  dialog.value = true
-}
+
+const pageCount = computed(() => {
+  return Math.ceil(PromotionStore.promotions.length / itemsPerPage.value)
+})
+
 async function deleteItem(item: Promotion) {
-  if (!item.id) return
-  await promotionStore.getPromotion(item.id)
-  dialogDelete.value = true
-  editedIndex = -1
+  // await PromotionStore.getPromotion(item.id)
+  // dialogDelete.value = true
+  // editedIndex = -1
 }
+
+async function editItem(employee: Promotion) {
+  // console.log(employee)
+  // await PromotionStore.getPromotion(employee.id)
+  // dialog.value = true
+}
+
 function closeDialog() {
   dialog.value = false
   nextTick(() => {
-    promotionStore.clearForm()
+    PromotionStore.clearForm()
+    editedIndex = -1
   })
 }
+
 async function save() {
   const { valid } = await refForm.value!.validate()
+
   if (!valid) return
-  await promotionStore.savePromotion()
   closeDialog()
+  await PromotionStore.savePromotion()
 }
 
-onMounted(async () => {
-  await promotionStore.getPromotions()
-  await typeStore.getTypes()
-})
-
-const search = ref<string>('')
-
-const formattedPromotions = computed(() =>
-  promotionStore.promotions.map((promotions) => ({
-    ...promotions
-  }))
+const formattedEmployees = computed(() =>
+  PromotionStore.promotions.map((Promotion) => ({ ...Promotion }))
 )
 
-const filteredPromotions = computed(() => {
+const filteredEmployees = computed(() => {
   const searchLower = search.value.toLowerCase()
-  return formattedPromotions.value.filter((promotion) =>
-    promotion.name.toLowerCase().includes(searchLower)
+  return formattedEmployees.value.filter((promotions) =>
+    promotions.name.toLowerCase().includes(searchLower)
   )
 })
 
-const page = ref(1)
-const itemsPerPage = ref<any>(10)
-const pageCount = computed(() => {
-  return Math.ceil(promotionStore.promotions.length / itemsPerPage.value)
+onMounted(async () => {
+  console.log(PromotionStore.editedPromotion)
+  await PromotionStore.getPromotions()
 })
+
 </script>
 
 <template>
   <div>
-    <v-row>
-      <v-col cols="12" sm="12">
-        <h style="font-size: 50px">Promotion</h>
-      </v-col>
-      <v-col cols="12" sm="6">
-        <v-text-field
-          v-model="search"
-          prepend-inner-icon="mdi-magnify"
-          density="compact"
-          label="Search"
-          single-line
-          flat
-          hide-details
-          variant="solo-filled"
-        ></v-text-field>
-      </v-col>
-      <!-- edited dialog and new promotion -->
-      <v-col cols="12" sm="6">
-        <v-dialog v-model="dialog" persistent width="600">
-          <template v-slot:activator="{ props }">
-            <v-btn color="success" v-bind="props"> New Promotion </v-btn>
-          </template>
-          <v-card>
-            <v-card-title>
-              <span>Promotion Profile</span>
-            </v-card-title>
-            <v-card-text>
-              <v-form ref="refForm" v-model="form" @submit.prevent="onSubmit">
-                <v-container>
-                  <v-row>
-                    <v-col cols="12" sm="6">
-                      <v-text-field
-                        v-model="promotionStore.editedPromotion.name"
-                        :readonly="loading"
-                        :rules="[(v) => !!v || 'Field is required']"
-                        class="mb-2"
-                        clearable
-                        label="Name"
-                        variant="outlined"
-                      ></v-text-field>
-                    </v-col>
-                    <v-col cols="12" sm="6">
-                      <v-text-field
-                        v-model.number="promotionStore.editedPromotion.condition"
-                        :readonly="loading"
-                        :rules="[(v) => !!v || 'Field is required']"
-                        class="mb-2"
-                        clearable
-                        label="Price"
-                        variant="outlined"
-                      ></v-text-field>
-                    </v-col>
-                    <v-col cols="12" sm="6">
-                      <v-combobox
-                        v-model="promotionStore.editedPromotion.discount"
-                        :items="typeStore.types"
-                        item-title="name"
-                        item-value="id"
-                        label="Select types"
-                        multiple
-                        :return-object="true"
-                        variant="outlined"
-                      ></v-combobox>
-                    </v-col>
-                    <v-col cols="12" sm="12" md="6">
-                      <v-file-input
-                        v-model="promotionStore.editedPromotion.files"
-                        variant="outlined"
-                        :rules="[
-                          (value) => {
-                            return (
-                              !value ||
-                              !value.length ||
-                              value[0].size < 2000000 ||
-                              'Image size should be less than 2 MB!'
-                            )
-                          }
-                        ]"
-                        accept="image/png, image/jpeg, image/bmp"
-                        label="Image"
-                        placeholder="Pick an avatar"
-                        prepend-icon="mdi-camera"
-                      ></v-file-input>
-                    </v-col>
-                    <v-row justify="center">
-                      <v-col cols="12" sm="12" md="4">
-                        <v-img
-                          :src="
-                            `http://localhost:3000/images/promotions/` +
-                            promotionStore.editedPromotion.image
-                          "
-                          width="200px"
-                        ></v-img>
-                      </v-col>
-                    </v-row>
-                  </v-row>
-                </v-container>
-              </v-form>
-            </v-card-text>
-            <v-card-actions>
-              <v-spacer></v-spacer>
-              <v-btn color="blue-darken-1" variant="text" @click="closeDialog()"> Close </v-btn>
-              <v-btn color="blue-darken-1" variant="text" @click="save()"> Save </v-btn>
-            </v-card-actions>
-          </v-card>
-        </v-dialog>
-      </v-col>
-    </v-row>
-    <v-data-table
-      v-model:page="page"
-      :headers="headers"
-      :items="filteredPromotions"
-      :items-per-page="itemsPerPage"
-    >
-      <template v-slot:bottom>
-        <div class="text-center pt-2">
-          <v-pagination v-model="page"></v-pagination>
+    <div class="ml-5">
+      <!-- Data -->
+      <div class="text-center">
+        <h1 style="text-align: left">Promotion</h1>
+      </div>
+
+      <div>
+        <!-- new employee -->
+        <div>
+          <v-dialog v-model="dialog" persistent width="1024">
+            <template v-slot:activator="{ props }">
+              <div>
+                <v-btn class="ma-2" style="background-color: rgb(139, 82, 38)" v-bind="props">
+                  <v-icon icon="mdi mdi-account-plus" size="25px" class="mr-2"></v-icon>
+                  <div style="text-align: left">New Promotion</div>
+                </v-btn>
+              </div>
+            </template>
+            <v-card title="Employee Profile" class="pt-6" style="text-align: center">
+              <v-card-title color="blue"><v-card-text>
+                  <v-form ref="refForm" v-model="form" @submit.prevent="onSubmit">
+                    <v-container>
+                      <v-row>
+                        <v-col cols="12" sm="12" md="4">
+                          <v-text-field v-model="PromotionStore.editedPromotion.name" :readonly="loading"
+                            :rules="[(v) => !!v || 'Field is required']" class="mb-2" clearable label="Name"
+                            placeholder="Enter Promotion Name" variant="outlined"></v-text-field>
+                        </v-col>
+
+                        <v-col cols="12" sm="12" md="4">
+                          <v-text-field v-model="PromotionStore.editedPromotion.condition" :readonly="loading"
+                            class="mb-2" clearable label="condition" placeholder="Enter your condition"
+                            variant="outlined"></v-text-field>
+                        </v-col>
+
+                        <v-col cols="12" sm="12" md="4">
+                          <v-text-field v-model="PromotionStore.editedPromotion.percentDiscount" :readonly="loading"
+                            :rules="[(v) => !!v || 'Field is required']" clearable label="percentDiscount"
+                            placeholder="Enter your percentDiscount" variant="outlined"></v-text-field>
+                        </v-col>
+
+                        <v-col cols="12" sm="12" md="4">
+                          <v-text-field v-model="PromotionStore.editedPromotion.priceDiscount" :readonly="loading"
+                            :rules="[(v) => !!v || 'Field is required']" clearable label="priceDiscount"
+                            placeholder="Enter your priceDiscount" variant="outlined"></v-text-field>
+                        </v-col>
+                        <v-col cols="12" sm="12" md="4">
+                          <v-text-field v-model="PromotionStore.editedPromotion.minQty" :readonly="loading"
+                            :rules="[(v) => !!v || 'Field is required']" clearable label="minQty"
+                            placeholder="Enter your minQty" variant="outlined"></v-text-field>
+                        </v-col>
+
+                        <v-col cols="12" sm="12" md="4">
+                          <v-text-field v-model="PromotionStore.editedPromotion.minPrice" :readonly="loading"
+                            :rules="[(v) => !!v || 'Field is required']" clearable label="minPrice"
+                            placeholder="Enter your minPrice" variant="outlined"></v-text-field>
+                        </v-col>
+
+                        <v-col cols="12" sm="12" md="4">
+                          <v-text-field v-model="PromotionStore.editedPromotion.start_date" :readonly="loading"
+                            :rules="[(v) => !!v || 'Field is required']" clearable label="start_date"
+                            placeholder="Enter your start_date" variant="outlined"></v-text-field>
+                        </v-col>
+
+                        <v-col cols="12" sm="12" md="4">
+                          <v-text-field v-model="PromotionStore.editedPromotion.end_date" :readonly="loading"
+                            :rules="[(v) => !!v || 'Field is required']" clearable label="end_date"
+                            placeholder="Enter your end_date" variant="outlined"></v-text-field>
+                        </v-col>
+
+                        <v-col cols="12" sm="12" md="6">
+                          <v-file-input v-model="PromotionStore.editedPromotion.files" variant="outlined" :rules="[
+            (value) => {
+              return (
+                !value ||
+                !value.length ||
+                value[0].size < 2000000 ||
+                'Image size should be less than 2 MB!'
+              )
+            }
+          ]" accept="image/png, image/jpeg, image/bmp" label="Image" placeholder="Pick an avatar"
+                            prepend-icon="mdi-camera"></v-file-input>
+                        </v-col>
+                      </v-row>
+                    </v-container>
+                  </v-form> </v-card-text></v-card-title>
+
+              <v-card-actions>
+                <v-spacer></v-spacer>
+                <v-btn style="width: 200px; height: 60px" variant="flat" @click="closeDialog()" class="ms-5"
+                  color="red">Cancel</v-btn>
+                <v-btn style="width: 200px; height: 60px" variant="flat" color="success" @click="save()" class="ms-10">
+                  Save
+                </v-btn>
+              </v-card-actions>
+            </v-card>
+          </v-dialog>
+
+          <v-dialog v-model="dialogDelete" max-width="500px">
+            <v-card>
+              <v-card-title class="font ma-4 pt-6" style="text-align: center">you want to delete this info?
+                🗑️</v-card-title>
+              <v-card-actions>
+                <v-spacer></v-spacer>
+                <v-btn color="red" variant="flat" style="width: 150px; height: 50px" class="mb-3"
+                  @click="closeDelete">Cancel</v-btn>
+                <v-spacer></v-spacer>
+                <v-btn color="success" variant="flat" style="width: 150px; height: 50px" class="mb-3"
+                  @click="deleteItemConfirm">OK</v-btn>
+                <v-spacer></v-spacer>
+              </v-card-actions>
+            </v-card>
+          </v-dialog>
         </div>
-      </template>
 
-      <template v-slot:[`item.actions`]="{ item }">
-        <v-icon size="small" class="me-2" @click="editItem(item)"> mdi-pencil</v-icon>
-        <v-icon size="small" @click="deleteItem(item)" class="mr-2"> mdi-delete </v-icon>
-      </template>
+        <!--title-->
+        <v-card-title class="d-flex align-center pe-2">
+          <v-icon icon="mdi-account"></v-icon> &nbsp; Promotion Info
+          <v-spacer></v-spacer>
 
-      <template v-slot:[`item.image`]="{ item }">
-        <v-img :src="'http://localhost:3000/images/promotions/' + item.image" width="100"></v-img>
-      </template>
-    </v-data-table>
+          <!-- search -->
+          <v-text-field v-model="search" prepend-inner-icon="mdi-magnify" density="compact" label="Search" single-line
+            flat hide-details variant="solo-filled"></v-text-field>
+        </v-card-title>
+
+        <!-- table -->
+        <div>
+          <v-data-table v-model:page="page" :headers="headers" :items="PromotionStore.promotions"
+            :items-per-page="itemsPerPage">
+            <template v-slot:bottom>
+              <div class="text-center pt-2">
+                <v-pagination v-model="page" :length="pageCount"></v-pagination>
+              </div>
+            </template>
+            <template v-slot:[`item.image`]="{ item }">
+              <v-img :src="'http://localhost:3000/images/promotions/' + item.image" width="100"></v-img>
+            </template>
+            <!-- <template v-slot:item.actions="{ item }"> -->
+            <template v-slot:[`item.actions`]="{ item }">
+              <v-icon size="small" class="me-2" @click="editItem(item)"> mdi-pencil </v-icon>
+              <v-icon size="small" @click="deleteItem(item)"> mdi-delete </v-icon>
+            </template>
+            <template v-slot:no-data>
+              <v-btn color="primary" @click="PromotionStore.getPromotions()">Reset</v-btn>
+            </template>
+          </v-data-table>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <style scoped>
+.left-half {
+  height: 100%;
+  background-color: #f0f0f0;
+}
+
+.right-half {
+  height: 100%;
+  background-color: grey;
+}
+
+.v-btn {
+  width: 235px;
+  height: 90px;
+  color: white;
+  font-family: Verdana, sans-serif;
+}
+
 div {
   font-family: 'Kanit';
 }
 </style>
-computed,
