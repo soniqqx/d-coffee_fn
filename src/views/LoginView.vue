@@ -5,7 +5,7 @@ import type { VForm } from 'vuetify/components'
 
 const refForm = ref<VForm | null>(null)
 const email = ref('admin@gmail.com')
-const password = ref('Pass@1234')
+const password = ref('pass@1234')
 const authStore = useAuthStore()
 const form = ref(false)
 const required = (v: any) => {

@@ -4,10 +4,12 @@ import { useLoadingStore } from './loading'
 import salaryService from '@/service/salary'
 import http from '@/service/http'
 import type { Salary } from '@/types/Salary'
+import { useMessageStore } from './massage'
 
 export const useSalaryStore = defineStore('salary', () => {
     const salarys = ref<Salary[]>([])
     const loadingStore = useLoadingStore()
+    const messageStore = useMessageStore()
     const initialSalary: Salary = {
         id: -1,
         employee: {
@@ -51,27 +53,35 @@ export const useSalaryStore = defineStore('salary', () => {
         loadingStore.finish()
     }
     async function saveSalary() {
-        loadingStore.doLoad()
-        const salary = editedSalary.value
+        // loadingStore.doLoad()
+        // const salary = editedSalary.value
         console.log('call saveSalary...')
-        console.log(salary)
+        // console.log(salary)
         //add new
-        if (salary.id === -1) {
-            editedSalary.value.id = salarys.value.length + 1
-            console.log(editedSalary.value.id)
-            salary.employee_Id = salary.employee.id //assign empId in salary
-            salary.employee_Name = salary.employee.fullName
-            salary.employee_BankAcc = salary.employee.bankAcc
-            const res = await salaryService.addSalary(salary)
+        try {
+            loadingStore.doLoad()
+            const salary = editedSalary.value
+            if (salary.id === -1) {
+                salary.id = salarys.value.length + 1
+                salary.employee_Id = salary.employee.id //assign empId in salary
+                salary.employee_Name = salary.employee.fullName
+                salary.employee_BankAcc = salary.employee.bankAcc
+                // Add new
+                console.log('Post ' + JSON.stringify(salary))
+                const res = await salaryService.addSalary(salary)
+            } else {
+                // Update
+                console.log('Patch ' + JSON.stringify(salary))
+                const res = await salaryService.updateSalary(salary)
+                console.log(res)
+            }
 
-            console.log(res)
-        } //update
-        else {
-            console.log(JSON.stringify(salary))
-            const res = await salaryService.updateSalary(salary)
+            await getSalarys()
+            loadingStore.finish()
+        } catch (e: any) {
+            messageStore.showMessage(e.message)
+            loadingStore.finish()
         }
-        await getSalarys()
-        loadingStore.finish()
     }
     async function deleteSalary() {
         loadingStore.doLoad()
@@ -86,9 +96,10 @@ export const useSalaryStore = defineStore('salary', () => {
     async function paySalary() {
         loadingStore.doLoad()
         const salary = editedSalary.value
+        salary.status = 'Paid'
         const res = await salaryService.updateSalary(salary)
         console.log('Call PaySalary...')
-        console.log(res)
+        console.log('Patch ' + JSON.stringify(salary))
         await getSalarys()
         loadingStore.finish()
     }
@@ -99,4 +110,4 @@ export const useSalaryStore = defineStore('salary', () => {
     }
 
     return { getSalary, getSalarys, saveSalary, deleteSalary, clearForm, salarys, editedSalary, paySalary, getStatusById }
-})
+})  
