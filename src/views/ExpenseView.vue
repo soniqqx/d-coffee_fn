@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import branch from '@/service/branch'
 import { useBranchStore } from '@/stores/branch'
 import { useExpenseStore } from '@/stores/expense'
+import type { Branch } from '@/types/Branch'
 import type { Expense } from '@/types/Expense'
 import { computed, nextTick, ref, onMounted } from 'vue'
 import type { VForm } from 'vuetify/components'
@@ -22,7 +22,7 @@ const headers = [
   {
     title: 'Branch Name',
     key: 'branchName',
-    value: 'branchName'
+    value: (item: any | Branch) => item.branchName.address
   },
 
   {
@@ -150,11 +150,14 @@ const filteredUsers = computed(() => {
                   <v-col cols="12" sm="12">
                     <v-combobox
                       v-model="expensesStore.editedExpense.branchName"
+                      :items="branchStore.branchs"
                       :readonly="loading"
-                      :rules="[(v) => !!v || 'required']"
+                      item-title="name"
+                      item-value="id"
                       class="mb-2"
-                      label=" Branch"
+                      label="Select Branch"
                       variant="outlined"
+                      :return-object="true"
                     ></v-combobox>
                   </v-col>
 
