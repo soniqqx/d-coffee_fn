@@ -60,10 +60,10 @@ function closeDialog() {
               <v-divider class="mb-2"></v-divider>
             </v-col>
             <v-col cols="6">Total Qty :</v-col><v-col cols="6">{{ receiptStore.receipt?.qty + ' unit' }}</v-col>
-            <v-col cols="6">Total :</v-col><v-col cols="6">{{ receiptStore.receipt?.totalNet + ' ฿' }}</v-col>
+            <v-col cols="6">Total :</v-col><v-col cols="6">{{ receiptStore.receipt?.total + ' ฿' }}</v-col>
             <v-col cols="6">MemberDiscount :</v-col><v-col cols="6">{{ '- ' + receiptStore.receipt?.discount + ' ฿'
               }}</v-col>
-            <v-col cols="6">TotalNet :</v-col><v-col cols="6">{{ receiptStore.receipt?.total + ' ฿' }}</v-col>
+            <v-col cols="6">TotalNet :</v-col><v-col cols="6">{{ receiptStore.receipt?.totalNet + ' ฿' }}</v-col>
             <v-col cols="6">Cash :</v-col><v-col cols="6">{{ receiptStore.receipt?.receivedAmount + ' ฿' }}</v-col>
             <v-col cols="6">Change :</v-col><v-col cols="6">{{ receiptStore.receipt?.change + ' ฿' }}</v-col>
             <v-col cols="6">Payment :</v-col><v-col cols="6">{{ receiptStore.receipt!.paymentType }}</v-col>

@@ -38,8 +38,8 @@ function addOrder(receipt: Receipt, receiptItems: ReceiptItem[]) {
   receiptDto.change = receipt.change
   receiptDto.paymentType = receipt.paymentType
   receiptDto.amount = receipt.receivedAmount
-  receiptDto.total = receipt.total
-  receiptDto.totalBefore = receipt.totalNet || 0
+  receiptDto.totalBefore = receipt.totalNet
+  receiptDto.total = receipt.total || 0
   receiptDto.orderItems = (receiptItems as ReceiptItem[]).map((item) => {
     return {
       productId: item.productId as number,

@@ -46,7 +46,7 @@ onMounted(async () => {
                   <th class="text-center">Time</th>
                   <th class="text-center">Member</th>
                   <th class="text-center">Quantity</th>
-                  <th class="text-center">Totol</th>
+                  <th class="text-center">Total</th>
                   <th class="text-center">paymentType</th>
                   <th class="text-center">receipt</th>
                 </tr>
@@ -81,3 +81,9 @@ onMounted(async () => {
   </div>
   <ReceiptPaperHistory></ReceiptPaperHistory>
 </template>
+
+<style scoped>
+* {
+  font-family: 'Kanit';
+}
+</style>
