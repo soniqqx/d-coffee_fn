@@ -9,6 +9,7 @@ function addUser(user: User & { files: File[] }) {
   fromData.append('password', user.email)
   fromData.append('roles', JSON.stringify(user.roles))
   if (user.files && user.files.length > 0) fromData.append('file', user.files[0])
+  console.log(fromData)
   return http.post('/users', fromData, {
     headers: {
       'Content-Type': 'multipart/form-data'

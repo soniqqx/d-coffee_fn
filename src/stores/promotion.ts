@@ -12,7 +12,12 @@ export const usePromotionStore = defineStore('promotion', () => {
   const initialPromotion: Promotion & { files: File[] } = {
     name: '',
     condition: '',
-    discount: 0,
+    percentDiscount: 0,
+    priceDiscount: 0,
+    minQty: 0,
+    minPrice: 0,
+    start_date: '',
+    end_date: '',
     image: 'noimage.png',
     files: []
   }
@@ -72,10 +77,10 @@ export const usePromotionStore = defineStore('promotion', () => {
   }
   return {
     promotions,
+    editedPromotion,
     getPromotions,
     savePromotion,
     deletePromotion,
-    editedPromotion,
     getPromotion,
     clearForm
   }

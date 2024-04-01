@@ -5,8 +5,15 @@ function addPromotion(promotion: Promotion & { files: File[] }) {
   const fromData = new FormData()
   fromData.append('name', promotion.name)
   fromData.append('condition', promotion.condition)
-  fromData.append('discount', promotion.discount.toString())
+  fromData.append('percentDiscount', promotion.percentDiscount.toString())
+  fromData.append('priceDiscount', promotion.priceDiscount.toString())
+  fromData.append('minQty', promotion.minQty.toString())
+  fromData.append('minPrice', promotion.minPrice.toString())
+  fromData.append('start_date', promotion.start_date)
+  fromData.append('end_date', promotion.end_date)
+  fromData.append('image', promotion.image)
   if (promotion.files && promotion.files.length > 0) fromData.append('file', promotion.files[0])
+  console.log(fromData)
   return http.post('/promotions', fromData, {
     headers: {
       'Content-Type': 'multipart/form-data'
@@ -18,7 +25,13 @@ function updatePromotion(promotion: Promotion & { files: File[] }) {
   const fromData = new FormData()
   fromData.append('name', promotion.name)
   fromData.append('condition', promotion.condition)
-  fromData.append('discount', promotion.discount.toString())
+  fromData.append('percentDiscount', promotion.percentDiscount.toString())
+  fromData.append('priceDiscount', promotion.priceDiscount.toString())
+  fromData.append('minQty', promotion.minQty.toString())
+  fromData.append('minPrice', promotion.minPrice.toString())
+  fromData.append('start_date', promotion.start_date)
+  fromData.append('end_date', promotion.end_date)
+  fromData.append('image', promotion.image)
   if (promotion.files && promotion.files.length > 0) fromData.append('file', promotion.files[0])
   return http.post(`/promotions/${promotion.id}`, fromData, {
     headers: {
