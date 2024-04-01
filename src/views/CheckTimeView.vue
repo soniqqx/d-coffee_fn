@@ -116,7 +116,7 @@ async function checkIn() {
   }
 }
 
-function checkOut() {
+async function checkOut() {
   const userIndex = items.value.findIndex(
     (item) => item.name === checkOutData.value.name && item.password === checkOutData.value.password
   )
@@ -136,11 +136,24 @@ function checkOut() {
           (checkOutTime.getTime() - checkInTime.getTime()) /
           (1000 * 60 * 60)
         ).toFixed(5)
-        user.timework = (parseFloat(lastWorkHours) + parseFloat(hoursWorked)).toFixed(5) // เวลารวม = เวลาทำงานก่อนหน้า + เวลาที่เช็คเอาท์ครั้งนี้
+        user.timework = (parseFloat(lastWorkHours) + parseFloat(hoursWorked)).toFixed(5)
+        // เวลารวม = เวลาทำงานก่อนหน้า + เวลาที่เช็คเอาท์ครั้งนี้
+
+        // Update the item in the items array
+        items.value.splice(userIndex, 1, user)
+
+        // Call API to save check-out data
+        try {
+          await axios.put(`http://localhost:3000/checktime/checkout/${user.employeeId}`, {
+            timeout: currentTime,
+            status: 'timeout' // อัพเดทสถานะเป็น timeout
+          })
+          console.log('Check-out data saved successfully')
+        } catch (error) {
+          console.error('Error while saving check-out data:', error)
+        }
+
         checkOutDialog.value = false
-        console.log('OUT SUCCESS 1')
-        console.log(currentTime)
-        console.log(hoursWorked)
       } else {
         // If user has already checked out once, allow checkout again without updating timeout
         const checkInTime = new Date(user.timein)
@@ -150,13 +163,12 @@ function checkOut() {
           (1000 * 60 * 60)
         ).toFixed(5)
         user.timework = hoursWorked
+
+        // Update the item in the items array
+        items.value.splice(userIndex, 1, user)
+
         checkOutDialog.value = false
-        console.log('OUT SUCCESS 2')
-        console.log(currentTime)
-        console.log(hoursWorked)
       }
-      // Update the item in the items array
-      items.value.splice(userIndex, 1, user)
     }
   } else {
     alert('Invalid name or password')
