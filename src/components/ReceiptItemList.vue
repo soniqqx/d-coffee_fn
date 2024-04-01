@@ -51,11 +51,11 @@ defineExpose({
             <td class="truncate">
               <v-btn color="gray" icon="mdi-minus" density="compact" size="s"
                 @click="receiptStore.decUnitOfReceiptItem(item)"></v-btn>
-              {{ item.unit }}
+              {{ item.qty }}
               <v-btn color="gray" icon="mdi-plus" density="compact" size="s"
                 @click="receiptStore.incUnitOfReceiptItem(item)"></v-btn>
             </td>
-            <td>{{ item.price * item.unit }}</td>
+            <td>{{ item.price * item.qty }}</td>
             <td>
               <v-btn color="red" icon="mdi-delete" density="compact" size="s" @click="() => {
             receiptStore.removeItem(item)

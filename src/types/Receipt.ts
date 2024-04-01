@@ -4,11 +4,11 @@ import type { User } from './User'
 
 type Receipt = {
   id: number
-  createdDate: Date
+  created: Date
   qty: number
   total: number
   totalNet: number
-  memberDiscount: number
+  discount: number
   receivedAmount: number
   change: number
   paymentType: string

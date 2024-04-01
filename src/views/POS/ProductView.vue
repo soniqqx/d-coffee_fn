@@ -113,9 +113,6 @@ const pageCount = computed(() => {
 
 <template>
   <div>
-    <div>
-      {{ authStore.getCurrentUser() }}
-    </div>
     <v-row>
       <v-col cols="12" sm="12">
         <h style="font-size: 50px">Product</h>

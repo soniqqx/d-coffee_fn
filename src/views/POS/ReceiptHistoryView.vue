@@ -46,7 +46,7 @@ onMounted(async () => {
                   <th class="text-center">Time</th>
                   <th class="text-center">Member</th>
                   <th class="text-center">Quantity</th>
-                  <th class="text-center">Totol</th>
+                  <th class="text-center">Total</th>
                   <th class="text-center">paymentType</th>
                   <th class="text-center">receipt</th>
                 </tr>
@@ -55,7 +55,7 @@ onMounted(async () => {
                 <tr v-for="item in receiptStore.Orders" :key="item.id">
                   <td class="text-center">{{ item.id }}</td>
                   <td class="text-center">{{ item.userId }}</td>
-                  <td class="text-center">{{ formatDate(item.createdDate) }}</td>
+                  <td class="text-center">{{ formatDate(item.created) }}</td>
                   <td class="text-center">
                     {{ item.memberId }}
                   </td>
@@ -81,3 +81,9 @@ onMounted(async () => {
   </div>
   <ReceiptPaperHistory></ReceiptPaperHistory>
 </template>
+
+<style scoped>
+* {
+  font-family: 'Kanit';
+}
+</style>

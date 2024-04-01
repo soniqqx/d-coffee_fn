@@ -4,7 +4,7 @@ const defaultReceiptItem = {
   id: -1,
   name: '',
   price: 0,
-  unit: 0,
+  qty: 0,
   category: 'hot',
   sweet: 100,
   productId: -1,
@@ -14,7 +14,7 @@ type ReceiptItem = {
   id: number
   name: string
   price: number
-  unit: number
+  qty: number
   category: string
   sweet: number
   productId?: number
