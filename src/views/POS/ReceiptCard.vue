@@ -4,23 +4,12 @@ import { useReceiptStore } from '@/stores/receipt'
 import { ref, watch } from 'vue'
 
 const receiptStore = useReceiptStore()
+const memberStore = useMemberStore()
 const memStore = useMemberStore()
 const cash = ref('')
-const point = ref('')
+const point = ref()
 const selectedPaymentType = ref('')
 const dialogUseMemberPoint = ref(false)
-
-const updatePaymentType = () => {
-  receiptStore.receipt!.paymentType = selectedPaymentType.value
-}
-
-const updateCash = (value: string) => {
-  if (value === '') {
-    receiptStore.receipt!.receivedAmount = 0
-  } else {
-    receiptStore.receipt!.receivedAmount = parseFloat(value)
-  }
-}
 
 watch(selectedPaymentType, (newValue) => {
   receiptStore.receipt!.paymentType = newValue
@@ -38,7 +27,7 @@ async function useMemberPointConfirm() {
 }
 
 const updatePointDiscount = (value: string) => {
-  receiptStore.receipt!.discount = parseFloat(value)
+  receiptStore.receipt!.memberDiscount = parseFloat(value)
 }
 </script>
 
@@ -51,8 +40,8 @@ const updatePointDiscount = (value: string) => {
       <v-col cols="6" class="mb-3">Member Point :</v-col>
       <v-col cols="6" class="mb-3">{{ memStore.editedMember?.point + ' ★' }}</v-col>
 
-      <v-col cols="6" class="mb-3">Discount :</v-col>
-      <v-col cols="6" class="mb-3">{{ '- ' + receiptStore.receipt?.discount + ' ฿' }}</v-col>
+      <v-col cols="6" class="mb-3">Member Discount :</v-col>
+      <v-col cols="6" class="mb-3">{{ '- ' + receiptStore.receipt?.memberDiscount + ' ฿' }}</v-col>
 
       <v-col cols="6" class="mb-5">Total Net :</v-col>
       <v-col cols="6" class="mb-5">{{ receiptStore.receipt?.totalNet + ' ฿' }}</v-col>

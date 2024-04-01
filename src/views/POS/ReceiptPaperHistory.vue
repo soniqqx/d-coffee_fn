@@ -61,7 +61,7 @@ function closeDialog() {
             </v-col>
             <v-col cols="6">Total Qty :</v-col><v-col cols="6">{{ receiptStore.Order?.qty + ' unit' }}</v-col>
             <v-col cols="6">Total :</v-col><v-col cols="6">{{ receiptStore.Order?.total + ' ฿' }}</v-col>
-            <v-col cols="6">MemberDiscount :</v-col><v-col cols="6">{{ '- ' + receiptStore.Order?.discount + ' ฿'
+            <v-col cols="6">MemberDiscount :</v-col><v-col cols="6">{{ '- ' + receiptStore.Order?.memberDiscount + ' ฿'
               }}</v-col>
             <v-col cols="6">TotalNet :</v-col><v-col cols="6">{{ receiptStore.Order!.totalNet + ' ฿' }}</v-col>
             <v-col cols="6">Cash :</v-col><v-col cols="6">{{ receiptStore.Order!.amount + ' ฿' }}</v-col>

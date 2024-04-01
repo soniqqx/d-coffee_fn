@@ -34,12 +34,12 @@ function addOrder(receipt: Receipt, receiptItems: ReceiptItem[]) {
   }
   receiptDto.memberId = receipt.memberId!
   receiptDto.userId = receipt.userId
-  receiptDto.memberDiscount = receipt.discount
+  receiptDto.memberDiscount = receipt.memberDiscount
   receiptDto.change = receipt.change
   receiptDto.paymentType = receipt.paymentType
   receiptDto.amount = receipt.receivedAmount
-  receiptDto.totalBefore = receipt.totalNet
-  receiptDto.total = receipt.total || 0
+  receiptDto.totalBefore = receipt.total
+  receiptDto.total = receipt.totalNet || 0
   receiptDto.orderItems = (receiptItems as ReceiptItem[]).map((item) => {
     return {
       productId: item.productId as number,
