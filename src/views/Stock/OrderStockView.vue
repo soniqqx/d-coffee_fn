@@ -44,12 +44,11 @@ const headers = [
 ]
 const itemsPerPage = ref<any>(8)
 const page = ref(1)
-
 const search = ref('')
 const dialog = ref(false)
 const tab = ref('')
 const pageCount = computed(() => {
-  return Math.ceil(stockStore.stocks.length / itemsPerPage.value)
+  return Math.ceil(OrderReceiptStore.stockReceiptItems.length / itemsPerPage.value)
 })
 const refForm = ref<VForm | null>(null)
 const form = ref(false)
@@ -116,12 +115,17 @@ onMounted(async () => {
 </script>
 
 <template>
-  <v-tabs v-model="tab" align-tabs="center" color="deep-purple-accent-4">
-    <div>
-      <v-tab style="color: black" :to="{ name: 'stock' }">Stock</v-tab>
-      <v-tab style="color: black" :to="{ name: 'check-stock' }">Check Stock</v-tab>
-      <v-tab style="color: black" :to="{ name: 'order-stock' }">Order Stock</v-tab>
-      <v-tab style="color: black" :to="{ name: 'graph-stock' }">Graph</v-tab>
+  <v-tabs
+      v-model="tab"
+      align-tabs="center"
+      color="deep-purple-accent-4"
+    >
+    <div >
+      <v-tab style="color: black;" :to="{ name: 'stock' }">Stock</v-tab>
+      <v-tab style="color: black;" :to="{ name: 'check-stock' }">Check Stock</v-tab>
+      <v-tab style="color: black;" :to="{ name: 'order-stock' }">Order Stock</v-tab>
+      <v-tab style="color: black;" :to="{ name:  'graph-stock' }">Graph</v-tab>
+      <v-tab style="color: black;" :to="{ name:  'report-stock' }">Report</v-tab>
     </div>
   </v-tabs>
 
@@ -132,7 +136,11 @@ onMounted(async () => {
   </div>
   <v-card-title class="d-flex align-center pe-2">
     <v-spacer></v-spacer>
-    <v-btn color="#ECEFF1" style="width: 200px; height: 45px" class="mr-4" @click="dialog = true">
+    <v-btn
+      style="background-color: saddlebrown; width: 200px; height: 45px"
+      class="mr-4"
+      @click="dialog = true"
+    >
       New Stock Receipt
     </v-btn>
     <v-text-field
@@ -172,7 +180,7 @@ onMounted(async () => {
               {{ formatDate(OrderReceiptStore.editedStockReceipt.receiptDate) }}
             </td>
             <v-spacer></v-spacer>
-           <td>ผู้ซื้อสินค้า: {{ OrderReceiptStore.editedStockReceipt.employeeName }}</td> 
+            <td>ผู้ซื้อสินค้า: {{ OrderReceiptStore.editedStockReceipt.employeeName }}</td>
             <v-spacer></v-spacer>
             <v-card-text>
               <v-table>
@@ -201,16 +209,26 @@ onMounted(async () => {
                   </tbody>
                 </template>
               </v-table>
-              <td>จำนวนสินค้าทั้งหมด:{{ OrderReceiptStore.editedStockReceipt.totalPrice }} Unit</td>
+              <br />
+              <td>
+                จำนวนสินค้าทั้งหมด: {{ OrderReceiptStore.editedStockReceipt.totalQuantity }} Unit
+              </td>
               <v-spacer></v-spacer>
               <td>
-                ยอดเงินรวม:{{ OrderReceiptStore.editedStockReceipt.totalPrice.toFixed(2) }} Baht
+                ยอดเงินรวม: {{ OrderReceiptStore.editedStockReceipt.totalPrice.toFixed(2) }} Baht
               </td>
             </v-card-text>
           </div>
           <v-card-actions>
             <v-spacer></v-spacer>
-            <v-btn color="red" variant="flat" @click="closeDialog"> Close </v-btn>
+            <v-btn
+              color="red"
+              variant="flat"
+              style="width: 150px; height: 45px"
+              @click="closeDialog"
+            >
+              Close
+            </v-btn>
           </v-card-actions>
         </v-card>
       </v-dialog>

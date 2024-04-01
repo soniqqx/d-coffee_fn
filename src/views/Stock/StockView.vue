@@ -108,12 +108,14 @@ onMounted(() => {
       <v-tab style="color: black;" :to="{ name: 'check-stock' }">Check Stock</v-tab>
       <v-tab style="color: black;" :to="{ name: 'order-stock' }">Order Stock</v-tab>
       <v-tab style="color: black;" :to="{ name:  'graph-stock' }">Graph</v-tab>
+      <v-tab style="color: black;" :to="{ name:  'report-stock' }">Report</v-tab>
     </div>
   </v-tabs>
 
   <!-- stock status -->
     <div class="text-center">
-      <h1 style="text-align: left" class="ml-5">Stock</h1>
+      <h1 style="text-align: left" class="ml-5">
+        <v-icon icon="mdi-package-variant-closed"></v-icon>Stock</h1>
     <v-btn class="ma-2" style="background-color: darkorchid " >
         <v-icon end icon="mdi-cart" size="25px" class="mr-3"></v-icon>
         <div style="text-align: left">Total Product <br />{{ stockStore.stocks.length }}</div>
@@ -293,15 +295,6 @@ onMounted(() => {
                 label="Product Price"
                 variant="outlined"
                 :readonly="loading"
-                :rules="[(v) => v >= 0]"
-              ></v-text-field>
-              <v-text-field
-                type="number"
-                clearable
-                v-model.number="stockStore.editedStock.quantity"
-                label="Product Quantity"
-                :readonly="loading"
-                variant="outlined"
                 :rules="[(v) => v >= 0]"
               ></v-text-field>
               <v-btn
