@@ -66,37 +66,162 @@ const checkOutDialog = ref(false);
 const checkInData = ref({ name: '', password: '' });
 const checkOutData = ref({ name: '', password: '' });
 
+
+///2 out is already
 function checkIn() {
   const user = items.value.find(item => item.name === checkInData.value.name && item.password === checkInData.value.password);
   if (user) {
     const currentTime = new Date();
-    user.timein = currentTime;
-    items.value.splice(items.value.indexOf(user), 1, { ...user });
-    checkInDialog.value = false;
-  } else {
-    alert('Invalid name or password');
-  }
-}
-
-function checkOut() {
-  const user = items.value.find(item => item.name === checkOutData.value.name && item.password === checkOutData.value.password);
-  if (user) {
     if (!user.timein) {
-      alert('Cannot check out. User has not checked in.');
+      user.timein = currentTime;
+      checkInDialog.value = false;
     } else {
-      const currentTime = new Date();
-      user.timeout = currentTime;
-      const checkInTime = new Date(user.timein);
-      const checkOutTime = currentTime;
-      const hoursWorked = ((checkOutTime.getTime() - checkInTime.getTime()) / (1000 * 60 * 60)).toFixed(1);
-      user.timework = parseFloat(hoursWorked);
-      items.value.splice(items.value.indexOf(user), 1, { ...user });
-      checkOutDialog.value = false;
+      // Check if user has already checked out
+      if (!user.timeout) {
+        // If not, do nothing
+        checkInDialog.value = false;
+      } else {
+        // If yes, allow check-in again
+        const newUser = { ...user };
+        newUser.timein = currentTime;
+        newUser.timeout = '';
+        items.value.push(newUser);
+        checkInDialog.value = false;
+      }
     }
   } else {
     alert('Invalid name or password');
   }
 }
+
+///2 out is already
+// function checkOut() {
+//   const user = items.value.find(item => item.name === checkOutData.value.name && item.password === checkOutData.value.password);
+//   if (user) {
+//     if (!user.timein) {
+//       alert('Cannot check out. User has not checked in.');
+//     } else if (!user.timeout) {
+//       const currentTime = new Date();
+//       user.timeout = currentTime;
+//       const checkInTime = new Date(user.timein);
+//       const checkOutTime = currentTime;
+//       const hoursWorked = ((checkOutTime.getTime() - checkInTime.getTime()) / (1000 * 60 * 60)).toFixed(1);
+//       user.timework = parseFloat(hoursWorked);
+//       checkOutDialog.value = false;
+//     } else {
+//       alert('User has already checked out.');
+//     }
+//   } else {
+//     alert('Invalid name or password');
+//   }
+// }
+
+// - alrready
+// function checkOut() {
+//   const user = items.value.find(item => item.name === checkOutData.value.name && item.password === checkOutData.value.password);
+//   if (user) {
+//     if (!user.timein) {
+//       alert('Cannot check out. User has not checked in.');
+//     } else {
+//       const currentTime = new Date();
+//       if (!user.timeout || (user.timeout && user.timein === user.timeout)) {
+//         // Allow checkout only if user has not checked out yet or has checked out once already
+//         user.timeout = currentTime;
+//         const checkInTime = new Date(user.timein);
+//         const checkOutTime = currentTime;
+//         const hoursWorked = ((checkOutTime.getTime() - checkInTime.getTime()) / (1000 * 60 * 60)).toFixed(1);
+//         user.timework = parseFloat(hoursWorked);
+//         checkOutDialog.value = false;
+//       } else {
+//         alert('User has already checked out.');
+//       }
+//     }
+//   } else {
+//     alert('Invalid name or password');
+//   }
+// }
+
+// console.log('OUT SUCCESS 2') but not update timeout
+// function checkOut() {
+//   const user = items.value.find(item => item.name === checkOutData.value.name && item.password === checkOutData.value.password);
+//   if (user) {
+//     if (!user.timein) {
+//       alert('Cannot check out. User has not checked in.');
+//     } else {
+//       const currentTime = new Date();
+//       if (!user.timeout || (user.timeout && user.timein === user.timeout)) {
+//         // Allow checkout only if user has not checked out yet or has checked out once already
+//         user.timeout = currentTime;
+//         const checkInTime = new Date(user.timein);
+//         const checkOutTime = currentTime;
+//         const hoursWorked = ((checkOutTime.getTime() - checkInTime.getTime()) / (1000 * 60 * 60)).toFixed(1);
+//         user.timework = parseFloat(hoursWorked);
+//         checkOutDialog.value = false;
+//         console.log('OUT SUCCESS 1')
+//       } else {
+//         // If user has already checked out once, allow checkout again without updating timeout
+//         const checkInTime = new Date(user.timein);
+//         const checkOutTime = currentTime;
+//         const hoursWorked = ((checkOutTime.getTime() - checkInTime.getTime()) / (1000 * 60 * 60)).toFixed(1);
+//         user.timework = parseFloat(hoursWorked);
+//         checkOutDialog.value = false;
+//         console.log('OUT SUCCESS 2')
+//       }
+//     }
+//   } else {
+//     alert('Invalid name or password');
+//   }
+// }
+
+function checkOut() {
+  const userIndex = items.value.findIndex(item => item.name === checkOutData.value.name && item.password === checkOutData.value.password);
+  if (userIndex !== -1) {
+    const user = items.value[userIndex];
+    if (!user.timein) {
+      alert('Cannot check out. User has not checked in.');
+    } else {
+      const currentTime = new Date();
+      if (!user.timeout || (user.timeout && user.timein === user.timeout)) {
+        // Allow checkout only if user has not checked out yet or has checked out once already
+        user.timeout = currentTime;
+        const checkInTime = new Date(user.timein);
+        const checkOutTime = currentTime;
+        const hoursWorked = ((checkOutTime.getTime() - checkInTime.getTime()) / (1000 * 60 * 60)).toFixed(1);
+        user.timework = parseFloat(hoursWorked);
+        checkOutDialog.value = false;
+        console.log('OUT SUCCESS 1')
+      } else {
+        // If user has already checked out once, allow checkout again without updating timeout
+        const checkInTime = new Date(user.timein);
+        const checkOutTime = currentTime;
+        const hoursWorked = ((checkOutTime.getTime() - checkInTime.getTime()) / (1000 * 60 * 60)).toFixed(1);
+        user.timework = parseFloat(hoursWorked);
+        checkOutDialog.value = false;
+        console.log('OUT SUCCESS 2')
+      }
+      // Update the item in the items array
+      items.value.splice(userIndex, 1, user);
+    }
+  } else {
+    alert('Invalid name or password');
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 function initialize() {
   items.value = [
@@ -269,12 +394,23 @@ const submitPassword = (action: 'checkIn' | 'checkOut', index: number, item: Che
       <template v-slot:[`item.actions`]="{ index }">
         <span>{{ index + 1 }}</span>
       </template>
+      <template v-slot:[`item.timein`]="{ item }">
+        <span>{{ item.timein ? new Date(item.timein).toLocaleString() : '-' }}</span>
+      </template>
+      <template v-slot:[`item.timeout`]="{ item }">
+        <span>{{ item.timeout ? new Date(item.timeout).toLocaleString() : '-' }}</span>
+      </template>
+      <!-- <template v-slot:[`item.timework`]="{ item }">
+        <span>{{ item.timework ? item.timework + ' hours' : '-' }}</span>
+      </template> -->
       <template v-slot:bottom>
         <div class="text-center pt-2">
           <v-pagination v-model="page" :length="pageCount"></v-pagination>
         </div>
       </template>
     </v-data-table>
+
+
   </div>
 </template>
 
