@@ -214,6 +214,8 @@ export const useReceiptStore = defineStore('receipt', () => {
       receipt.value!.change = 0
       receiptDialog.value = false
       receiptPaperDialog.value = true
+      console.log(JSON.stringify(receipt))
+
       order()
     } else {
       alert('กรุณาเลือกช่องทางการชำระเงิน')
@@ -225,7 +227,7 @@ export const useReceiptStore = defineStore('receipt', () => {
   }
   const showReceipt = function () {
     if (receiptItems.value.length > 0) {
-      receipt.value!.created= new Date()
+      receipt.value!.created = new Date()
       showReceiptDialog()
       receipt.value!.receivedAmount = 0
     } else {

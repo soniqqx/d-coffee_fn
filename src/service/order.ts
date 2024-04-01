@@ -34,7 +34,7 @@ function addOrder(receipt: Receipt, receiptItems: ReceiptItem[]) {
   }
   receiptDto.memberId = receipt.memberId!
   receiptDto.userId = receipt.userId
-  receiptDto.memberDiscount = receipt.memberDiscount
+  receiptDto.memberDiscount = receipt.discount
   receiptDto.change = receipt.change
   receiptDto.paymentType = receipt.paymentType
   receiptDto.amount = receipt.receivedAmount
@@ -43,7 +43,7 @@ function addOrder(receipt: Receipt, receiptItems: ReceiptItem[]) {
   receiptDto.orderItems = (receiptItems as ReceiptItem[]).map((item) => {
     return {
       productId: item.productId as number,
-      qty: item.unit,
+      qty: item.qty,
       sweet: item.sweet,
       category: item.category
     }
