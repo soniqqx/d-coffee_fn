@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
 import axios from 'axios'
+import { ref, computed, onMounted } from 'vue'
 
 type CheckWorkHour = {
   employeeId: number
@@ -9,7 +9,7 @@ type CheckWorkHour = {
   role: Role
   timein: Date | string
   timeout: Date | string
-  timework: number
+  timework: number | string
   status: status
 }
 type Role = 'barista' | 'cashier'
@@ -66,43 +66,49 @@ const checkOutDialog = ref(false)
 const checkInData = ref({ name: '', password: '' })
 const checkOutData = ref({ name: '', password: '' })
 
-///2 out is already
 async function checkIn() {
   const user = items.value.find(
     (item) => item.name === checkInData.value.name && item.password === checkInData.value.password
   )
   if (user) {
     const currentTime = new Date()
-    if (!user.timein) {
-      user.timein = currentTime
-      checkInDialog.value = false
-
-      // Call API to save check-in data
-      try {
-        await axios.post('http://localhost:3000/checktime/checkin', {
-          employeeId: user.employeeId,
-          name: user.name,
-          password: user.password,
-          role: user.role,
-          checkIn: currentTime,
-          status: 'intime' // Assuming all check-ins are considered 'intime'
-        })
-        console.log('Check-in data saved successfully')
-      } catch (error) {
-        console.error('Error while saving check-in data:', error)
-      }
+    // Check if user has already checked in but not checked out
+    if (user.timein && !user.timeout) {
+      alert(
+        'User has already checked in but not checked out. Cannot check in again until checked out.'
+      )
     } else {
-      // Check if user has already checked out
-      if (!user.timeout) {
-        // If not, do nothing
+      if (!user.timein) {
+        user.timein = currentTime
         checkInDialog.value = false
+
+        // Call API to save check-in data
+        try {
+          await axios.post('http://localhost:3000/checktime/checkin', {
+            employeeId: user.employeeId,
+            name: user.name,
+            password: user.password,
+            role: user.role,
+            checkIn: currentTime,
+            status: 'intime' // Assuming all check-ins are considered 'intime'
+          })
+          console.log('Check-in data saved successfully')
+        } catch (error) {
+          console.error('Error while saving check-in data:', error)
+        }
       } else {
-        // If yes, allow check-in again
-        const newUser = { ...user }
-        newUser.timein = currentTime
-        newUser.timeout = ''
-        items.value.push(newUser)
-        checkInDialog.value = false
+        // Check if user has already checked out
+        if (!user.timeout) {
+          // If not, do nothing
+          checkInDialog.value = false
+        } else {
+          // If yes, allow check-in again
+          const newUser = { ...user }
+          newUser.timein = currentTime
+          newUser.timeout = ''
+          items.value.push(newUser)
+          checkInDialog.value = false
+        }
       }
     }
   } else {
@@ -110,7 +116,7 @@ async function checkIn() {
   }
 }
 
-async function checkOut() {
+function checkOut() {
   const userIndex = items.value.findIndex(
     (item) => item.name === checkOutData.value.name && item.password === checkOutData.value.password
   )
@@ -125,13 +131,16 @@ async function checkOut() {
         user.timeout = currentTime
         const checkInTime = new Date(user.timein)
         const checkOutTime = currentTime
+        const lastWorkHours: string = (user.timework || '0') as string
         const hoursWorked = (
           (checkOutTime.getTime() - checkInTime.getTime()) /
           (1000 * 60 * 60)
-        ).toFixed(1)
-        user.timework = parseFloat(hoursWorked)
+        ).toFixed(5)
+        user.timework = (parseFloat(lastWorkHours) + parseFloat(hoursWorked)).toFixed(5) // เวลารวม = เวลาทำงานก่อนหน้า + เวลาที่เช็คเอาท์ครั้งนี้
         checkOutDialog.value = false
         console.log('OUT SUCCESS 1')
+        console.log(currentTime)
+        console.log(hoursWorked)
       } else {
         // If user has already checked out once, allow checkout again without updating timeout
         const checkInTime = new Date(user.timein)
@@ -139,10 +148,12 @@ async function checkOut() {
         const hoursWorked = (
           (checkOutTime.getTime() - checkInTime.getTime()) /
           (1000 * 60 * 60)
-        ).toFixed(1)
-        user.timework = parseFloat(hoursWorked)
+        ).toFixed(5)
+        user.timework = hoursWorked
         checkOutDialog.value = false
         console.log('OUT SUCCESS 2')
+        console.log(currentTime)
+        console.log(hoursWorked)
       }
       // Update the item in the items array
       items.value.splice(userIndex, 1, user)
@@ -190,7 +201,6 @@ function initialize() {
       employeeId: 4,
       name: 'moi',
       password: 'pass',
-
       role: 'barista',
       timein: '',
       timeout: '',
@@ -326,9 +336,9 @@ const submitPassword = (action: 'checkIn' | 'checkOut', index: number, item: Che
       <template v-slot:[`item.timeout`]="{ item }">
         <span>{{ item.timeout ? new Date(item.timeout).toLocaleString() : '-' }}</span>
       </template>
-      <!-- <template v-slot:[`item.timework`]="{ item }">
+      <template v-slot:[`item.timework`]="{ item }">
         <span>{{ item.timework ? item.timework + ' hours' : '-' }}</span>
-      </template> -->
+      </template>
       <template v-slot:bottom>
         <div class="text-center pt-2">
           <v-pagination v-model="page" :length="pageCount"></v-pagination>
