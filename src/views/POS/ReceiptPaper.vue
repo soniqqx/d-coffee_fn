@@ -37,7 +37,7 @@ function closeDialog() {
           <v-row no-gutters>
             <v-divider style="margin-top: 4%"></v-divider>
             <v-col cols="6">Employee</v-col><v-col cols="6">{{ receiptStore.receipt?.user?.fullName }}</v-col>
-            <v-col cols="6">Date</v-col><v-col cols="6">{{ formatDate(receiptStore.receipt?.createdDate) }}</v-col>
+            <v-col cols="6">Date</v-col><v-col cols="6">{{ formatDate(receiptStore.receipt?.created) }}</v-col>
             <v-col cols="6">Member</v-col><v-col cols="6">{{
     receiptStore.receipt?.member?.name ? receiptStore.receipt?.member?.name : '-'
   }}</v-col>
@@ -54,14 +54,14 @@ function closeDialog() {
                 <v-col cols="4">{{ item.name }}</v-col>
                 <v-col cols="2">{{ item.category }}</v-col>
                 <v-col cols="2">{{ item.sweet }}</v-col>
-                <v-col cols="2">{{ item.unit }}</v-col>
+                <v-col cols="2">{{ item.qty }}</v-col>
                 <v-col cols="2">{{ item.price }}</v-col>
               </v-row>
               <v-divider class="mb-2"></v-divider>
             </v-col>
             <v-col cols="6">Total Qty :</v-col><v-col cols="6">{{ receiptStore.receipt?.qty + ' unit' }}</v-col>
             <v-col cols="6">Total :</v-col><v-col cols="6">{{ receiptStore.receipt?.totalNet + ' ฿' }}</v-col>
-            <v-col cols="6">MemberDiscount :</v-col><v-col cols="6">{{ '- ' + receiptStore.receipt?.memberDiscount + ' ฿'
+            <v-col cols="6">MemberDiscount :</v-col><v-col cols="6">{{ '- ' + receiptStore.receipt?.discount + ' ฿'
               }}</v-col>
             <v-col cols="6">TotalNet :</v-col><v-col cols="6">{{ receiptStore.receipt?.total + ' ฿' }}</v-col>
             <v-col cols="6">Cash :</v-col><v-col cols="6">{{ receiptStore.receipt?.receivedAmount + ' ฿' }}</v-col>

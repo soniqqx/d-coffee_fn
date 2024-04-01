@@ -55,7 +55,7 @@ onMounted(async () => {
                 <tr v-for="item in receiptStore.Orders" :key="item.id">
                   <td class="text-center">{{ item.id }}</td>
                   <td class="text-center">{{ item.userId }}</td>
-                  <td class="text-center">{{ formatDate(item.createdDate) }}</td>
+                  <td class="text-center">{{ formatDate(item.created) }}</td>
                   <td class="text-center">
                     {{ item.memberId }}
                   </td>

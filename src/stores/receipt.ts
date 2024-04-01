@@ -21,16 +21,30 @@ export const useReceiptStore = defineStore('receipt', () => {
   const receiptPaperDialog = ref(false)
   const receiptPaperHistoryDialog = ref(false)
   const paymentType = ref<string>('')
-  const receipt = ref<Receipt>()
-  const receiptItems = ref<ReceiptItem[]>([])
-  const Orders = ref<Receipt[]>([])
-  const Order = ref<Receipt>({
+  const receipt = ref<Receipt>({
     id: 0,
-    createdDate: new Date(),
+    created: new Date(),
     total: 0,
     totalNet: 0,
     qty: 0,
-    memberDiscount: 0,
+    discount: 0,
+    receivedAmount: 0,
+    change: 0,
+    paymentType: '',
+    userId: authStore.getCurrentUser()!.id!,
+    user: authStore.getCurrentUser()!,
+    memberId: 0
+  })
+  const receiptItems = ref<ReceiptItem[]>([])
+  const Orders = ref<Receipt[]>([])
+
+  const Order = ref<Receipt>({
+    id: 0,
+    created: new Date(),
+    total: 0,
+    totalNet: 0,
+    qty: 0,
+    discount: 0,
     receivedAmount: 0,
     change: 0,
     paymentType: '',
@@ -42,11 +56,11 @@ export const useReceiptStore = defineStore('receipt', () => {
   function initReceipt() {
     receipt.value = {
       id: 0,
-      createdDate: new Date(),
+      created: new Date(),
       total: 0,
       totalNet: 0,
       qty: 0,
-      memberDiscount: 0,
+      discount: 0,
       receivedAmount: 0,
       change: 0,
       paymentType: '',
@@ -67,35 +81,40 @@ export const useReceiptStore = defineStore('receipt', () => {
     try {
       loadingStore.doLoad()
 
-      const selectedReceipt = Orders.value.find((receipt) => receipt.id === id)
-
-      console.log('Before')
-      console.log(selectedReceipt)
-      if (selectedReceipt) {
-        console.log('receiptItems')
-        console.log(receiptItems)
-        const listReceipt: Receipt = {
-          id: selectedReceipt.id,
-          createdDate: selectedReceipt.createdDate,
-          totalNet: selectedReceipt.totalNet,
-          memberDiscount: selectedReceipt.memberDiscount,
-          total: selectedReceipt.total,
-          change: selectedReceipt.change,
-          paymentType: selectedReceipt.paymentType,
-          receivedAmount: selectedReceipt.receivedAmount,
-          qty: selectedReceipt.qty,
-          user: selectedReceipt.user,
-          userId: selectedReceipt.userId,
-          member: selectedReceipt.member,
-          memberId: selectedReceipt.memberId,
-          receiptItems: selectedReceipt.receiptItems || []
-        }
-        Order.value = listReceipt
-        receiptPaperHistoryDialog.value = true
-        console.log('After')
+      const selectedReceipt = Orders.value.findIndex((receipt) => receipt.id === id)
+      if (selectedReceipt != -1) {
+        Order.value = Orders.value[selectedReceipt]
         console.log(Order.value)
+        receiptPaperHistoryDialog.value = true
       }
       loadingStore.finish()
+
+      // console.log('Before')
+      // console.log(selectedReceipt)
+      // if (selectedReceipt) {
+      //   console.log('receiptItems')
+      //   console.log(receiptItems)
+      //   const listReceipt: Receipt = {
+      //     id: selectedReceipt.id,
+      //     createdDate: selectedReceipt.createdDate,
+      //     totalNet: selectedReceipt.totalNet,
+      //     memberDiscount: selectedReceipt.memberDiscount,
+      //     total: selectedReceipt.total,
+      //     change: selectedReceipt.change,
+      //     paymentType: selectedReceipt.paymentType,
+      //     receivedAmount: selectedReceipt.receivedAmount,
+      //     qty: selectedReceipt.qty,
+      //     user: selectedReceipt.user,
+      //     userId: selectedReceipt.userId,
+      //     member: selectedReceipt.member,
+      //     memberId: selectedReceipt.memberId,
+      //     receiptItems: selectedReceipt.receiptItems || []
+      //   }
+
+      //   Order.value = listReceipt
+      //   console.log('After')
+      //   console.log(Order.value)
+      // }
     } catch (e: any) {
       messageStore.showMessage(e.message)
       loadingStore.finish()
@@ -107,6 +126,7 @@ export const useReceiptStore = defineStore('receipt', () => {
       loadingStore.doLoad()
       const res = await orderService.getOrders()
       Orders.value = res.data
+      console.log(res.data)
       loadingStore.finish()
     } catch (e) {
       loadingStore.finish()
@@ -119,15 +139,15 @@ export const useReceiptStore = defineStore('receipt', () => {
     let total = 0
     let qty = 0
     for (const item of receiptItems.value) {
-      total = total + item.price * item.unit
+      total = total + item.price * item.qty
     }
     for (const item of receiptItems.value) {
-      qty = qty + item.unit
+      qty = qty + item.qty
     }
     receipt.value!.qty = qty
     const cash = receipt.value!.receivedAmount
     receipt.value!.total = total
-    const point = receipt.value!.memberDiscount
+    const point = receipt.value!.discount
     if (memberStore.editedMember) {
       receipt.value!.totalNet = total - point
       receipt.value!.change = cash - receipt.value!.totalNet
@@ -152,7 +172,7 @@ export const useReceiptStore = defineStore('receipt', () => {
         item.category === product.category
     )
     if (index >= 0) {
-      receiptItems.value[index].unit++
+      receiptItems.value[index].qty++
     } else {
       let price = product.price
       if (product.category === 'cool') {
@@ -164,7 +184,7 @@ export const useReceiptStore = defineStore('receipt', () => {
         id: -1,
         name: product.name,
         price: price,
-        unit: 1,
+        qty: 1,
         category: product.category,
         sweet: product.sweet,
         productId: product.id
@@ -205,7 +225,7 @@ export const useReceiptStore = defineStore('receipt', () => {
   }
   const showReceipt = function () {
     if (receiptItems.value.length > 0) {
-      receipt.value!.createdDate = new Date()
+      receipt.value!.created= new Date()
       showReceiptDialog()
       receipt.value!.receivedAmount = 0
     } else {
@@ -217,11 +237,11 @@ export const useReceiptStore = defineStore('receipt', () => {
     receiptItems.value.splice(index, 1)
   }
   const incUnitOfReceiptItem = (selectedItem: ReceiptItem) => {
-    selectedItem.unit++
+    selectedItem.qty++
   }
   const decUnitOfReceiptItem = (selectedItem: ReceiptItem) => {
-    selectedItem.unit--
-    if (selectedItem.unit === 0) {
+    selectedItem.qty--
+    if (selectedItem.qty === 0) {
       deleteReceiptItem(selectedItem)
     }
   }
@@ -246,7 +266,7 @@ export const useReceiptStore = defineStore('receipt', () => {
     await memberStore.clearSearch()
     receipt.value!.id = 0
     ;(receipt.value!.totalNet = 0),
-      (receipt.value!.memberDiscount = 0),
+      (receipt.value!.discount = 0),
       (receipt.value!.total = 0),
       (receipt.value!.receivedAmount = 0),
       (receipt.value!.change = 0),
@@ -260,24 +280,24 @@ export const useReceiptStore = defineStore('receipt', () => {
   let element
   const ppQrCode = ref('')
   function generatePromptPay() {
-    const ppUrl = "https://promptpay.io/";
-    const phoneNumber = "0957328288";
-    const amount = receipt.value?.totalNet;
+    const ppUrl = 'https://promptpay.io/'
+    const phoneNumber = '0957328288'
+    const amount = receipt.value?.totalNet
 
-    ppQrCode.value = ppUrl + phoneNumber + ".png" + "/" + amount;
+    ppQrCode.value = ppUrl + phoneNumber + '.png' + '/' + amount
 
-    element = document.getElementById('pp_url');
+    element = document.getElementById('pp_url')
 
     if (!element) {
-      const img = document.createElement('img');
-      img.id = 'pp_url';
-      document.body.appendChild(img);
-      element = img;
+      const img = document.createElement('img')
+      img.id = 'pp_url'
+      document.body.appendChild(img)
+      element = img
     }
     console.log(ppQrCode)
-    element.setAttribute('src', ppQrCode.value);
+    element.setAttribute('src', ppQrCode.value)
     console.log(element)
-}
+  }
 
   return {
     element,

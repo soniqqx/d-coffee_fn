@@ -46,7 +46,7 @@ const handleQRCodeClick = () => {
                 <v-divider></v-divider>
                 <v-col cols="6">Employee</v-col>
                 <v-col cols="6">{{ receiptStore.receipt?.user?.fullName }}</v-col>
-                <v-col cols="6">Date</v-col><v-col cols="6">{{ formatDate(receiptStore.receipt?.createdDate) }}</v-col>
+                <v-col cols="6">Date</v-col><v-col cols="6">{{ formatDate(receiptStore.receipt?.created) }}</v-col>
                 <v-col cols="6">Member</v-col><v-col cols="6">{{ memberStore.editedMember?.name ?
     memberStore.editedMember?.name : '-' }}</v-col>
                 <v-col cols="12">
@@ -58,14 +58,14 @@ const handleQRCodeClick = () => {
                   </v-row>
                   <v-row v-for="item in receiptStore.receiptItems" :key="item.productId">
                     <v-col cols="4" style="margin-left: 5%">{{ item.name }}</v-col>
-                    <v-col cols="2">{{ item.unit }}</v-col>
-                    <v-col cols="2" style="margin-left: 5%">{{ item.price * item.unit }}</v-col>
+                    <v-col cols="2">{{ item.qty }}</v-col>
+                    <v-col cols="2" style="margin-left: 5%">{{ item.price * item.qty }}</v-col>
                   </v-row>
                 </v-col>
                 <v-divider></v-divider>
                 <v-col cols="6">Total quantity :</v-col><v-col cols="6">{{ receiptStore.receipt?.qty }}</v-col>
                 <v-col cols="6">Total :</v-col><v-col cols="6">{{ receiptStore.receipt?.totalNet }}</v-col>
-                <v-col cols="6">MemberDiscount :</v-col><v-col cols="6">{{ receiptStore.receipt?.memberDiscount
+                <v-col cols="6">MemberDiscount :</v-col><v-col cols="6">{{ receiptStore.receipt?.discount
                   }}</v-col>
                 <v-col cols="6">Total Net :</v-col><v-col cols="6">{{ receiptStore.receipt?.total }}</v-col>
                 <v-divider></v-divider>
