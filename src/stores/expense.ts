@@ -11,7 +11,7 @@ export const useExpenseStore = defineStore('expense', () => {
   const initialExpense: Expense = {
     name: '',
     // branchName: '',
-    billType: 'Water',
+    billType: '',
     totalAmount: 0,
     createDate: new Date()
   }

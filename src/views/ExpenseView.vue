@@ -56,6 +56,7 @@ const dialog = ref(false)
 const loading = ref(false)
 const form = ref(false)
 const dialogDelete = ref(false)
+const dialogView = ref(false)
 
 function onSubmit() {}
 
@@ -93,6 +94,17 @@ async function save() {
   closeDialog()
   await expensesStore.saveExpense()
 }
+
+function showExpense(item: Expense) {
+  selectedExpense = item
+  dialogView.value = true
+}
+
+function closeDialogView() {
+  dialogView.value = false
+}
+
+let selectedExpense: Expense | null = null
 
 onMounted(async () => {
   await expensesStore.getExpenses()
@@ -171,6 +183,14 @@ const filteredUsers = computed(() => {
                       :return-object="true"
                     ></v-combobox>
                   </v-col>
+                  <!-- <v-col cols="12" sm="6">
+                    <v-text-field
+                      :readonly="loading"
+                      class="mb-2"
+                      label="Other"
+                      variant="outlined"
+                    ></v-text-field>
+                  </v-col> -->
 
                   <v-col cols="12" sm="6">
                     <v-text-field
@@ -260,6 +280,44 @@ const filteredUsers = computed(() => {
     </v-card>
   </v-dialog>
 
+  <!-- <v-dialog v-model="dialogView" persistent width="600">
+    <v-card
+      ><v-card-title class="font ma-4 pt-6" style="text-align: center">Bill</v-card-title
+      ><v-card-actions
+        ><v-spacer></v-spacer
+        ><v-btn
+          color="red"
+          variant="flat"
+          style="width: 150px; height: 50px"
+          class="mb-3"
+          @click="closeDialog()"
+          >Close</v-btn
+        >
+      </v-card-actions></v-card
+    ></v-dialog -->
+  <v-dialog v-model="dialogView" persistent width="400">
+    <v-card>
+      <v-card-title class="font ma-4 pt-6" style="text-align: center"
+        >Expense Details
+      </v-card-title>
+      <v-card-text>
+        <div v-if="selectedExpense" style="text-align: start">
+          <p>Date : {{ new Date(selectedExpense.createDate).toLocaleDateString('en-GB') }}</p>
+
+          <p>Name : {{ selectedExpense.name }}</p>
+
+          <p>Branch : {{ selectedExpense.branchName?.address }}</p>
+          <p>Bill Type : {{ selectedExpense.billType }}</p>
+          <p>Total Amount : {{ selectedExpense.totalAmount }}</p>
+        </div>
+      </v-card-text>
+      <v-card-actions
+        ><v-spacer></v-spacer>
+        <v-btn color="red" variant="flat" class="mb-3" @click="closeDialogView()">Close</v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
+
   <v-row>
     <v-col>
       <v-tabs v-model="tab" align-tabs="end" color="brown">
@@ -267,6 +325,7 @@ const filteredUsers = computed(() => {
         <v-tab :value="2">Water</v-tab>
         <v-tab :value="3">Electricity</v-tab>
         <v-tab :value="4">Others</v-tab>
+        <v-tab :value="5">Graph</v-tab>
       </v-tabs>
       <v-window v-model="tab">
         <v-window-item :value="1">
@@ -282,6 +341,7 @@ const filteredUsers = computed(() => {
                 </div> </template
               ><template v-slot:[`item.actions`]="{ item }">
                 <v-icon size="small" @click="deleteItem(item)"> mdi-delete </v-icon>
+                <v-icon size="small" @click="showExpense(item)"> mdi-eye </v-icon>
               </template></v-data-table
             >
           </div>
@@ -299,8 +359,10 @@ const filteredUsers = computed(() => {
                 </div> </template
               ><template v-slot:[`item.actions`]="{ item }">
                 <v-icon size="small" @click="deleteItem(item)"> mdi-delete </v-icon>
+                <v-icon size="small" @click="showExpense(item)"> mdi-eye </v-icon>
               </template></v-data-table
             >
+            <!-- <v-col style="text-align: end"><v-btn color="pink">สรุปค่าใช้จ่าย</v-btn></v-col> -->
           </div>
         </v-window-item>
         <v-window-item :value="3">
@@ -316,6 +378,7 @@ const filteredUsers = computed(() => {
                 </div> </template
               ><template v-slot:[`item.actions`]="{ item }">
                 <v-icon size="small" @click="deleteItem(item)"> mdi-delete </v-icon>
+                <v-icon size="small" @click="showExpense(item)"> mdi-eye </v-icon>
               </template></v-data-table
             >
           </div></v-window-item
@@ -333,6 +396,7 @@ const filteredUsers = computed(() => {
                 </div> </template
               ><template v-slot:[`item.actions`]="{ item }">
                 <v-icon size="small" @click="deleteItem(item)"> mdi-delete </v-icon>
+                <v-icon size="small" @click="showExpense(item)"> mdi-eye </v-icon>
               </template></v-data-table
             >
           </div></v-window-item
