@@ -97,33 +97,6 @@ export const useReceiptStore = defineStore('receipt', () => {
         receiptPaperHistoryDialog.value = true
       }
       loadingStore.finish()
-
-      // console.log('Before')
-      // console.log(selectedReceipt)
-      // if (selectedReceipt) {
-      //   console.log('receiptItems')
-      //   console.log(receiptItems)
-      //   const listReceipt: Receipt = {
-      //     id: selectedReceipt.id,
-      //     createdDate: selectedReceipt.createdDate,
-      //     totalNet: selectedReceipt.totalNet,
-      //     memberDiscount: selectedReceipt.memberDiscount,
-      //     total: selectedReceipt.total,
-      //     change: selectedReceipt.change,
-      //     paymentType: selectedReceipt.paymentType,
-      //     receivedAmount: selectedReceipt.receivedAmount,
-      //     qty: selectedReceipt.qty,
-      //     user: selectedReceipt.user,
-      //     userId: selectedReceipt.userId,
-      //     member: selectedReceipt.member,
-      //     memberId: selectedReceipt.memberId,
-      //     receiptItems: selectedReceipt.receiptItems || []
-      //   }
-
-      //   Order.value = listReceipt
-      //   console.log('After')
-      //   console.log(Order.value)
-      // }
     } catch (e: any) {
       messageStore.showMessage(e.message)
       loadingStore.finish()
@@ -205,12 +178,14 @@ export const useReceiptStore = defineStore('receipt', () => {
     if (promotion.condition === 'priceDiscount') {
       if (promotion.minQty <= receipt.value.qty && promotion.minPrice <= receipt.value.total) {
         price = promotion.priceDiscount
+        receipt.value.promotionId = promotion.id!
         receipt.value.promotionDiscount = price
         receipt.value.totalNet -= receipt.value.promotionDiscount
       }
     } else if (promotion.condition === 'percentDiscount') {
       if (promotion.minQty <= receipt.value.qty && promotion.minPrice <= receipt.value.total) {
         price = promotion.percentDiscount / 100
+        receipt.value.promotionId = promotion.id!
         receipt.value.promotionDiscount = price * receipt.value.totalNet
         receipt.value.totalNet -= receipt.value.promotionDiscount
       }
@@ -235,7 +210,7 @@ export const useReceiptStore = defineStore('receipt', () => {
       }
     } else if (paymentType.value === 'qrcode') {
       receipt.value!.paymentType = 'qrcode'
-      receipt.value!.receivedAmount = 0
+      receipt.value!.receivedAmount =   receipt.value!.totalNet
       receipt.value!.change = 0
       receiptDialog.value = false
       receiptPaperDialog.value = true
@@ -270,7 +245,10 @@ export const useReceiptStore = defineStore('receipt', () => {
     if (selectedItem.qty === 0) {
       deleteReceiptItem(selectedItem)
     }
-    if(promotionStore.editedPromotion.minQty >= receipt.value.qty || promotionStore.editedPromotion.minPrice <= receipt.value.total){
+    if (
+      promotionStore.editedPromotion.minQty >= receipt.value.qty ||
+      promotionStore.editedPromotion.minPrice >= receipt.value.total
+    ) {
       receipt.value.promotionDiscount = 0
     }
     calReceipt()
@@ -278,7 +256,10 @@ export const useReceiptStore = defineStore('receipt', () => {
   const removeItem = (item: ReceiptItem) => {
     const index = receiptItems.value.findIndex((ri) => ri === item)
     receiptItems.value.splice(index, 1)
-    if(promotionStore.editedPromotion.minQty >= receipt.value.qty || promotionStore.editedPromotion.minPrice <= receipt.value.total){
+    if (
+      promotionStore.editedPromotion.minQty >= receipt.value.qty ||
+      promotionStore.editedPromotion.minPrice >= receipt.value.total
+    ) {
       receipt.value.promotionDiscount = 0
     }
     calReceipt()
@@ -300,12 +281,14 @@ export const useReceiptStore = defineStore('receipt', () => {
     await memberStore.clearSearch()
     receipt.value!.id = 0
     ;(receipt.value!.totalNet = 0),
+      (receipt.value!.promotionDiscount = 0),
       (receipt.value!.memberDiscount = 0),
       (receipt.value!.total = 0),
       (receipt.value!.receivedAmount = 0),
       (receipt.value!.change = 0),
       (receipt.value!.paymentType = ''),
       (receipt.value!.memberId = 0),
+      (receipt.value!.promotionId = 0),
       (receipt.value!.member = memberStore.initialMember),
       (receipt.value!.user = authStore.getCurrentUser()!)
     receiptItems.value = []
