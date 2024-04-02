@@ -69,7 +69,6 @@ export const usePromotionStore = defineStore('promotion', () => {
     loadingStore.doLoad()
     const promotion = editedPromotion.value
     const res = await promotionService.delPromotion(promotion)
-
     await getPromotions()
     loadingStore.finish()
   }

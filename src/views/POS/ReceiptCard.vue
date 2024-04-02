@@ -44,6 +44,9 @@ function openPromotionDialog() {
       <v-col cols="6" class="mb-3">Member Discount :</v-col>
       <v-col cols="6" class="mb-3">{{ '- ' + receiptStore.receipt?.memberDiscount + ' ฿' }}</v-col>
 
+      <v-col cols="6" class="mb-3">Promotion Discount :</v-col>
+      <v-col cols="6" class="mb-3">{{ '- ' + receiptStore.receipt?.promotionDiscount + ' ฿'}}</v-col>
+
       <v-col cols="6" class="mb-5">Total Net :</v-col>
       <v-col cols="6" class="mb-5">{{ receiptStore.receipt?.totalNet + ' ฿' }}</v-col>
       <v-col cols="6" class="mb-2">
@@ -70,7 +73,6 @@ function openPromotionDialog() {
       </v-card-actions>
     </v-card>
   </v-dialog>
-  <PromotionDialog></PromotionDialog>
 </template>
 
 <style scoped>

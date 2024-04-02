@@ -88,7 +88,7 @@ function closeDelete() {
 
 async function deleteItemConfirm() {
   closeDelete()
-  // console.log(Employees.value)
+  console.log(promotion)
   await PromotionStore.deletePromotion()
 }
 
@@ -97,15 +97,16 @@ const pageCount = computed(() => {
 })
 
 async function deleteItem(item: Promotion) {
-  // await PromotionStore.getPromotion(item.id)
-  // dialogDelete.value = true
-  // editedIndex = -1
+  if (!item.id) return
+  await PromotionStore.getPromotion(item.id!)
+  dialogDelete.value = true
+  editedIndex = -1
 }
 
-async function editItem(employee: Promotion) {
-  // console.log(employee)
-  // await PromotionStore.getPromotion(employee.id)
-  // dialog.value = true
+async function editItem(item: Promotion) {
+  console.log(item)
+  await PromotionStore.getPromotion(item.id!)
+  dialog.value = true
 }
 
 function closeDialog() {
@@ -139,7 +140,6 @@ function open() {
 }
 
 onMounted(async () => {
-  console.log(PromotionStore.editedPromotion)
   await PromotionStore.getPromotions()
 })
 

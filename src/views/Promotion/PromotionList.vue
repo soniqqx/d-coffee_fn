@@ -3,6 +3,7 @@ import { defineProps, defineEmits } from 'vue'
 import { type Promotion } from '@/types/Promotion'
 import PromotionCard from './PromotionCard.vue'
 
+
 const props = defineProps<{
   promotions: Promotion[]
 }>()
@@ -11,8 +12,8 @@ const emit = defineEmits<{
   selectedPromotions: [Promotion]
 }>()
 
-const selected = function (promotion: Promotion) {
-  console.log('ProductList: ' + promotion)
+const selected = async function (promotion: Promotion) {
+  console.log('ProductList: ' + promotion.id)
   emit('selectedPromotions', promotion)
 }
 </script>
