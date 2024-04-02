@@ -3,12 +3,12 @@ import { useMemberStore } from '@/stores/member'
 import { useReceiptStore } from '@/stores/receipt'
 import { ref } from 'vue'
 
-const tel = ref('')
 const memberStore = useMemberStore()
 const receiptStore = useReceiptStore()
-function onClick() {
-  memberStore.getMemberByTel(tel.value)
+async function onClick() {
+  memberStore.getMemberByTel(memberStore.tel)
   receiptStore.calReceipt()
+  memberStore.tel = ''
 }
 </script>
 
@@ -24,12 +24,12 @@ function onClick() {
           single-line
           hide-details
           @click:append-inner="onClick"
-          v-model="tel"
+          v-model="memberStore.tel"
           @keyup.enter="onClick"
         ></v-text-field>
       </v-col>
       <v-col cols="6" class="pa-2">
-        {{ memberStore.editedMember?.name }}
+        {{ 'Member : ' + memberStore.editedMember?.name }}
       </v-col>
     </v-row>
   </v-container>

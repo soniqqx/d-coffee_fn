@@ -92,6 +92,7 @@ export const useMemberStore = defineStore('member', () => {
     tel.value = ''
   }
   return {
+    tel,
     members,
     initialMember,
     editedMember,
