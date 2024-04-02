@@ -17,17 +17,18 @@ const selected = function () {
 </script>
 
 <template>
-  <v-sheet  width="150px" height="170px" elevation="3" @click="selected">
+  <v-sheet width="150px" height="170px" elevation="3" @click="selected">
     <v-img :src="getImageUrl(promotion)" height="120" cover></v-img>
     <div></div>
     <div style="text-align: center">{{ promotion.name }}</div>
   </v-sheet>
 </template>
 <style scoped>
-.disebleCard{
+.disebleCard {
   background-color: red;
 }
-.enableCard{
+
+.enableCard {
   background-color: blue;
 }
 </style>

@@ -25,17 +25,19 @@ const selected = async function (promotion: Promotion) {
     <v-container>
       <v-row>
         <v-col cols="12" md="4" v-for="item of props.promotions" :key="item.id">
-          <PromotionCard :class="promotionStore.checkstate() === true ? 'disebleCard' : 'enableCard'" :promotion="item" @selectedPromotions="selected"></PromotionCard>
+          <PromotionCard :class="promotionStore.checkstate() === true ? 'disebleCard' : 'enableCard'" :promotion="item"
+            @selectedPromotions="selected"></PromotionCard>
         </v-col>
       </v-row>
     </v-container>
   </div>
 </template>
 <style scoped>
-.disebleCard{
+.disebleCard {
   background-color: red;
 }
-.enableCard{
+
+.enableCard {
   background-color: blue;
 }
 </style>

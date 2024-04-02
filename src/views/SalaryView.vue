@@ -7,7 +7,7 @@ import type { Salary } from '@/types/Salary'
 import { useSalaryStore } from '@/stores/salary'
 import { useUserStore } from '@/stores/user'
 import employee from '@/service/employee'
-import SalaryDialog from '@/components/SalaryDialog.vue'
+// import SalaryDialog from '@/components/SalaryDialog.vue'
 const userStore = useUserStore()
 const salaryStore = useSalaryStore()
 const headers = [
