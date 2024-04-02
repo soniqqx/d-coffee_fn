@@ -18,7 +18,7 @@ type Receipt = {
   user?: User
   memberId: number
   member?: Member
-  promotionId: number
+  promotionId?: number
   promotion?: Promotion
   receiptItems?: ReceiptItem[]
 }

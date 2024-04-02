@@ -67,6 +67,7 @@ const handleQRCodeClick = () => {
                 <v-col cols="6">Total :</v-col><v-col cols="6">{{ receiptStore.receipt?.total + ' ฿' }}</v-col>
                 <v-col cols="6">MemberDiscount :</v-col><v-col cols="6">{{ '-'+ receiptStore.receipt?.memberDiscount + ' ฿'
                   }}</v-col>
+                  <v-col cols="6">PromotionDiscount :</v-col><v-col cols="6">{{ receiptStore.receipt?.promotionDiscount + ' ฿' }}</v-col>
                 <v-col cols="6">Total Net :</v-col><v-col cols="6">{{ receiptStore.receipt?.totalNet + ' ฿' }}</v-col>
                 <v-divider></v-divider>
               </v-row>
