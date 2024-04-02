@@ -163,8 +163,6 @@ onMounted(async () => {
                   <v-icon icon="mdi mdi-account-plus" size="25px" class="mr-2"></v-icon>
                   <div style="text-align: left">New Promotion</div>
                 </v-btn>
-                <v-btn color="success" variant="flat" style="width: 150px; height: 50px" class="mb-3"
-                  @click="open()">OOOOOOOOO</v-btn>
               </div>
             </template>
             <v-card title="Employee Profile" class="pt-6" style="text-align: center">

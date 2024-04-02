@@ -270,7 +270,7 @@ export const useReceiptStore = defineStore('receipt', () => {
     if (selectedItem.qty === 0) {
       deleteReceiptItem(selectedItem)
     }
-    if(promotionStore.editedPromotion.minQty >= receipt.value.qty || promotionStore.editedPromotion.minPrice <= receipt.value.total){
+    if(promotionStore.editedPromotion.minQty >= receipt.value.qty || promotionStore.editedPromotion.minPrice >= receipt.value.total){
       receipt.value.promotionDiscount = 0
     }
     calReceipt()
@@ -278,7 +278,7 @@ export const useReceiptStore = defineStore('receipt', () => {
   const removeItem = (item: ReceiptItem) => {
     const index = receiptItems.value.findIndex((ri) => ri === item)
     receiptItems.value.splice(index, 1)
-    if(promotionStore.editedPromotion.minQty >= receipt.value.qty || promotionStore.editedPromotion.minPrice <= receipt.value.total){
+    if(promotionStore.editedPromotion.minQty >= receipt.value.qty || promotionStore.editedPromotion.minPrice >= receipt.value.total){
       receipt.value.promotionDiscount = 0
     }
     calReceipt()
