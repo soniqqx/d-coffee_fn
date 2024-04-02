@@ -9,6 +9,8 @@ export const usePromotionStore = defineStore('promotion', () => {
   const loadingStore = useLoadingStore()
   const messageStore = useMessageStore()
   const promotions = ref<Promotion[]>([])
+  const discount = ref(0)
+  const promotionDialog = ref(false)
   const initialPromotion: Promotion & { files: File[] } = {
     name: '',
     condition: '',
@@ -72,12 +74,26 @@ export const usePromotionStore = defineStore('promotion', () => {
     loadingStore.finish()
   }
 
+  function usePromotoin(id: number) {
+    getPromotion(id);
+    if (editedPromotion.value.condition === 'priceDiscount') {
+      discount.value = editedPromotion.value.priceDiscount
+      console.log()
+    } else if (editedPromotion.value.condition === 'percentDiscount') {
+      discount.value = editedPromotion.value.percentDiscount/100
+      console.log()
+    }
+  }
+
   function clearForm() {
     editedPromotion.value = JSON.parse(JSON.stringify(initialPromotion))
   }
   return {
+    promotionDialog,
+    discount,
     promotions,
     editedPromotion,
+    usePromotoin,
     getPromotions,
     savePromotion,
     deletePromotion,
