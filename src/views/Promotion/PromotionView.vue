@@ -3,6 +3,8 @@ import type { Promotion } from '@/types/Promotion'
 import { ref, nextTick, computed, onMounted } from 'vue'
 import type { VForm } from 'vuetify/components'
 import { usePromotionStore } from '@/stores/promotion'
+import promotion from '@/service/promotion';
+import PromotionDialog from './PromotionDialog.vue';
 
 const form = ref(false)
 const refForm = ref<VForm | null>(null)
@@ -132,6 +134,9 @@ const filteredEmployees = computed(() => {
     promotions.name.toLowerCase().includes(searchLower)
   )
 })
+function open() {
+  PromotionStore.promotionDialog = true
+}
 
 onMounted(async () => {
   console.log(PromotionStore.editedPromotion)
@@ -158,6 +163,8 @@ onMounted(async () => {
                   <v-icon icon="mdi mdi-account-plus" size="25px" class="mr-2"></v-icon>
                   <div style="text-align: left">New Promotion</div>
                 </v-btn>
+                <v-btn color="success" variant="flat" style="width: 150px; height: 50px" class="mb-3"
+                  @click="open()">OOOOOOOOO</v-btn>
               </div>
             </template>
             <v-card title="Employee Profile" class="pt-6" style="text-align: center">
@@ -292,6 +299,7 @@ onMounted(async () => {
       </div>
     </div>
   </div>
+  <promotion-dialog></promotion-dialog>
 </template>
 
 <style scoped>
