@@ -47,8 +47,8 @@ const handleQRCodeClick = () => {
                 <v-col cols="6">Employee</v-col>
                 <v-col cols="6">{{ receiptStore.receipt?.user?.fullName }}</v-col>
                 <v-col cols="6">Date</v-col><v-col cols="6">{{ formatDate(receiptStore.receipt?.created) }}</v-col>
-                <v-col cols="6">Member</v-col><v-col cols="6">{{ memberStore.editedMember?.name ?
-    memberStore.editedMember?.name : '-' }}</v-col>
+                <v-col cols="6">Member</v-col><v-col cols="6">{{ receiptStore.receipt?.member?.name ?
+    receiptStore.receipt?.member?.name : '-' }}</v-col>
                 <v-col cols="12">
                   <v-divider></v-divider>
                   <v-row>
