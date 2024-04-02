@@ -263,6 +263,22 @@ const router = createRouter({
         layout: 'FullLayout',
         requireAuth: false
       }
+    },
+    {
+      path: '/sales',
+      name: 'sales',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      components: {
+        default: () => import('../views/SalesView.vue'),
+        menu: () => import('../components/MainMenu.vue'),
+        header: () => import('../components/MainAppBar.vue')
+      },
+      meta: {
+        layout: 'MainLayout',
+        requireAuth: true
+      }
     }
   ]
 })
