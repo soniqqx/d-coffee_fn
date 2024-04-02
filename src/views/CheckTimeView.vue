@@ -3,50 +3,33 @@ import axios from 'axios'
 import { ref, computed, onMounted } from 'vue'
 
 type CheckWorkHour = {
+  id: number
   employeeId: number
   name: string
   password: string
-  role: Role
   timein: Date | string
   timeout: Date | string
   timework: number | string
   status: status
+  isCheckedIn: boolean,
+  isCheckedOut: boolean,
+
 }
-type Role = 'barista' | 'cashier'
 
 type status = 'intime' | 'late' | 'timeout'
 
 const page = ref(1)
 const itemsPerPage = ref<any>(8)
 
-const items = ref<CheckWorkHour[]>([])
 
 const headers = [
-  { title: 'ID', key: 'actions', sortable: false },
-  {
-    title: 'Employee ID',
-    key: 'employeeId'
-  },
-  {
-    title: 'Name',
-    key: 'name'
-  },
-  {
-    title: 'Position',
-    key: 'role'
-  },
-  {
-    title: 'Check In',
-    key: 'checkIn'
-  },
-  {
-    title: 'Check Out',
-    key: 'checkOut'
-  },
-  {
-    title: 'Work Hours',
-    key: 'workHours'
-  }
+  { title: 'ID', key: 'id', sortable: false },
+  { title: 'Employee ID', key: 'employeeId' },
+  { title: 'Name', key: 'name' },
+  // { title: 'Position', key: 'role' },
+  { title: 'Check In', key: 'timein' },
+  { title: 'Check Out', key: 'timeout' },
+  { title: 'Work Hours', key: 'timework' }
 ]
 
 const pageCount = computed(() => {
@@ -58,163 +41,157 @@ const checkOutDialog = ref(false)
 const checkInData = ref({ name: '', password: '' })
 const checkOutData = ref({ name: '', password: '' })
 
+let lastId = 4
+
 async function checkIn() {
   const user = items.value.find(
-    (item) => item.name === checkInData.value.name && item.password === checkInData.value.password
-  )
-  if (user) {
-    const currentTime = new Date()
-    // Check if user has already checked in but not timeout
-    if (user.timein && !user.timeout) {
-      alert('User has already checked in but not timeout. Cannot check in again until timeout.')
-    } else {
-      if (!user.timein) {
-        user.timein = currentTime
-        checkInDialog.value = false
+    (item) => item.name === checkInData.value.name && item.password === checkInData.value.password && !item.isCheckedIn && item.isCheckedOut
+  );
 
-        // Call API to save check-in data
-        try {
-          await axios.post('http://localhost:3000/checktime/checkin', {
-            employeeId: user.employeeId,
-            name: user.name,
-            password: user.password,
-            role: user.role,
-            checkIn: currentTime,
-            status: 'intime' // Assuming all check-ins are considered 'intime'
-          })
-          fetchData()
-          console.log('Check-in data saved successfully')
-        } catch (error) {
-          console.error('Error while saving check-in data:', error)
-        }
-      } else {
-        // Check if user has already timeout
-        if (!user.timeout) {
-          // If not, do nothing
-          checkInDialog.value = false
-        } else {
-          // If yes, allow check-in again
-          const newUser = { ...user }
-          newUser.timein = currentTime
-          newUser.timeout = ''
-          items.value.push(newUser)
-          checkInDialog.value = false
-        }
-      }
+  // ตรวจสอบว่าผู้ใช้เข้าสู่ระบบเรียบร้อยและมีการเช็คเอาท์ก่อนหน้า
+  if (user) {
+    // ตรวจสอบว่ามีการเช็คอินซ้ำ
+    const hasCheckedIn = items.value.some(
+      (item) => item.name === checkInData.value.name && item.password === checkInData.value.password && item.isCheckedIn
+    );
+
+    // ถ้ามีการเช็คอินซ้ำ ให้แสดงข้อความแจ้งเตือน
+    if (hasCheckedIn) {
+      alert('You have already checked in.');
+      return;
     }
+
+    console.log('Yes');
+    const newUser = { ...user };
+    checkInDialog.value = false;
+
+    // Increment lastId here to ensure it's always up-to-date
+    lastId++;
+
+    items.value.push({
+      id: lastId,
+      employeeId: newUser.employeeId,
+      name: newUser.name,
+      password: newUser.password,
+      timein: new Date(),
+      timeout: "",
+      timework: 0,
+      status: 'intime',
+      isCheckedIn: true,
+      isCheckedOut: false,
+
+    });
+    checkInData.value.name = '';
+    checkInData.value.password = '';
+
   } else {
-    alert('Invalid name or password')
+    console.log('No');
+    alert('Invalid name or password');
   }
 }
 
+
+
+
 async function checkOut() {
   const user = items.value.find(
-    (item) => item.name === checkOutData.value.name && item.password === checkOutData.value.password
+    (item) => item.name === checkOutData.value.name && item.password === checkOutData.value.password && item.isCheckedIn && !item.isCheckedOut
   )
 
   if (user) {
-    if (user.status !== 'intime') {
-      alert('User has already timed out or not checked in yet.')
-      return
-    }
+    console.log('CheckOut Yes');
+    user.timeout = new Date();
+    user.status = 'timeout';
+    checkOutDialog.value = false;
+    checkOutData.value.name = '';
+    checkOutData.value.password = '';
 
-    const currentTime = new Date()
+    await calculateWorkHours(user);
 
-    try {
-      await axios.put(`http://localhost:3000/checktime/checkout/${user.employeeId}`, {
-        checkOut: currentTime,
-        status: 'timeout',
-        workHours: user.timework
-      })
-
-      console.log('Check-out data saved successfully')
-      user.timeout = currentTime
-      user.status = 'timeout'
-      const checkInTime = new Date(user.timein)
-      const checkOutTime = new Date(user.timeout)
-
-      if (!isNaN(checkInTime.getTime()) && !isNaN(checkOutTime.getTime())) {
-        const millisecondsWorked = checkOutTime.getTime() - checkInTime.getTime()
-        const hoursWorked = millisecondsWorked / (1000 * 60 * 60) // convert milliseconds to hours
-        user.timework = hoursWorked.toFixed(2)
-
-        console.log('timework', user.timework)
-      }
-      fetchData()
-    } catch (error) {
-      console.error('Error while saving check-out data:', error)
-    }
   } else {
-    alert('Invalid name or password')
+    alert('Invalid name or password');
   }
 
   checkOutDialog.value = false
 }
 
-function initialize() {
-  items.value = [
-    {
-      employeeId: 1,
-      name: 'bie',
-      password: 'pass',
-      role: 'barista',
-      timein: '',
-      timeout: '',
-      status: 'intime',
-      timework: 0
-    },
-    {
-      employeeId: 2,
-      name: 'nui',
-      password: 'pass1',
+async function calculateWorkHours(user: CheckWorkHour) {
+  const checkInTime = new Date(user.timein);
+  const checkOutTime = new Date(user.timeout);
 
-      role: 'barista',
-      timein: '',
-      timeout: '',
-      status: 'intime',
-      timework: 0
-    },
-    {
-      employeeId: 3,
-      name: 'nui',
-      password: 'pass',
-
-      role: 'barista',
-      timein: '',
-      timeout: '',
-      status: 'intime',
-      timework: 0
-    },
-    {
-      employeeId: 4,
-      name: 'moi',
-      password: 'pass',
-      role: 'barista',
-      timein: '',
-      timeout: '',
-      status: 'intime',
-      timework: 0
-    }
-  ]
-}
-
-// const filteredItems = computed(() => {
-//   return items.value.filter((item) => item.timein || item.timeout)
-// })
-const items2 = ref<CheckWorkHour[]>([])
-async function fetchData() {
-  try {
-    const response = await axios.get('http://localhost:3000/checktime') // adjust the URL as per your API
-    items2.value = response.data // assuming the response is an array of CheckWorkHour objects
-    // console.log(items2.value)
-  } catch (error) {
-    console.error('Error fetching data:', error)
+  if (!isNaN(checkInTime.getTime()) && !isNaN(checkOutTime.getTime())) {
+    const millisecondsWorked = checkOutTime.getTime() - checkInTime.getTime();
+    const hoursWorked = millisecondsWorked / (1000 * 60 * 60); // convert milliseconds to hours
+    user.timework = hoursWorked.toFixed(2);
   }
 }
 
+const items = ref<CheckWorkHour[]>([
+  {
+    id: 1,
+    employeeId: 1,
+    name: 'cake',
+    password: 'cake',
+    timein: "Wed Apr 01 2024 00:07:21 GMT+0700 (Indochina Time)",
+    timeout: 'Wed Apr 01 2024 00:08:21 GMT+0700 (Indochina Time)',
+    timework: 1,
+    status: 'timeout',
+    isCheckedIn: false,
+    isCheckedOut: true,
+
+  },
+  {
+    id: 2,
+    employeeId: 2,
+    name: "phone1",
+    password: 'chanon',
+    timein: "Wed Apr 02 2024 00:07:21 GMT+0700 (Indochina Time)",
+    timeout: 'Wed Apr 02 2024 00:10:21 GMT+0700 (Indochina Time)',
+    timework: 3,
+    status: 'timeout',
+    isCheckedIn: false,
+    isCheckedOut: true,
+
+  },
+  {
+    id: 3,
+    employeeId: 3,
+    name: 'cakeji',
+    password: 'cake',
+    timein: "Wed Apr 01 2024 00:07:21 GMT+0700 (Indochina Time)",
+    timeout: 'Wed Apr 01 2024 00:08:21 GMT+0700 (Indochina Time)',
+    timework: 1,
+    status: 'timeout',
+    isCheckedIn: false,
+    isCheckedOut: true,
+
+  },
+  {
+    id: 4,
+    employeeId: 4,
+    name: "phone1",
+    password: 'chanon',
+    timein: "Wed Apr 02 2024 00:07:21 GMT+0700 (Indochina Time)",
+    timeout: 'Wed Apr 02 2024 00:10:21 GMT+0700 (Indochina Time)',
+    timework: 3,
+    status: 'timeout',
+    isCheckedIn: false,
+    isCheckedOut: true,
+
+  }
+]);
+
+// async function fetchData() {
+//   try {
+//     const response = await axios.get('http://localhost:3000/checktime')
+//     items2.value = response.data
+//   } catch (error) {
+//     console.error('Error fetching data:', error)
+//   }
+// }
+
 onMounted(() => {
-  initialize()
-  fetchData()
+  // fetchData()
 })
 </script>
 
@@ -242,11 +219,7 @@ onMounted(() => {
         <v-card-title class="text-h5">Check In</v-card-title>
         <v-card-text>
           <v-text-field v-model="checkInData.name" label="Name"></v-text-field>
-          <v-text-field
-            v-model="checkInData.password"
-            label="Password"
-            type="password"
-          ></v-text-field>
+          <v-text-field v-model="checkInData.password" label="Password" type="password"></v-text-field>
         </v-card-text>
         <v-card-actions class="align-center">
           <v-btn color="primary" @click="checkIn" class="ml-10">Submit</v-btn>
@@ -262,11 +235,7 @@ onMounted(() => {
         <v-card-title class="text-h5">Check Out</v-card-title>
         <v-card-text>
           <v-text-field v-model="checkOutData.name" label="Name"></v-text-field>
-          <v-text-field
-            v-model="checkOutData.password"
-            label="Password"
-            type="password"
-          ></v-text-field>
+          <v-text-field v-model="checkOutData.password" label="Password" type="password"></v-text-field>
         </v-card-text>
         <v-card-actions>
           <v-btn color="primary" @click="checkOut" class="ml-10">Submit</v-btn>
@@ -276,23 +245,20 @@ onMounted(() => {
     </v-dialog>
 
     <!-- Data Table -->
-    <v-data-table :headers="headers" :items="items2">
+    <v-data-table :headers="headers" :items="items">
       <!-- Table Content -->
-      <template v-slot:[`item.employeeId`]="{ item }">
+      <!-- <template v-slot:[`item.employeeId`]="{ item }">
         <span>{{ item.employeeId }}</span>
       </template>
-      <template v-slot:[`item.actions`]="{ index }">
-        <span>{{ index + 1 }}</span>
-      </template>
-      <template v-slot:[`item.timein`]="{ item }">
+<template v-slot:[`item.timein`]="{ item }">
         <span>{{ item.timein ? new Date(item.timein).toLocaleString() : '-' }}</span>
       </template>
-      <template v-slot:[`item.timeout`]="{ item }">
+<template v-slot:[`item.timeout`]="{ item }">
         <span>{{ item.timeout ? new Date(item.timeout).toLocaleString() : '-' }}</span>
       </template>
-      <template v-slot:[`item.timework`]="{ item }">
+<template v-slot:[`item.timework`]="{ item }">
         <span>{{ item.timework ? item.timework + ' hours' : '-' }}</span>
-      </template>
+      </template> -->
       <template v-slot:bottom>
         <div class="text-center pt-2">
           <v-pagination v-model="page" :length="pageCount"></v-pagination>
