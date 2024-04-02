@@ -3,7 +3,6 @@ import axios from 'axios'
 import { ref, computed, onMounted } from 'vue'
 
 type CheckWorkHour = {
-  // id: number;
   employeeId: number
   name: string
   password: string
@@ -53,10 +52,6 @@ const headers = [
 
 const pageCount = computed(() => {
   return Math.ceil(items.value.length / itemsPerPage.value)
-})
-
-onMounted(() => {
-  initialize()
 })
 
 const filteredItems = computed(() => {
@@ -122,22 +117,32 @@ async function checkOut() {
 
   if (user) {
     if (user.status !== 'intime') {
-      alert('User has already timeout or not checked in yet.')
+      alert('User has already timed out or not checked in yet.')
       return
     }
 
     const currentTime = new Date()
-    user.timeout = currentTime
-    user.status = 'timeout'
 
     try {
-      // Call API to update check-out data
       await axios.put(`http://localhost:3000/checktime/checkout/${user.employeeId}`, {
         checkOut: currentTime,
-        status: 'timeout'
+        status: 'timeout',
+        workHours: user.timework
       })
 
       console.log('Check-out data saved successfully')
+      user.timeout = currentTime
+      user.status = 'timeout'
+      const checkInTime = new Date(user.timein)
+      const checkOutTime = new Date(user.timeout)
+
+      if (!isNaN(checkInTime.getTime()) && !isNaN(checkOutTime.getTime())) {
+        const millisecondsWorked = checkOutTime.getTime() - checkInTime.getTime()
+        const hoursWorked = millisecondsWorked / (1000 * 60 * 60) // convert milliseconds to hours
+        user.timework = hoursWorked.toFixed(2)
+
+        console.log('timework', user.timework)
+      }
     } catch (error) {
       console.error('Error while saving check-out data:', error)
     }
@@ -145,7 +150,6 @@ async function checkOut() {
     alert('Invalid name or password')
   }
 
-  // Close checkOutDialog
   checkOutDialog.value = false
 }
 
@@ -199,55 +203,6 @@ function initialize() {
 onMounted(() => {
   initialize()
 })
-
-const formatteditems = computed(() => items.value.map((item) => ({ ...item })))
-
-const filtereditems = computed(() => {
-  const searchLower = search.value.toLowerCase()
-  return formatteditems.value.filter((item) => item.name.toLowerCase().includes(searchLower))
-})
-
-const submitPassword = (action: 'checkIn' | 'checkOut', index: number, item: CheckWorkHour) => {
-  if (index !== null) {
-    if (action === 'checkIn') {
-      // Check if the user has already checked in
-      if (!item.timein) {
-        const currentTime = new Date()
-        item.timein = currentTime
-        items.value.splice(index, 1, { ...item })
-        // alert('Check-in successful!');
-      } else {
-        // alert('Item has already checked in.');
-      }
-    } else if (action === 'checkOut') {
-      // Check if the user has checked in before allowing check-out
-      if (!item.timein) {
-        // alert('Cannot check out. User has not checked in.');
-      } else {
-        item.timeout = new Date()
-
-        const checkInTime = new Date(item.timein)
-        const checkOutTime = new Date(item.timeout)
-
-        if (!isNaN(checkInTime.getTime()) && !isNaN(checkOutTime.getTime())) {
-          const hoursWorkedString = (
-            (checkOutTime.getTime() - checkInTime.getTime()) /
-            (1000 * 60 * 60)
-          ).toFixed(1)
-          const hoursWorked = parseFloat(hoursWorkedString)
-          item.timework = hoursWorked
-
-          items.value.splice(index, 1, { ...item })
-          // alert('Check-out successful!');
-        }
-      }
-    } else {
-      console.error('Invalid action')
-    }
-  } else {
-    console.error('Index not set')
-  }
-}
 </script>
 
 <template>
