@@ -18,7 +18,6 @@ type status = 'intime' | 'late' | 'timeout'
 
 const page = ref(1)
 const itemsPerPage = ref<any>(8)
-const search = ref<string>('')
 
 const items = ref<CheckWorkHour[]>([])
 
@@ -83,6 +82,7 @@ async function checkIn() {
             checkIn: currentTime,
             status: 'intime' // Assuming all check-ins are considered 'intime'
           })
+          fetchData()
           console.log('Check-in data saved successfully')
         } catch (error) {
           console.error('Error while saving check-in data:', error)
@@ -140,6 +140,7 @@ async function checkOut() {
 
         console.log('timework', user.timework)
       }
+      fetchData()
     } catch (error) {
       console.error('Error while saving check-out data:', error)
     }
@@ -205,7 +206,7 @@ async function fetchData() {
   try {
     const response = await axios.get('http://localhost:3000/checktime') // adjust the URL as per your API
     items2.value = response.data // assuming the response is an array of CheckWorkHour objects
-    console.log(items2.value)
+    // console.log(items2.value)
   } catch (error) {
     console.error('Error fetching data:', error)
   }
