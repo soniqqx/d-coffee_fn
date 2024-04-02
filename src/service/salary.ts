@@ -21,6 +21,9 @@ function addSalary(salary: Salary) {
 
 function updateSalary(salary: Salary) {
   return http.patch(`/salarys/${salary.id}`) // แก้ไขตรงนี้เปลี่ยน salary เป็น formData
+    console.log('call addSalary from service')
+    console.log(salary)
+    return http.post('/salarys', salary)
 }
 
 function delSalary(salary: Salary) {

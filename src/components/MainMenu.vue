@@ -88,6 +88,7 @@ onMounted(() => {
             :to="{ name: 'salary' }"
           ></v-list-item>
         </v-list-group>
+
         <v-list-item
           prepend-icon="mdi-receipt-clock-outline"
           title="receiptHistory"
@@ -106,6 +107,15 @@ onMounted(() => {
           value="expense"
           :to="{ name: 'expense' }"
         ></v-list-item>
+
+        <v-list-item prepend-icon="mdi-receipt-clock-outline" title="receiptHistory" value="receiptHistory"
+          :to="{ name: 'receiptHistory' }"></v-list-item>
+        <v-list-item prepend-icon="mdi-home-group" title="Branch" value="branch" :to="{ name: 'branch' }"></v-list-item>
+        <v-list-item prepend-icon="mdi-invoice-list-outline" title="Expense" value="expense"
+          :to="{ name: 'expense' }"></v-list-item> 
+        <v-list-item prepend-icon="mdi-finance" title="Sales" value="sales"
+          :to="{ name: 'sales' }"></v-list-item>
+
       </v-list>
 
       <template v-slot:append>

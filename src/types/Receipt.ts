@@ -8,7 +8,7 @@ type Receipt = {
   qty: number
   total: number
   totalNet: number
-  discount: number
+  memberDiscount: number
   receivedAmount: number
   change: number
   paymentType: string

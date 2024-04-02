@@ -27,7 +27,7 @@ export const useReceiptStore = defineStore('receipt', () => {
     total: 0,
     totalNet: 0,
     qty: 0,
-    discount: 0,
+    memberDiscount: 0,
     receivedAmount: 0,
     change: 0,
     paymentType: '',
@@ -44,7 +44,7 @@ export const useReceiptStore = defineStore('receipt', () => {
     total: 0,
     totalNet: 0,
     qty: 0,
-    discount: 0,
+    memberDiscount: 0,
     receivedAmount: 0,
     change: 0,
     paymentType: '',
@@ -60,7 +60,7 @@ export const useReceiptStore = defineStore('receipt', () => {
       total: 0,
       totalNet: 0,
       qty: 0,
-      discount: 0,
+      memberDiscount: 0,
       receivedAmount: 0,
       change: 0,
       paymentType: '',
@@ -147,7 +147,7 @@ export const useReceiptStore = defineStore('receipt', () => {
     receipt.value!.qty = qty
     const cash = receipt.value!.receivedAmount
     receipt.value!.total = total
-    const point = receipt.value!.discount
+    const point = receipt.value!.memberDiscount
     if (memberStore.editedMember) {
       receipt.value!.totalNet = total - point
       receipt.value!.change = cash - receipt.value!.totalNet
@@ -215,7 +215,6 @@ export const useReceiptStore = defineStore('receipt', () => {
       receiptDialog.value = false
       receiptPaperDialog.value = true
       console.log(JSON.stringify(receipt))
-
       order()
     } else {
       alert('กรุณาเลือกช่องทางการชำระเงิน')
@@ -268,7 +267,7 @@ export const useReceiptStore = defineStore('receipt', () => {
     await memberStore.clearSearch()
     receipt.value!.id = 0
     ;(receipt.value!.totalNet = 0),
-      (receipt.value!.discount = 0),
+      (receipt.value!.memberDiscount = 0),
       (receipt.value!.total = 0),
       (receipt.value!.receivedAmount = 0),
       (receipt.value!.change = 0),

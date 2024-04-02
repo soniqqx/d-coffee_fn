@@ -140,6 +140,8 @@ const divReceiptItems = ref<HTMLElement | null>(null)
                         @click="receiptStore.initReceipt()"
                         >Cancel</v-btn
                       >
+                      <v-btn block rounded="xl" size="x-large" color="red" @click="receiptStore.initReceipt(), receiptStore.clear()">Cancel</v-btn>
+
                     </v-col>
                     <v-col cols="12" sm="6">
                       <v-btn

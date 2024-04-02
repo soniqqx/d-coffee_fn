@@ -10,8 +10,8 @@ export const useExpenseStore = defineStore('expense', () => {
   const expenses = ref<Expense[]>([])
   const initialExpense: Expense = {
     name: '',
-    branchName: '',
-    billType: 'Water',
+    // branchName: '',
+    billType: '',
     totalAmount: 0,
     createDate: new Date()
   }
@@ -30,6 +30,7 @@ export const useExpenseStore = defineStore('expense', () => {
       loadingStore.doLoad()
       const res = await expenseService.getExpenses()
       expenses.value = res.data
+      console.log(res.data)
       loadingStore.finish()
     } catch (e) {
       loadingStore.finish()
@@ -39,6 +40,7 @@ export const useExpenseStore = defineStore('expense', () => {
   async function saveExpense() {
     loadingStore.doLoad()
     const expense = editedExpense.value
+    console.log(expense.branchName)
     try {
       if (!expense.id) {
         //Add new

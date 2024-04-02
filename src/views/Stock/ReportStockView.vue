@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { useReportStockStore } from '@/stores/reportstock'
+import type { VForm } from 'vuetify/components'
+
 const itemsPerPage = ref<any>(8)
 const page = ref(1)
 const tab = ref('')
