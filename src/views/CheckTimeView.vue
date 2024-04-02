@@ -38,15 +38,15 @@ const headers = [
   },
   {
     title: 'Check In',
-    key: 'timein'
+    key: 'checkIn'
   },
   {
     title: 'Check Out',
-    key: 'timeout'
+    key: 'checkOut'
   },
   {
     title: 'Work Hours',
-    key: 'timework'
+    key: 'workHours'
   }
 ]
 
@@ -54,9 +54,6 @@ const pageCount = computed(() => {
   return Math.ceil(items.value.length / itemsPerPage.value)
 })
 
-const filteredItems = computed(() => {
-  return items.value.filter((item) => item.timein || item.timeout)
-})
 const checkInDialog = ref(false)
 const checkOutDialog = ref(false)
 const checkInData = ref({ name: '', password: '' })
@@ -200,8 +197,23 @@ function initialize() {
   ]
 }
 
+// const filteredItems = computed(() => {
+//   return items.value.filter((item) => item.timein || item.timeout)
+// })
+const items2 = ref<CheckWorkHour[]>([])
+async function fetchData() {
+  try {
+    const response = await axios.get('http://localhost:3000/checktime') // adjust the URL as per your API
+    items2.value = response.data // assuming the response is an array of CheckWorkHour objects
+    console.log(items2.value)
+  } catch (error) {
+    console.error('Error fetching data:', error)
+  }
+}
+
 onMounted(() => {
   initialize()
+  fetchData()
 })
 </script>
 
@@ -263,7 +275,7 @@ onMounted(() => {
     </v-dialog>
 
     <!-- Data Table -->
-    <v-data-table :headers="headers" :items="filteredItems">
+    <v-data-table :headers="headers" :items="items2">
       <!-- Table Content -->
       <template v-slot:[`item.employeeId`]="{ item }">
         <span>{{ item.employeeId }}</span>
