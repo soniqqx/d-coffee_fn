@@ -66,7 +66,7 @@ const search = ref('')
 const alreadyDialog = ref(false)
 const pendingDialog = ref(false)
 const isEditing = ref(false)
-const isAddNew = ref(false)
+const isAddNew = ref(true)
 let myDate = new Date()
 
 let editedIndex = -1
@@ -84,6 +84,7 @@ async function deleteItemConfirm() {
   closeDelete()
   await salaryStore.deleteSalary()
 }
+
 async function editItem(salary: Salary) {
   await salaryStore.getSalary(salary.id)
   console.log(salary)
@@ -92,9 +93,10 @@ async function editItem(salary: Salary) {
   if (salary.status === 'Paid') {
     dialog.value = false
   } else {
+    isEditing.value = true
     dialog.value = true
     isAddNew.value = false
-    isEditing.value = true
+
   }
 }
 async function deleteItem(salary: Salary) {
@@ -196,17 +198,30 @@ function closeDialog() {
 async function save() {
   const { valid } = await refForm.value!.validate()
   if (!valid) return
-  if (isEditing.value == true) {
-    isEditing.value = false
-    isAddNew.value = true
-  } else {
-    isAddNew.value = true
-  }
+  // if (isEditing.value == true) {
+  //   isEditing.value = false
+  // }
   closeDialog()
   // calNetSalary()
   await salaryStore.saveSalary()
 }
-
+async function saveEditItem() {
+  const { valid } = await refForm.value!.validate()
+  if (!valid) return
+  isEditing.value = false
+  isAddNew.value = true
+  closeDialog()
+  // calNetSalary()
+  await salaryStore.saveSalary()
+}
+function closeEditItemDialog() {
+  dialog.value = false
+  isEditing.value = false
+  isAddNew.value = true
+  nextTick(() => {
+    salaryStore.clearForm()
+  })
+}
 // function calNetSalary() {
 //   const netSalary =
 //     salaryStore.editedSalary.baseSalary + salaryStore.editedSalary.increaseSalary - salaryStore.editedSalary.salaryReduc
@@ -248,11 +263,7 @@ const sa = salaryStore.getSalarys()
           <div style="margin-left: 20px">
             <h1>SALARY</h1>
             <div>{{ console.log(salaryStore.salarys) }}</div>
-
-
           </div>
-
-
           <!--title-->
           <v-card-title class="d-flex align-center pe-2">
             <v-icon icon="mdi-account-cash"></v-icon> &nbsp; Salary
@@ -266,39 +277,50 @@ const sa = salaryStore.getSalarys()
               <div style="text-align: left">New Salary</div>
             </v-btn>
           </v-card-title>
+          <v-tabs v-model="tab" color="brown">
+            <v-tab :value="1">Total</v-tab>
+            <!-- <v-tab :value="2">Pending</v-tab> -->
+          </v-tabs>
+          <v-window v-model="tab">
+            <v-window-item :value="1">
+              <div>
+                <!--table-->
+                <v-data-table v-model:page="page" :headers="headers as any" :items="salaryStore.salarys"
+                  :items-per-page="itemsPerPage">
+                  <template v-slot:bottom>
+                    <div class="text-center pt-2">
+                      <v-pagination v-model="page" :length="pageCount"></v-pagination>
+                    </div>
+                  </template>
 
-          <!--table-->
-          <v-data-table v-model:page="page" :headers="headers as any" :items="salaryStore.salarys"
-            :items-per-page="itemsPerPage">
-            <template v-slot:bottom>
-              <div class="text-center pt-2">
-                <v-pagination v-model="page" :length="pageCount"></v-pagination>
-              </div>
-            </template>
+                  <template v-slot:[`item.payDate`]="{ value }">
+                    <!--PayDate format in Table-->
+                    {{ value.toLocaleDateString('en-GB') }}
+                  </template>
 
-            <template v-slot:[`item.payDate`]="{ value }">
-              <!--PayDate format in Table-->
-              {{ value.toLocaleDateString('en-GB') }}
-            </template>
-
-            <template v-slot:[`item.status`]="{ item }">
-              <div class="text-start">
-                <v-chip :color="item.status === 'Paid' ? 'green' : 'red'" class="text-uppercase" label size="small">{{
+                  <template v-slot:[`item.status`]="{ item }">
+                    <div class="text-start">
+                      <v-chip :color="item.status === 'Paid' ? 'green' : 'red'" class="text-uppercase" label
+                        size="small">{{
       item.status === 'Paid' ? 'Paid' : 'Pending' }}
-                </v-chip>
-              </div>
-            </template>
+                      </v-chip>
+                    </div>
+                  </template>
 
-            <template v-slot:[`item.actions`]="{ item }">
-              <v-icon size="small" @click="deleteItem(item)"> mdi-delete </v-icon>
-              <v-icon size="small" class="me-2" @click="editItem(item)"> mdi-pencil </v-icon>
-              <v-icon size="small" @click="openPayDialog(item)">mdi-cash </v-icon>
-              <v-icon size="small" @click="receiptSalary(item)"> mdi-printer </v-icon>
-            </template>
-            <template v-slot:no-data>
-              <v-btn color="primary" @click="salaryStore.getSalarys()">Reset</v-btn>
-            </template>
-          </v-data-table>
+                  <template v-slot:[`item.actions`]="{ item }">
+                    <v-icon size="small" @click="deleteItem(item)"> mdi-delete </v-icon>
+                    <v-icon size="small" class="me-2" @click="editItem(item)"> mdi-pencil </v-icon>
+                    <v-icon size="small" @click="openPayDialog(item)">mdi-cash </v-icon>
+                    <v-icon size="small" @click="receiptSalary(item)"> mdi-printer </v-icon>
+                  </template>
+                  <template v-slot:no-data>
+                    <v-btn color="primary" @click="salaryStore.getSalarys()">Reset</v-btn>
+                  </template>
+                </v-data-table>
+              </div>
+            </v-window-item>
+          </v-window>
+
         </div>
 
         <!--Bill-->
@@ -487,7 +509,6 @@ const sa = salaryStore.getSalarys()
         </v-card-actions>
       </v-card>
 
-      <!--Update Salary Dialog-->
       <v-card v-if="isEditing" title="Update Salary" class="pt-6" style="text-align: center">
         <v-card-text>
           <v-form ref="refForm" v-model="form" @submit.prevent="onSubmit">
@@ -523,10 +544,10 @@ const sa = salaryStore.getSalarys()
         </v-card-text>
         <v-card-actions>
           <v-spacer></v-spacer>
-          <v-btn style="width: 200px; height: 60px" variant="flat" color="red" @click="closeDialog()">
+          <v-btn style="width: 200px; height: 60px" variant="flat" color="red" @click="closeEditItemDialog()">
             Close
           </v-btn>
-          <v-btn style="width: 200px; height: 60px" variant="flat" color="success" @click="save()">
+          <v-btn style="width: 200px; height: 60px" variant="flat" color="success" @click="saveEditItem()">
             Save
           </v-btn>
         </v-card-actions>
