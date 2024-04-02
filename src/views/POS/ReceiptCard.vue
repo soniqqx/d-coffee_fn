@@ -1,19 +1,16 @@
 <script setup lang="ts">
 import { useMemberStore } from '@/stores/member'
+import { usePromotionStore } from '@/stores/promotion';
 import { useReceiptStore } from '@/stores/receipt'
-import { ref, watch } from 'vue'
+import PromotionDialog from '../Promotion/PromotionDialog.vue';
+import { ref } from 'vue'
 
 const receiptStore = useReceiptStore()
 const memberStore = useMemberStore()
+const promotionStore = usePromotionStore()
 const memStore = useMemberStore()
-const cash = ref('')
 const point = ref()
-const selectedPaymentType = ref('')
 const dialogUseMemberPoint = ref(false)
-
-watch(selectedPaymentType, (newValue) => {
-  receiptStore.receipt!.paymentType = newValue
-})
 
 const required = (v: string | boolean) => !!v || 'Field is required'
 
@@ -29,6 +26,10 @@ async function useMemberPointConfirm() {
 const updatePointDiscount = (value: string) => {
   receiptStore.receipt!.memberDiscount = parseFloat(value)
 }
+
+function openPromotionDialog() {
+  promotionStore.promotionDialog = true;
+}
 </script>
 
 <template>
@@ -38,15 +39,19 @@ const updatePointDiscount = (value: string) => {
       <v-col cols="6" class="mb-3">{{ receiptStore.receipt?.total + ' ฿' }}</v-col>
 
       <v-col cols="6" class="mb-3">Member Point :</v-col>
-      <v-col cols="6" class="mb-3">{{ memStore.editedMember?.point + ' ★' }}</v-col>
+      <v-col cols="6" class="mb-3">{{ memberStore.editedMember?.point + ' ★' }}</v-col>
 
       <v-col cols="6" class="mb-3">Member Discount :</v-col>
       <v-col cols="6" class="mb-3">{{ '- ' + receiptStore.receipt?.memberDiscount + ' ฿' }}</v-col>
 
       <v-col cols="6" class="mb-5">Total Net :</v-col>
       <v-col cols="6" class="mb-5">{{ receiptStore.receipt?.totalNet + ' ฿' }}</v-col>
-      <v-col cols="12" class="mb-2"><v-btn rounded="xl" color="green" @click="dialogUseMemberPoint = true">Use Member
-          Point</v-btn></v-col>
+      <v-col cols="6" class="mb-2">
+        <v-btn :disabled="receiptStore.receipt.memberId == 0" rounded="xl" color="green" @click="dialogUseMemberPoint = true">Use Member
+          Point</v-btn>
+        </v-col>
+      <v-col cols="6" class="mb-2"><v-btn rounded="xl" color="green" @click="openPromotionDialog">Use
+          Promotion</v-btn></v-col>
     </v-row>
   </v-container>
   <v-dialog v-model="dialogUseMemberPoint" max-width="300px">
@@ -64,6 +69,7 @@ const updatePointDiscount = (value: string) => {
       </v-card-actions>
     </v-card>
   </v-dialog>
+  <PromotionDialog></PromotionDialog>
 </template>
 
 <style scoped>

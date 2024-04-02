@@ -6,7 +6,8 @@ import { ref } from 'vue'
 const memberStore = useMemberStore()
 const receiptStore = useReceiptStore()
 async function onClick() {
-  memberStore.getMemberByTel(memberStore.tel)
+  await memberStore.getMemberByTel(memberStore.tel)
+  console.log(receiptStore.receipt.member)
   receiptStore.calReceipt()
   memberStore.tel = ''
 }

@@ -4,10 +4,12 @@ import { defineStore } from 'pinia'
 import memberService from '@/service/member'
 import type { Member } from '@/types/Member'
 import { useMessageStore } from './massage'
+import { useReceiptStore } from './receipt'
 
 export const useMemberStore = defineStore('member', () => {
   const loadingStore = useLoadingStore()
   const messageStore = useMessageStore()
+  const receiptStore = useReceiptStore()
   const tel = ref('')
   const members = ref<Member[]>([])
   const initialMember: Member = {
@@ -35,6 +37,9 @@ export const useMemberStore = defineStore('member', () => {
       loadingStore.doLoad()
       const res = await memberService.getMemberbyTel(tel)
       editedMember.value = res.data
+      console.log(res.data)
+      receiptStore.receipt.member = editedMember.value
+      receiptStore.receipt.memberId = editedMember.value.id
       loadingStore.finish()
     } catch (e: any) {
       loadingStore.finish()
