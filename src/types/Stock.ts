@@ -6,4 +6,4 @@ type Stock = {
   value: number
   stock: boolean
 }
-export { type Stock}
+export { type Stock }

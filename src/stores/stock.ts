@@ -8,7 +8,7 @@ export const useStockStore = defineStore('stock', () => {
   const stocks = ref<Stock[]>([])
   const loadingStore = useLoadingStore()
 
-  const initialStock: Stock  = {
+  const initialStock: Stock = {
     name: '',
     priceUnit: 0,
     quantity: 0,

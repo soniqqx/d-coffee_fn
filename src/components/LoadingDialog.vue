@@ -24,7 +24,7 @@ div {
   width: 30px;
   height: 30px;
   position: relative;
-  border: 4px solid #242F3F;
+  border: 4px solid #242f3f;
   top: 50%;
   animation: loader 2s infinite ease;
 }
@@ -33,7 +33,7 @@ div {
   vertical-align: top;
   display: inline-block;
   width: 100%;
-  background-color: #242F3F;
+  background-color: #242f3f;
   animation: loader-inner 2s infinite ease-in;
 }
 

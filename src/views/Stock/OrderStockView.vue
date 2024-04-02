@@ -115,17 +115,13 @@ onMounted(async () => {
 </script>
 
 <template>
-  <v-tabs
-      v-model="tab"
-      align-tabs="center"
-      color="deep-purple-accent-4"
-    >
-    <div >
-      <v-tab style="color: black;" :to="{ name: 'stock' }">Stock</v-tab>
-      <v-tab style="color: black;" :to="{ name: 'check-stock' }">Check Stock</v-tab>
-      <v-tab style="color: black;" :to="{ name: 'order-stock' }">Order Stock</v-tab>
-      <v-tab style="color: black;" :to="{ name:  'graph-stock' }">Graph</v-tab>
-      <v-tab style="color: black;" :to="{ name:  'report-stock' }">Report</v-tab>
+  <v-tabs v-model="tab" align-tabs="center" color="deep-purple-accent-4">
+    <div>
+      <v-tab style="color: black" :to="{ name: 'stock' }">Stock</v-tab>
+      <v-tab style="color: black" :to="{ name: 'check-stock' }">Check Stock</v-tab>
+      <v-tab style="color: black" :to="{ name: 'order-stock' }">Order Stock</v-tab>
+      <v-tab style="color: black" :to="{ name: 'graph-stock' }">Graph</v-tab>
+      <v-tab style="color: black" :to="{ name: 'report-stock' }">Report</v-tab>
     </div>
   </v-tabs>
 

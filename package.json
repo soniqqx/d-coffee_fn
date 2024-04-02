@@ -4,20 +4,20 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "0": "nodemon index.js",
     "dev": "vite",
     "build": "run-p type-check \"build-only {@}\" --",
     "preview": "vite preview",
     "build-only": "vite build",
     "type-check": "vue-tsc --build --force",
     "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --fix --ignore-path .gitignore",
-    "format": "prettier --write src/",
-    "0": "nodemon index.js"
+    "format": "prettier --write src/"
   },
   "dependencies": {
     "@jamescoyle/vue-icon": "^0.1.2",
     "@mdi/js": "^7.3.67",
     "axios": "^1.6.8",
-    "chart.js": "^4.4.1",
+    "chart.js": "^4.4.2",
     "date-fns-tz": "^2.0.0",
     "pinia": "^2.1.7",
     "vform": "^2.1.2",

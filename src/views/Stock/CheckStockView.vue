@@ -110,17 +110,13 @@ onMounted(async () => {
 </script>
 
 <template>
-  <v-tabs
-      v-model="tab"
-      align-tabs="center"
-      color="deep-purple-accent-4"
-    >
-    <div >
-      <v-tab style="color: black;" :to="{ name: 'stock' }">Stock</v-tab>
-      <v-tab style="color: black;" :to="{ name: 'check-stock' }">Check Stock</v-tab>
-      <v-tab style="color: black;" :to="{ name: 'order-stock' }">Order Stock</v-tab>
-      <v-tab style="color: black;" :to="{ name:  'graph-stock' }">Graph</v-tab>
-      <v-tab style="color: black;" :to="{ name:  'report-stock' }">Report</v-tab>
+  <v-tabs v-model="tab" align-tabs="center" color="deep-purple-accent-4">
+    <div>
+      <v-tab style="color: black" :to="{ name: 'stock' }">Stock</v-tab>
+      <v-tab style="color: black" :to="{ name: 'check-stock' }">Check Stock</v-tab>
+      <v-tab style="color: black" :to="{ name: 'order-stock' }">Order Stock</v-tab>
+      <v-tab style="color: black" :to="{ name: 'graph-stock' }">Graph</v-tab>
+      <v-tab style="color: black" :to="{ name: 'report-stock' }">Report</v-tab>
     </div>
   </v-tabs>
   <div class="text-center">
@@ -132,7 +128,8 @@ onMounted(async () => {
     <v-spacer></v-spacer>
     <v-btn
       style="background-color: saddlebrown; width: 200px; height: 45px"
-      class="mr-4" @click="dialog=true"
+      class="mr-4"
+      @click="dialog = true"
     >
       New Check Stock
     </v-btn>
@@ -167,90 +164,103 @@ onMounted(async () => {
         <v-card>
           <v-card-title class="text-h5">CheckStock Item</v-card-title>
 
-            <v-form ref="refForm" v-model="form" @submit.prevent="onSubmit"  fast-fail  class="ml-5 mr-5 mt-5">
-              <v-container>
-                <v-row>
-                  <v-col cols="12" sm="12" md="4">
-                    <v-select
-                      v-model="CheckStockStore.editedCheckStockItem.stock"
-                      label="Please Select Stock"
-                      :items="stockStore.stocks"
-                      item-title="name"
-                      return-object
-                    >
-                    </v-select>
-                  </v-col>
-                  <v-col cols="12" sm="12" md="4">
-                    <v-text-field
-                      type="number"
-                      v-model.number="CheckStockStore.editedCheckStockItem.remain"
-                      :readonly="loading"
-                      :rules="[(v) => v >= 0]"
-                      class="mb-2"
-                      clearable
-                      label="remain"
-                      placeholder="Enter your remain"
-                    ></v-text-field>
-                  </v-col>
-                </v-row>
-              </v-container>
-              <v-card-actions aria-label="right">
-                <v-btn
-                    style="background-color: green; width: 150px; height: 45px"
-                  @click="addCheckStockItems(CheckStockStore.editedCheckStockItem.stock!)"
-                  >ADD</v-btn
-                >
-                <v-btn  style="background-color: red; width: 150px; height: 45px" @click="CheckStockStore.clearCheckStockItems()"
-                  >Cancel</v-btn
-                >
-              </v-card-actions>
-            </v-form>
+          <v-form
+            ref="refForm"
+            v-model="form"
+            @submit.prevent="onSubmit"
+            fast-fail
+            class="ml-5 mr-5 mt-5"
+          >
+            <v-container>
+              <v-row>
+                <v-col cols="12" sm="12" md="4">
+                  <v-select
+                    v-model="CheckStockStore.editedCheckStockItem.stock"
+                    label="Please Select Stock"
+                    :items="stockStore.stocks"
+                    item-title="name"
+                    return-object
+                  >
+                  </v-select>
+                </v-col>
+                <v-col cols="12" sm="12" md="4">
+                  <v-text-field
+                    type="number"
+                    v-model.number="CheckStockStore.editedCheckStockItem.remain"
+                    :readonly="loading"
+                    :rules="[(v) => v >= 0]"
+                    class="mb-2"
+                    clearable
+                    label="remain"
+                    placeholder="Enter your remain"
+                  ></v-text-field>
+                </v-col>
+              </v-row>
+            </v-container>
+            <v-card-actions aria-label="right">
+              <v-btn
+                style="background-color: green; width: 150px; height: 45px"
+                @click="addCheckStockItems(CheckStockStore.editedCheckStockItem.stock!)"
+                >ADD</v-btn
+              >
+              <v-btn
+                style="background-color: red; width: 150px; height: 45px"
+                @click="CheckStockStore.clearCheckStockItems()"
+                >Cancel</v-btn
+              >
+            </v-card-actions>
+          </v-form>
 
-            <div ref="divCheckStockItems" style="height: 400; overflow: auto">
-              <v-sheet min-width="400" max-width="1800" height="400" elevation="4">
-                <v-table>
-                  <template v-slot:default>
-                    <thead>
-                      <tr>
-                        <th>ID</th>
-                        <th>Name</th>
-                        <th>LastQuantity</th>
-                        <th>Used</th>
-                        <th>Remain</th>
-                        <th>Action</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr v-for="(item, index) of CheckStockStore.checkStockItems" :key="item.id">
-                        <td>{{ index + 1 }}</td>
-                        <td>{{ item.name }}</td>
-                        <td>{{ item.lastCheckQty }}</td>
-                        <td>{{ item.used }}</td>
-                        <td>{{ item.remain }}</td>
-                        <td>
-                          <v-icon
+          <div ref="divCheckStockItems" style="height: 400; overflow: auto">
+            <v-sheet min-width="400" max-width="1800" height="400" elevation="4">
+              <v-table>
+                <template v-slot:default>
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Name</th>
+                      <th>LastQuantity</th>
+                      <th>Used</th>
+                      <th>Remain</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="(item, index) of CheckStockStore.checkStockItems" :key="item.id">
+                      <td>{{ index + 1 }}</td>
+                      <td>{{ item.name }}</td>
+                      <td>{{ item.lastCheckQty }}</td>
+                      <td>{{ item.used }}</td>
+                      <td>{{ item.remain }}</td>
+                      <td>
+                        <v-icon
                           size="small"
-                            @click="
-                              () => {
-                                CheckStockStore.removeCheckStockItems(item)
-                              }
-                            "
-                          >mdi-delete</v-icon>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </template>
-                </v-table>
-              </v-sheet>
-            </div>
+                          @click="
+                            () => {
+                              CheckStockStore.removeCheckStockItems(item)
+                            }
+                          "
+                          >mdi-delete</v-icon
+                        >
+                      </td>
+                    </tr>
+                  </tbody>
+                </template>
+              </v-table>
+            </v-sheet>
+          </div>
           <v-card-actions>
             <v-spacer></v-spacer>
-            <v-btn  style="background-color: red; width: 150px; height: 45px" @click="closeDialog"> Close </v-btn>
-            <v-btn   style="background-color: green; width: 150px; height: 45px" @click="save"> Save </v-btn>
+            <v-btn style="background-color: red; width: 150px; height: 45px" @click="closeDialog">
+              Close
+            </v-btn>
+            <v-btn style="background-color: green; width: 150px; height: 45px" @click="save">
+              Save
+            </v-btn>
           </v-card-actions>
         </v-card>
       </v-dialog>
-      
+
       <!-- showCheckStockItems -->
       <v-dialog v-model="dialogShowCheckStockItems" width="520" height="800" persistent>
         <v-card>
@@ -289,14 +299,23 @@ onMounted(async () => {
                   </tbody>
                 </template>
               </v-table>
-              <br>
-              <td>จำนวนสินค้าที่ใช้ไป: {{ CheckStockStore.editedCheckStock.checkStockAmount }} Unit</td>
+              <br />
+              <td>
+                จำนวนสินค้าที่ใช้ไป: {{ CheckStockStore.editedCheckStock.checkStockAmount }} Unit
+              </td>
               <v-spacer></v-spacer>
             </v-card-text>
           </div>
           <v-card-actions>
             <v-spacer></v-spacer>
-            <v-btn  style="width: 150px; height: 50px" color="red" variant="flat" @click="closeDialog"> Close </v-btn>
+            <v-btn
+              style="width: 150px; height: 50px"
+              color="red"
+              variant="flat"
+              @click="closeDialog"
+            >
+              Close
+            </v-btn>
           </v-card-actions>
         </v-card>
       </v-dialog>

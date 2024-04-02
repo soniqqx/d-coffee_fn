@@ -4,6 +4,7 @@ import { useReportStockStore } from '@/stores/reportstock'
 const itemsPerPage = ref<any>(8)
 const page = ref(1)
 const tab = ref('')
+const SelectDatedialog = ref(false)
 const reportStore = useReportStockStore()
 const headers = [
   {
@@ -22,6 +23,42 @@ const headers = [
     value: 'count_per_month'
   }
 ]
+const headersStatus = [
+  {
+    title: 'ID',
+    key: 'id',
+    value: 'id'
+  },
+  {
+    title: 'CheckStockDate',
+    key: 'checkStockDate',
+    value: 'checkStockDate'
+  },
+  {
+    title: 'Name',
+    key: 'name',
+    value: 'name'
+  },
+  {
+    title: 'Remain',
+    key: 'remain',
+    value: 'remain'
+  },
+  {
+    title: 'Status',
+    key: 'status',
+    value: 'status'
+  }
+]
+async function save() {
+  const { valid } = await refForm.value!.validate()
+  if (!valid) return
+  if (OrderReceiptStore.stockReceiptItems.length === 0) return
+
+  OrderReceiptStore.saveStockReceipt()
+  closeDialog()
+}
+
 onMounted(() => {
   reportStore.CheeckStockPerMonth()
 })
@@ -41,6 +78,53 @@ onMounted(() => {
   <v-data-table
     v-model:page="page"
     :headers="headers"
+    :items="reportStore.checkStocksData"
+    :items-per-page="itemsPerPage"
+  ></v-data-table>
+
+  <v-btn style="background-color: saddlebrown; width: 150px; height: 45px" class="mr-4">
+    Select Date
+    <v-dialog v-model="SelectDatedialog" activator="parent" width="auto" persistent>
+      <v-sheet width="400" height="400" class="mx-auto">
+        <v-card-title style="text-align: center" class="mt-5">Date</v-card-title>
+        <v-form
+          fast-fail
+          @submit.prevent
+          ref="refForm"
+          style="margin-left: 10px; margin-right: 10px"
+        >
+          <v-text-field
+            v-model="expensesStore.editedExpense.createDate"
+            :readonly="loading"
+            :rules="[(v) => !!v || 'required']"
+            class="mb-2"
+            label="Open Date"
+            variant="outlined"
+            type="date"
+          ></v-text-field>
+          <v-btn
+            style="width: 150px; height: 50px"
+            variant="flat"
+            @click="SelectDatedialog = false"
+            class="ms-5"
+            color="red"
+            >Cancel</v-btn
+          >
+          <v-btn
+            style="width: 150px; height: 50px"
+            variant="flat"
+            @click="save"
+            class="ms-10"
+            color="success"
+            >Save</v-btn
+          >
+        </v-form>
+      </v-sheet>
+    </v-dialog>
+  </v-btn>
+  <v-data-table
+    v-model:page="page"
+    :headers="headersStatus"
     :items="reportStore.checkStocksData"
     :items-per-page="itemsPerPage"
   ></v-data-table>

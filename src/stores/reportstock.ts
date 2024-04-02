@@ -12,8 +12,7 @@ export const useReportStockStore = defineStore('report-check-stock', () => {
   const checkStockItems = ref<CheckStockItem[]>([])
   const checkStocks = ref<CheckStock>()
   const checkStocksData = ref<CheckStock[]>([])
-  
- 
+
   async function CheeckStockPerMonth() {
     try {
       loadingStore.doLoad()
@@ -30,6 +29,6 @@ export const useReportStockStore = defineStore('report-check-stock', () => {
     checkStockItems,
     checkStocks,
     checkStocksData,
-    CheeckStockPerMonth,
+    CheeckStockPerMonth
   }
 })

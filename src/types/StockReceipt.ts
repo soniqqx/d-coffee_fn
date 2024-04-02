@@ -6,7 +6,7 @@ type StockReceipt = {
   totalPrice: number
   totalQuantity: number
   employeeName: string
-  employeeId:number
+  employeeId: number
   stockReceiptItems?: StockReceiptItem[]
 }
 export { type StockReceipt }

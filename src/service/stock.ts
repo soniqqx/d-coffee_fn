@@ -1,7 +1,7 @@
 import type { Stock } from '@/types/Stock'
 import http from './http'
 
-function addStock(stock: Stock ) {
+function addStock(stock: Stock) {
   return http.post('/stocks', stock)
 }
 function updateStock(stock: Stock) {

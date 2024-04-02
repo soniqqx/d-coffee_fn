@@ -85,7 +85,7 @@ const router = createRouter({
         requireAuth: true
       }
     },
-    
+
     {
       path: '/report-stock',
       name: 'report-stock',

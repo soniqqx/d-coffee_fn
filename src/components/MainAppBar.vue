@@ -29,18 +29,21 @@ onMounted(() => {
       <v-list-item :to="{ name: 'login' }">
         <!-- <v-icon size="50px">mdi-account-circle</v-icon> -->
         <!-- <p>User: {{ userStore.getCurrentUser()?.image }}</p> -->
-        <v-img :src="'http://localhost:3000/images/users/' + userStore.getCurrentUser()?.image" width="50"></v-img>
+        <v-img
+          :src="'http://localhost:3000/images/users/' + userStore.getCurrentUser()?.image"
+          width="50"
+        ></v-img>
       </v-list-item>
       <div style="padding-right: 3%; padding-left: 5px">
         <p>User: {{ userStore.getCurrentUser()?.fullName }}</p>
-        <p>Role:
+        <p>
+          Role:
           <span v-for="(role, index) in userStore.getCurrentUser()?.roles" :key="index">
             {{ role.name }}
             <template v-if="index !== userStore.getCurrentUser()?.roles.length - 1">, </template>
           </span>
         </p>
       </div>
-
     </v-app-bar>
   </div>
 </template>
