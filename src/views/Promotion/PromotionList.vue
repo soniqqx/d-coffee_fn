@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { defineProps, defineEmits } from 'vue'
+import { defineProps, defineEmits, computed } from 'vue'
 import { type Promotion } from '@/types/Promotion'
 import PromotionCard from './PromotionCard.vue'
 import { usePromotionStore } from '@/stores/promotion';
@@ -25,8 +25,8 @@ const selected = async function (promotion: Promotion) {
     <v-container>
       <v-row>
         <v-col cols="12" md="4" v-for="item of props.promotions" :key="item.id">
-          <PromotionCard :class="promotionStore.checkstate() === true ? 'disebleCard' : 'enableCard'" :promotion="item"
-            @selectedPromotions="selected"></PromotionCard>
+          <PromotionCard :class="promotionStore.checkstate(item) === true ? 'enableCard' : 'disebleCard'"
+            :promotion="item" @selectedPromotions="selected"></PromotionCard>
         </v-col>
       </v-row>
     </v-container>
@@ -34,10 +34,10 @@ const selected = async function (promotion: Promotion) {
 </template>
 <style scoped>
 .disebleCard {
-  background-color: red;
+  background-color: rgb(219, 168, 155);
 }
 
 .enableCard {
-  background-color: blue;
+  background-color: rgb(82, 119, 91);
 }
 </style>
