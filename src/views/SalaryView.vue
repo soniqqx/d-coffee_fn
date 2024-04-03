@@ -314,7 +314,7 @@ const sa = salaryStore.getSalarys()
             <v-window-item :value="2">
               <div>
                 <!--table-->
-                <v-data-table v-model:page="page" :headers="headers as any" :items="filteredSalarys">
+                <v-data-table v-model:page="page" :headers="headers" :items="filteredSalarys">
                   <template v-slot:bottom>
                     <div class="text-center pt-2">
                       <v-pagination v-model="page" :length="pageCount"></v-pagination>
