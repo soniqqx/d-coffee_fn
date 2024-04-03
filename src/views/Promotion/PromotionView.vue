@@ -5,6 +5,7 @@ import type { VForm } from 'vuetify/components'
 import { usePromotionStore } from '@/stores/promotion'
 import promotion from '@/service/promotion';
 import PromotionDialog from './PromotionDialog.vue';
+import { useProductStore } from '@/stores/product';
 
 const form = ref(false)
 const refForm = ref<VForm | null>(null)
@@ -12,25 +13,10 @@ const dialog = ref(false)
 const dialogDelete = ref(false)
 const loading = ref(false)
 const PromotionStore = usePromotionStore()
-// const intilEmployee: Promotion = {
-//   id: -1,
-//   name: "",
-//   gender: 'male',
-//   tel: "",
-//   Promotionname: "",
-//   password: "",
-//   role: 'barista',
-//   bankAccount: ''
-// }
-
-// const editedEmp = ref<Promotion>(JSON.parse(JSON.stringify(intilEmployee)))
-
+const productStore = useProductStore()
 const page = ref(1)
 const itemsPerPage = ref<any>(5)
 const search = ref<string>('')
-
-// const Employees = ref<Promotion[]>([])
-
 const headers = [
   {
     title: 'ID',
@@ -110,6 +96,7 @@ async function editItem(item: Promotion) {
 }
 
 function closeDialog() {
+  console.log(productStore.products)
   dialog.value = false
   nextTick(() => {
     PromotionStore.clearForm()
@@ -129,15 +116,12 @@ const formattedEmployees = computed(() =>
   PromotionStore.promotions.map((Promotion) => ({ ...Promotion }))
 )
 
-const filteredEmployees = computed(() => {
+const filteredPromotion = computed(() => {
   const searchLower = search.value.toLowerCase()
   return formattedEmployees.value.filter((promotions) =>
     promotions.name.toLowerCase().includes(searchLower)
   )
 })
-function open() {
-  PromotionStore.promotionDialog = true
-}
 
 onMounted(async () => {
   await PromotionStore.getPromotions()
@@ -172,7 +156,7 @@ onMounted(async () => {
                       <v-row>
                         <v-col cols="12" sm="12" md="4">
                           <v-text-field v-model="PromotionStore.editedPromotion.name" :readonly="loading"
-                            :rules="[(v) => !!v || 'Field is required']" class="mb-2" clearable label="Name"
+                            :rules="[(v: any) => !!v || 'Field is required']" class="mb-2" clearable label="Name"
                             placeholder="Enter Promotion Name" variant="outlined"></v-text-field>
                         </v-col>
 
@@ -182,10 +166,20 @@ onMounted(async () => {
                           </v-select>
                         </v-col>
 
+                        <v-col>
+                          <!-- <v-combobox v-model="PromotionStore.editedPromotion.product" label="Select Products"
+                            :items="productStore.products" item-text="name" item-value="id" return-object multiple chips
+                            small-chips></v-combobox> -->
+                          <v-combobox v-model="PromotionStore.editedPromotion.product" :items="productStore.products"
+                            item-title="name" item-value="id" label="Select types" :return-object="true" multiple
+                            variant="outlined"></v-combobox>
+                        </v-col>
+
+
                         <v-col cols="12" sm="12" md="4"
                           v-if="PromotionStore.editedPromotion.condition === 'priceDiscount'">
                           <v-text-field v-model="PromotionStore.editedPromotion.priceDiscount" :readonly="loading"
-                            :rules="[(v) => !!v || 'Field is required', (v) => /^\d+$/.test(v) || 'must contain only digits']"
+                            :rules="[(v: any) => !!v || 'Field is required', (v: string) => /^\d+$/.test(v) || 'must contain only digits']"
                             clearable label="Price Discount" placeholder="Enter your Price Discount"
                             variant="outlined"></v-text-field>
                         </v-col>
@@ -193,39 +187,39 @@ onMounted(async () => {
                         <v-col cols="12" sm="12" md="4"
                           v-if="PromotionStore.editedPromotion.condition === 'percentDiscount'">
                           <v-text-field v-model="PromotionStore.editedPromotion.percentDiscount" :readonly="loading"
-                            :rules="[(v) => !!v || 'Field is required', (v) => /^\d+$/.test(v) || 'must contain only digits']"
+                            :rules="[(v: any) => !!v || 'Field is required', (v: string) => /^\d+$/.test(v) || 'must contain only digits']"
                             clearable label="Percent Discount" placeholder="Enter your Percent Discount"
                             variant="outlined"></v-text-field>
                         </v-col>
 
                         <v-col cols="12" sm="12" md="4">
                           <v-text-field v-model="PromotionStore.editedPromotion.minQty" :readonly="loading"
-                            :rules="[(v) => !!v || 'Field is required', (v) => /^\d+$/.test(v) || 'must contain only digits']"
+                            :rules="[(v: any) => !!v || 'Field is required', (v: string) => /^\d+$/.test(v) || 'must contain only digits']"
                             clearable label="minQty" placeholder="Enter your minQty" variant="outlined"></v-text-field>
                         </v-col>
 
                         <v-col cols="12" sm="12" md="4">
                           <v-text-field v-model="PromotionStore.editedPromotion.minPrice" :readonly="loading"
-                            :rules="[(v) => !!v || 'Field is required', (v) => /^\d+$/.test(v) || 'must contain only digits']"
+                            :rules="[(v: any) => !!v || 'Field is required', (v: string) => /^\d+$/.test(v) || 'must contain only digits']"
                             clearable label="minPrice" placeholder="Enter your minPrice"
                             variant="outlined"></v-text-field>
                         </v-col>
 
                         <v-col cols="12" sm="12" md="4">
                           <v-text-field v-model="PromotionStore.editedPromotion.start_date" :readonly="loading"
-                            :rules="[(v) => !!v || 'Field is required']" clearable label="start_date"
+                            :rules="[(v: any) => !!v || 'Field is required']" clearable label="start_date"
                             placeholder="Enter your start_date" type="date" variant="outlined"></v-text-field>
                         </v-col>
 
                         <v-col cols="12" sm="12" md="4">
                           <v-text-field v-model="PromotionStore.editedPromotion.end_date" :readonly="loading"
-                            :rules="[(v) => !!v || 'Field is required']" clearable label="end_date"
+                            :rules="[(v: any) => !!v || 'Field is required']" clearable label="end_date"
                             placeholder="Enter your end_date" type="date" variant="outlined"></v-text-field>
                         </v-col>
 
                         <v-col cols="12" sm="12" md="6">
                           <v-file-input v-model="PromotionStore.editedPromotion.files" variant="outlined" :rules="[
-            (value) => {
+            (value: string | any[]) => {
               return (
                 !value ||
                 !value.length ||
@@ -280,7 +274,7 @@ onMounted(async () => {
 
         <!-- table -->
         <div>
-          <v-data-table v-model:page="page" :headers="headers" :items="PromotionStore.promotions"
+          <v-data-table v-model:page="page" :headers="headers" :items="filteredPromotion"
             :items-per-page="itemsPerPage">
             <template v-slot:bottom>
               <div class="text-center pt-2">
