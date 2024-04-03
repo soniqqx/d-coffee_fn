@@ -18,9 +18,17 @@ function closeUseMemberPoint() {
   dialogUseMemberPoint.value = false
 }
 
-async function useMemberPointConfirm() {
-  receiptStore.calReceipt()
-  dialogUseMemberPoint.value = false
+async function useMemberPointConfirm(value: string) {
+  const point = parseFloat(value)
+  console.log(memberStore.editedMember.point);
+  if(point > memberStore.editedMember.point){
+    alert("Point is not enough")
+    dialogUseMemberPoint.value = false
+  }else{
+    receiptStore.calReceipt()
+    memberStore.editedMember.point -= point
+    dialogUseMemberPoint.value = false
+  }
 }
 
 const updatePointDiscount = (value: string) => {
@@ -94,6 +102,10 @@ function openPromotionDialog() {
           @click="useMemberPointConfirm"
           >OK</v-btn
         >
+        <v-btn color="red" variant="flat" style="width: 100px; height: 40px" class="ml-5 mr-9 mb-5" rounded="xl"
+          @click="closeUseMemberPoint">Cancel</v-btn>
+        <v-btn color="success" variant="flat" style="width: 100px; height: 40px" rounded="xl" class="mb-5"
+         @click="useMemberPointConfirm(point)">OK</v-btn>
         <v-spacer></v-spacer>
       </v-card-actions>
     </v-card>

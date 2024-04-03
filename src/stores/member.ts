@@ -96,6 +96,20 @@ export const useMemberStore = defineStore('member', () => {
   function clearSearch() {
     tel.value = ''
   }
+
+  async function updateMemberPoint(id: number, newPoint: number) {
+    try {
+      loadingStore.doLoad();
+      const member = editedMember.value
+      member.point = newPoint;
+      await saveMember();
+      loadingStore.finish();
+    } catch (e: any) {
+      loadingStore.finish();
+      messageStore.showMessage(e.message);
+    }
+  }
+
   return {
     tel,
     members,
@@ -107,6 +121,7 @@ export const useMemberStore = defineStore('member', () => {
     getMember,
     clearForm,
     getMemberByTel,
-    clearSearch
+    clearSearch,
+    updateMemberPoint
   }
 })

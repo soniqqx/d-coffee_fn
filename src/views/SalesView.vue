@@ -261,4 +261,4 @@ onMounted(async () => {
     font-family: 'Kanit';
 }
 </style>
->>>>>>> 38433f023e55759857d76c8cedbab1c1e78e8a2e
+

@@ -24,7 +24,6 @@ function closeDialog() {
 
 <template>
   <v-dialog v-model="receiptStore.receiptPaperHistoryDialog" persistent width="690" height="auto">
-    <v-card style="background-color: #fffff; font-family: 'Kanit'">
     <v-card style="background-color: #ffffff; font-family: 'Kanit';">
 
       <v-card-text>
