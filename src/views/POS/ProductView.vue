@@ -29,7 +29,7 @@ const headers = [
   {
     title: 'Type',
     key: 'type',
-    value: (item: any | Product) => item.type.name
+    value: (item: any | Product) => item.type?.name
   },
   { title: 'Actions', key: 'actions', sortable: false }
 ]
