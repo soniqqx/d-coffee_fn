@@ -200,23 +200,32 @@ export const useReceiptStore = defineStore('receipt', () => {
     const receivedAmount = receipt.value?.receivedAmount || 0
     const total = receipt.value?.totalNet || 0
     const change = receivedAmount - total
+    const incPoint = 0
     if (paymentType.value === 'cash') {
       if (change >= 0) {
         receipt.value!.paymentType = 'cash'
         receiptDialog.value = false
         receiptPaperDialog.value = true
+        if(receipt.value.memberId != 0){
+          const incPoint = receipt.value.totalNet/10
+          console.log(incPoint);
+          memberStore.updateMemberPoint(receipt.value.memberId, memberStore.editedMember.point + incPoint)
+        }
         order()
       } else {
         alert('กรุณาใส่จำนวนเงินให้ถูกต้อง')
       }
     } else if (paymentType.value === 'qrcode') {
       receipt.value!.paymentType = 'qrcode'
-      receipt.value!.receivedAmount =   receipt.value!.totalNet
+      receipt.value!.receivedAmount = receipt.value!.totalNet
       receipt.value!.change = 0
       receiptDialog.value = false
       receiptPaperDialog.value = true
-      console.log(JSON.stringify(receipt))
-
+      if(receipt.value.memberId != 0){
+        const incPoint = receipt.value.totalNet/10
+        console.log(incPoint);
+        memberStore.updateMemberPoint(receipt.value.memberId, memberStore.editedMember.point + incPoint)
+      }
       order()
     } else {
       alert('กรุณาเลือกช่องทางการชำระเงิน')
