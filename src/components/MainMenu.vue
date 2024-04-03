@@ -35,6 +35,8 @@ const isAdmin = computed(() => {
         <v-list-item prepend-icon="mdi-home-variant" title="Home" value="home" :to="{ name: 'home' }"></v-list-item>
         <v-list-item prepend-icon="mdi-cash-register" title="Point of Sell" value="about"
           :to="{ name: 'pos' }"></v-list-item>
+          <v-list-item prepend-icon="mdi-receipt-clock-outline" title="receiptHistory" value="receiptHistory"
+          :to="{ name: 'receiptHistory' }"></v-list-item>
         <v-list-item prepend-icon="mdi-food" title="Product" value="product" :to="{ name: 'pro' }"></v-list-item>
         <v-list-item prepend-icon="mdi-account-star" title="Member" value="member" :to="{ name: 'mem' }"></v-list-item>
         <v-list-item prepend-icon="mdi-sale" title="Promotion" value="promotion" :to="{ name: 'promo' }"></v-list-item>
@@ -52,9 +54,6 @@ const isAdmin = computed(() => {
           <v-list-item prepend-icon="mdi-cash-fast" title="Salary" value="salary"
             :to="{ name: 'salary' }"></v-list-item>
         </v-list-group>
-
-        <v-list-item prepend-icon="mdi-receipt-clock-outline" title="receiptHistory" value="receiptHistory"
-          :to="{ name: 'receiptHistory' }"></v-list-item>
         <v-list-item v-if="isAdmin" prepend-icon="mdi-home-group" title="Branch" value="branch"
           :to="{ name: 'branch' }"></v-list-item>
         <v-list-item v-if="isAdmin" prepend-icon="mdi-invoice-list-outline" title="Expense" value="expense"
