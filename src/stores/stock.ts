@@ -35,7 +35,7 @@ export const useStockStore = defineStore('stock', () => {
       loadingStore.doLoad()
       const stock = editedStock.value
       if (!stock.id) {
-        const res = await StockService.addStock(stock)
+        const res = await StockService.InsertStock(stock)
       } else {
         const res = await StockService.updateStock(stock)
       }
