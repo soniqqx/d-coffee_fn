@@ -1,4 +1,4 @@
-import type { Branch } from "./Branch"
+import type { Branch } from './Branch'
 
 type Expense = {
   id?: number

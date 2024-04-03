@@ -8,12 +8,13 @@ import { ref } from 'vue'
 export const useExpenseStore = defineStore('expense', () => {
   const loadingStore = useLoadingStore()
   const expenses = ref<Expense[]>([])
+  const expensesData = ref<Expense[]>([])
   const initialExpense: Expense = {
     name: '',
+    createDate: new Date(),
     // branchName: '',
     billType: '',
-    totalAmount: 0,
-    createDate: new Date()
+    totalAmount: 0
   }
   const editedExpense = ref<Expense>(JSON.parse(JSON.stringify(initialExpense)))
 
@@ -77,5 +78,28 @@ export const useExpenseStore = defineStore('expense', () => {
   function clearForm() {
     editedExpense.value = JSON.parse(JSON.stringify(initialExpense))
   }
-  return { expenses, getExpense, getExpenses, saveExpense, deleteExpense, clearForm, editedExpense }
+
+  async function monthExpense(expense: Expense) {
+    try {
+      loadingStore.doLoad()
+      const res = await expenseService.showMonthExp(expense)
+      console.log(res.data)
+      expenses.value = res.data
+      expensesData.value = res.data
+      loadingStore.finish()
+    } catch (error) {
+      loadingStore.finish()
+    }
+  }
+  return {
+    expenses,
+    getExpense,
+    getExpenses,
+    saveExpense,
+    deleteExpense,
+    clearForm,
+    editedExpense,
+    monthExpense,
+    expensesData
+  }
 })

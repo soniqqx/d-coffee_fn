@@ -243,7 +243,39 @@ const router = createRouter({
       // this generates a separate chunk (About.[hash].js) for this route
       // which is lazy-loaded when the route is visited.
       components: {
-        default: () => import('../views/ExpenseView.vue'),
+        default: () => import('../views/Expense/ExpenseView.vue'),
+        menu: () => import('../components/MainMenu.vue'),
+        header: () => import('../components/MainAppBar.vue')
+      },
+      meta: {
+        layout: 'MainLayout',
+        requireAuth: true
+      }
+    },
+    {
+      path: '/monthly-expense',
+      name: 'monthly-expense',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      components: {
+        default: () => import('../views/Expense/ExpenseMonthlyView.vue'),
+        menu: () => import('../components/MainMenu.vue'),
+        header: () => import('../components/MainAppBar.vue')
+      },
+      meta: {
+        layout: 'MainLayout',
+        requireAuth: true
+      }
+    },
+    {
+      path: '/annual-expense',
+      name: 'annual-expense',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      components: {
+        default: () => import('../views/Expense/ExpenseAnnualView.vue'),
         menu: () => import('../components/MainMenu.vue'),
         header: () => import('../components/MainAppBar.vue')
       },

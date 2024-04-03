@@ -21,4 +21,32 @@ function getExpenses() {
   return http.get(`/expenses`)
 }
 
-export default { addExpense, updateExpense, delExpense, getExpense, getExpenses }
+type checkDate = {
+  month?: string
+  year?: string
+}
+
+function extractDayAndMonth(date: Date): { year: string; month: string } {
+  const year = new Date(date).toLocaleDateString('en-GB', { year: 'numeric' })
+  const month = new Date(date).toLocaleDateString('en-GB', { month: '2-digit' })
+  return { year, month }
+}
+
+async function showMonthExp(expense: Expense) {
+  const checkDate: checkDate = {
+    month: '',
+    year: ''
+  }
+  checkDate.month = extractDayAndMonth(expense.createDate).month
+  checkDate.year = extractDayAndMonth(expense.createDate).year
+  return await http.get(`/expenses/showMonthExp/${checkDate.month}/${checkDate.year}`)
+}
+
+export default {
+  addExpense,
+  updateExpense,
+  delExpense,
+  getExpense,
+  getExpenses,
+  showMonthExp
+}
