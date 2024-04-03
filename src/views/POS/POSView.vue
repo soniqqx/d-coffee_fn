@@ -1,12 +1,9 @@
 <script setup lang="ts">
 import { nextTick, onMounted, ref } from 'vue'
-
 import { type Product } from '@/types/Product'
-
 import { useProductStore } from '@/stores/product'
 import { useReceiptStore } from '@/stores/receipt'
 import { usePosStore } from '@/stores/pos'
-
 import PromotionDialog from '../Promotion/PromotionDialog.vue'
 import ProductList from '@/components/ProductList.vue'
 import ReceiptCard from './ReceiptCard.vue'
@@ -74,7 +71,7 @@ const divReceiptItems = ref<HTMLElement | null>(null)
 </script>
 
 <template>
-  <v-container class="font" style="max-width: 1400px">
+  <v-container class="font" style="max-width: 1400px;">
     <v-row>
       <v-col cols="12" md="6" class="bgc">
         <v-sheet min-width="300" max-width="700" height="805">
@@ -85,22 +82,13 @@ const divReceiptItems = ref<HTMLElement | null>(null)
           </v-tabs>
           <v-window v-model="tab">
             <v-window-item :value="1">
-              <ProductList
-                :products="posStore.products1 as any"
-                @selected-product="selected"
-              ></ProductList>
+              <ProductList :products="posStore.products1 as any" @selected-product="selected"></ProductList>
             </v-window-item>
             <v-window-item :value="2">
-              <ProductList
-                :products="posStore.products2 as any"
-                @selected-product="selected"
-              ></ProductList>
+              <ProductList :products="posStore.products2 as any" @selected-product="selected"></ProductList>
             </v-window-item>
             <v-window-item :value="3">
-              <ProductList
-                :products="posStore.products3 as any"
-                @selected-product="selected"
-              ></ProductList>
+              <ProductList :products="posStore.products3 as any" @selected-product="selected"></ProductList>
             </v-window-item>
           </v-window>
         </v-sheet>
@@ -136,26 +124,11 @@ const divReceiptItems = ref<HTMLElement | null>(null)
                 <v-container>
                   <v-row>
                     <v-col cols="12" sm="6">
-                      <v-btn
-                        block
-                        rounded="xl"
-                        size="x-large"
-                        color="red"
-                        @click="receiptStore.initReceipt()"
-                        >Cancel</v-btn
-                      >
                       <v-btn block rounded="xl" size="x-large" color="red" @click="receiptStore.initReceipt(), receiptStore.clear()">Cancel</v-btn>
-
                     </v-col>
                     <v-col cols="12" sm="6">
-                      <v-btn
-                        block
-                        rounded="xl"
-                        color="green"
-                        size="x-large"
-                        @click="receiptStore.showReceipt()"
-                        >Process</v-btn
-                      >
+                      <v-btn block rounded="xl" color="green" size="x-large"
+                        @click="receiptStore.showReceipt()">Process</v-btn>
                     </v-col>
                   </v-row>
                 </v-container>
