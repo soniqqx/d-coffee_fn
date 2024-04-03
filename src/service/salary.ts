@@ -3,27 +3,15 @@ import http from './http'
 import { type Salary } from '@/types/Salary'
 
 function addSalary(salary: Salary) {
-  // formData.append('employee_Name', salary.employee.fullName)
-  // formData.append('employee_Id', `${salary.employee.id}`)
-  // console.log(salary.employee.id)
-  // console.log(salary.employee.fullName)
-  // console.log(salary.employee.bankAcc)
-  // formData.append('employee_BankAcc', salary.employee.bankAcc)
-  // formData.append('baseSalary', `${salary.baseSalary}`)
-  // formData.append('increaseSalary', `${salary.increaseSalary}`)
-  // formData.append('salaryReduc', `${salary.salaryReduc}`)
-  // formData.append('netSalary', `${salary.netSalary}`)
-  // formData.append('employee', JSON.stringify(salary.employee))
-  // console.log(JSON.stringify(salary.employee))
-  // formData.append('payDate', salary.payDate.toISOString());
-  return http.post('/salarys', salary) // แก้ไขตรงนี้เปลี่ยน salary เป็น formData
+  console.log('call addSalary from service')
+  console.log(salary)
+  return http.post('/salarys', salary)
 }
 
 function updateSalary(salary: Salary) {
-  return http.patch(`/salarys/${salary.id}`) // แก้ไขตรงนี้เปลี่ยน salary เป็น formData
-    console.log('call addSalary from service')
-    console.log(salary)
-    return http.post('/salarys', salary)
+  console.log('call update salary from service...')
+  console.log(salary)
+  return http.patch(`/salarys/${salary.id}`, salary)
 }
 
 function delSalary(salary: Salary) {
@@ -33,10 +21,17 @@ function delSalary(salary: Salary) {
 function getSalary(id: number) {
   return http.get(`/salarys/${id}`)
 }
-
 function getSalarys() {
   return http.get('/salarys')
 }
+// function getSalarys() {
+//   console.log(localStorage.getItem('access_token'))
+//   return http.get('/salarys', {
+//     headers: {
+//       Authorization: 'Bearer ' + localStorage.getItem('access_token')
+//     }
+//   })
+// }
 
 function getSalaryByEmpId(empId: number) {
   return http.get('/salarys/empId/' + empId)
