@@ -5,6 +5,7 @@ import promotionService from '@/service/promotion'
 import type { Promotion } from '@/types/Promotion'
 import { useMessageStore } from './massage'
 import { useReceiptStore } from './receipt'
+import product from '@/service/product'
 
 export const usePromotionStore = defineStore('promotion', () => {
   const loadingStore = useLoadingStore()
@@ -23,6 +24,7 @@ export const usePromotionStore = defineStore('promotion', () => {
     start_date: '',
     end_date: '',
     image: 'noimage.png',
+    product: [],
     files: []
   }
   const editedPromotion = ref<Promotion & { files: File[] }>(
