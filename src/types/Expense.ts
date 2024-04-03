@@ -7,5 +7,6 @@ type Expense = {
   billType: string
   totalAmount: number
   createDate: Date
+  note: string
 }
 export type { Expense }

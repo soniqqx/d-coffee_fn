@@ -211,7 +211,7 @@ const isAdmin = computed(() => {
       </v-menu>
 
       <!-- dialog เพิ่มค่าใช้จ่าย -->
-      <v-dialog v-model="dialog" persistent width="600">
+      <v-dialog v-model="dialog" persistent width="700">
         <template v-slot:activator="{ props }">
           <v-btn class="ma-2" style="background-color: rgb(139, 82, 38)" v-bind="props">
             <v-icon icon=" mdi-playlist-edit" size="25px" class="mr-2" color="#FFFFFF"></v-icon>
@@ -223,7 +223,7 @@ const isAdmin = computed(() => {
             <v-form ref="refForm" v-model="form" @submit.prevent="onSubmit">
               <v-container>
                 <v-row justify="center">
-                  <v-col cols="12" sm="12">
+                  <v-col cols="12" sm="6">
                     <v-text-field
                       v-model="expensesStore.editedExpense.name"
                       :readonly="loading"
@@ -235,7 +235,7 @@ const isAdmin = computed(() => {
                     ></v-text-field>
                   </v-col>
 
-                  <v-col cols="12" sm="12">
+                  <v-col cols="12" sm="6">
                     <v-combobox
                       v-model="expensesStore.editedExpense.branchName"
                       :items="branchStore.branchs"
@@ -259,14 +259,6 @@ const isAdmin = computed(() => {
                       :return-object="true"
                     ></v-combobox>
                   </v-col>
-                  <!-- <v-col cols="12" sm="6">
-                    <v-text-field
-                      :readonly="loading"
-                      class="mb-2"
-                      label="Other"
-                      variant="outlined"
-                    ></v-text-field>
-                  </v-col> -->
 
                   <v-col cols="12" sm="6">
                     <v-text-field
@@ -278,7 +270,7 @@ const isAdmin = computed(() => {
                       variant="outlined"
                     ></v-text-field>
                   </v-col>
-                  <v-col cols="12" sm="12">
+                  <v-col cols="12" sm="6">
                     <v-text-field
                       v-model="expensesStore.editedExpense.createDate"
                       :readonly="loading"
@@ -287,6 +279,16 @@ const isAdmin = computed(() => {
                       label="Open Date"
                       variant="outlined"
                       type="Date"
+                    ></v-text-field>
+                  </v-col>
+                  <v-col cols="12" sm="6">
+                    <v-text-field
+                      v-if="expensesStore.editedExpense.billType === 'Others'"
+                      v-model="expensesStore.editedExpense.note"
+                      :readonly="loading"
+                      class="mb-2"
+                      label="Note"
+                      variant="outlined"
                     ></v-text-field>
                   </v-col>
                 </v-row>
@@ -372,6 +374,7 @@ const isAdmin = computed(() => {
           <p>Name : {{ selectedExpense.name }}</p>
           <p>Branch : {{ selectedExpense.branchName?.address }}</p>
           <p>Bill Type : {{ selectedExpense.billType }}</p>
+          <p>Note : {{ selectedExpense.note }}</p>
           <p>Total Amount : {{ selectedExpense.totalAmount }}</p>
         </div>
       </v-card-text>

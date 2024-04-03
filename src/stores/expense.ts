@@ -14,7 +14,8 @@ export const useExpenseStore = defineStore('expense', () => {
     createDate: new Date(),
     // branchName: '',
     billType: '',
-    totalAmount: 0
+    totalAmount: 0,
+    note: '-'
   }
   const editedExpense = ref<Expense>(JSON.parse(JSON.stringify(initialExpense)))
 
