@@ -1,264 +1,145 @@
 <script setup lang="ts">
 import axios from 'axios'
 import { ref, computed, onMounted } from 'vue'
+import { useAuthStore } from '@/stores/auth'
 
-type CheckWorkHour = {
-  id: number
-  employeeId: number
-  name: string
-  password: string
-  timein: Date | string
-  timeout: Date | string
-  timework: number | string
-  status: status
-  isCheckedIn: boolean,
-  isCheckedOut: boolean,
+const userStore = useAuthStore()
 
-}
-
-type status = 'intime' | 'late' | 'timeout'
+console.log(
+  //   userStore.getCurrentUser()?.fullName,
+  //   userStore.getCurrentUser()?.id,
+  userStore.getCurrentUser()?.roles
+)
 
 const page = ref(1)
 const itemsPerPage = ref<any>(8)
 
+const items = ref<[]>([])
 
 const headers = [
-  { title: 'ID', key: 'id', sortable: false },
-  { title: 'Employee ID', key: 'employeeId' },
-  { title: 'Name', key: 'name' },
-  // { title: 'Position', key: 'role' },
-  { title: 'Check In', key: 'timein' },
-  { title: 'Check Out', key: 'timeout' },
-  { title: 'Work Hours', key: 'timework' }
+  { title: 'ID', key: 'actions', sortable: false },
+  {
+    title: 'Employee ID',
+    key: 'employeeId'
+  },
+  {
+    title: 'Name',
+    key: 'name'
+  },
+  {
+    title: 'Position',
+    key: 'role'
+  },
+  {
+    title: 'Check In',
+    key: 'checkIn'
+  },
+  {
+    title: 'Check Out',
+    key: 'checkOut'
+  },
+  {
+    title: 'Work Hours',
+    key: 'workHours'
+  }
 ]
 
 const pageCount = computed(() => {
   return Math.ceil(items.value.length / itemsPerPage.value)
 })
 
-const checkInDialog = ref(false)
-const checkOutDialog = ref(false)
-const checkInData = ref({ name: '', password: '' })
-const checkOutData = ref({ name: '', password: '' })
-
-let lastId = 4
-
 async function checkIn() {
-  const user = items.value.find(
-    (item) => item.name === checkInData.value.name && item.password === checkInData.value.password && !item.isCheckedIn && item.isCheckedOut
-  );
-
-  // ตรวจสอบว่าผู้ใช้เข้าสู่ระบบเรียบร้อยและมีการเช็คเอาท์ก่อนหน้า
+  const user: any = userStore.getCurrentUser()
   if (user) {
-    // ตรวจสอบว่ามีการเช็คอินซ้ำ
-    const hasCheckedIn = items.value.some(
-      (item) => item.name === checkInData.value.name && item.password === checkInData.value.password && item.isCheckedIn
-    );
+    const currentTime = new Date()
+    if (user.timein && !user.timeout) {
+      // เพิ่มเงื่อนไขการตรวจสอบการ check-in และยังไม่มีการ check-out
+      alert(
+        'User has already checked in but not checked out. Cannot check in again until checked out.'
+      )
+    } else {
+      if (!user.timein) {
+        user.timein = currentTime
 
-    // ถ้ามีการเช็คอินซ้ำ ให้แสดงข้อความแจ้งเตือน
-    if (hasCheckedIn) {
-      alert('You have already checked in.');
-      return;
+        try {
+          await axios.post('http://localhost:3000/checktime/checkin', {
+            employeeId: user.id,
+            name: user.fullName,
+            role: user.roles,
+            checkIn: currentTime,
+            status: 'timein'
+          })
+
+          console.log('Check-in data saved successfully', user.timein)
+          fetchData()
+        } catch (error) {
+          console.error('Error while saving check-in data:', error)
+        }
+      } else {
+        alert('User has already checked in.')
+      }
     }
-
-    console.log('Yes');
-    const newUser = { ...user };
-    checkInDialog.value = false;
-
-    // Increment lastId here to ensure it's always up-to-date
-    lastId++;
-
-    items.value.push({
-      id: lastId,
-      employeeId: newUser.employeeId,
-      name: newUser.name,
-      password: newUser.password,
-      timein: new Date(),
-      timeout: "",
-      timework: 0,
-      status: 'intime',
-      isCheckedIn: true,
-      isCheckedOut: false,
-
-    });
-    checkInData.value.name = '';
-    checkInData.value.password = '';
-
-  } else {
-    console.log('No');
-    alert('Invalid name or password');
   }
 }
-
-
-
 
 async function checkOut() {
-  const user = items.value.find(
-    (item) => item.name === checkOutData.value.name && item.password === checkOutData.value.password && item.isCheckedIn && !item.isCheckedOut
-  )
-
+  const user: any = userStore.getCurrentUser()
   if (user) {
-    console.log('CheckOut Yes');
-    user.timeout = new Date();
-    user.status = 'timeout';
-    checkOutDialog.value = false;
-    checkOutData.value.name = '';
-    checkOutData.value.password = '';
+    await fetchData()
+    const currentTime = new Date()
+    console.log('Time', user.timein)
+    try {
+      await axios.put(`http://localhost:3000/checktime/checkout/${user.id}`, {
+        checkOut: currentTime,
+        status: 'timeout'
+      })
 
-    await calculateWorkHours(user);
+      console.log('Check-out data saved successfully')
 
-  } else {
-    alert('Invalid name or password');
-  }
+      // Update local user object
+      user.timeout = currentTime
 
-  checkOutDialog.value = false
-}
-
-async function calculateWorkHours(user: CheckWorkHour) {
-  const checkInTime = new Date(user.timein);
-  const checkOutTime = new Date(user.timeout);
-
-  if (!isNaN(checkInTime.getTime()) && !isNaN(checkOutTime.getTime())) {
-    const millisecondsWorked = checkOutTime.getTime() - checkInTime.getTime();
-    const hoursWorked = millisecondsWorked / (1000 * 60 * 60); // convert milliseconds to hours
-    user.timework = hoursWorked.toFixed(2);
+      fetchData() // Refresh data after checkout
+    } catch (error) {
+      console.error('Error while saving check-out data:', error)
+    }
   }
 }
 
-const items = ref<CheckWorkHour[]>([
-  {
-    id: 1,
-    employeeId: 1,
-    name: 'cake',
-    password: 'cake',
-    timein: "Wed Apr 01 2024 00:07:21 GMT+0700 (Indochina Time)",
-    timeout: 'Wed Apr 01 2024 00:08:21 GMT+0700 (Indochina Time)',
-    timework: 1,
-    status: 'timeout',
-    isCheckedIn: false,
-    isCheckedOut: true,
-
-  },
-  {
-    id: 2,
-    employeeId: 2,
-    name: "phone1",
-    password: 'chanon',
-    timein: "Wed Apr 02 2024 00:07:21 GMT+0700 (Indochina Time)",
-    timeout: 'Wed Apr 02 2024 00:10:21 GMT+0700 (Indochina Time)',
-    timework: 3,
-    status: 'timeout',
-    isCheckedIn: false,
-    isCheckedOut: true,
-
-  },
-  {
-    id: 3,
-    employeeId: 3,
-    name: 'cakeji',
-    password: 'cake',
-    timein: "Wed Apr 01 2024 00:07:21 GMT+0700 (Indochina Time)",
-    timeout: 'Wed Apr 01 2024 00:08:21 GMT+0700 (Indochina Time)',
-    timework: 1,
-    status: 'timeout',
-    isCheckedIn: false,
-    isCheckedOut: true,
-
-  },
-  {
-    id: 4,
-    employeeId: 4,
-    name: "phone1",
-    password: 'chanon',
-    timein: "Wed Apr 02 2024 00:07:21 GMT+0700 (Indochina Time)",
-    timeout: 'Wed Apr 02 2024 00:10:21 GMT+0700 (Indochina Time)',
-    timework: 3,
-    status: 'timeout',
-    isCheckedIn: false,
-    isCheckedOut: true,
-
+const items2 = ref<[]>([])
+async function fetchData() {
+  try {
+    const response = await axios.get('http://localhost:3000/checktime')
+    items2.value = response.data
+  } catch (error) {
+    console.error('Error fetching data:', error)
   }
-]);
-
-// async function fetchData() {
-//   try {
-//     const response = await axios.get('http://localhost:3000/checktime')
-//     items2.value = response.data
-//   } catch (error) {
-//     console.error('Error fetching data:', error)
-//   }
-// }
+}
 
 onMounted(() => {
-  // fetchData()
+  fetchData()
 })
 </script>
 
 <template>
   <div>
-    <!-- Data -->
     <div class="text-center">
       <h1 style="text-align: left">Working Attendance</h1>
     </div>
 
-    <!-- Buttons for Check-In and Check-Out -->
-    <v-btn large color="success" @click="checkInDialog = true">
+    <v-btn large color="success" @click="checkIn">
       <v-icon>mdi-login</v-icon>
       Check In
     </v-btn>
-    <v-btn large color="error" @click="checkOutDialog = true" class="ml-6">
+    <v-btn large color="error" @click="checkOut" class="ml-6">
       Check Out
       <v-icon>mdi-logout</v-icon>
     </v-btn>
 
-    <!-- Check-In Dialog -->
-    <v-dialog v-model="checkInDialog" max-width="500">
-      <!-- Check-In Dialog Content -->
-      <v-card>
-        <v-card-title class="text-h5">Check In</v-card-title>
-        <v-card-text>
-          <v-text-field v-model="checkInData.name" label="Name"></v-text-field>
-          <v-text-field v-model="checkInData.password" label="Password" type="password"></v-text-field>
-        </v-card-text>
-        <v-card-actions class="align-center">
-          <v-btn color="primary" @click="checkIn" class="ml-10">Submit</v-btn>
-          <v-btn color="error" @click="checkInDialog = false">Cancel</v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
-
-    <!-- Check-Out Dialog -->
-    <v-dialog v-model="checkOutDialog" max-width="500">
-      <!-- Check-Out Dialog Content -->
-      <v-card>
-        <v-card-title class="text-h5">Check Out</v-card-title>
-        <v-card-text>
-          <v-text-field v-model="checkOutData.name" label="Name"></v-text-field>
-          <v-text-field v-model="checkOutData.password" label="Password" type="password"></v-text-field>
-        </v-card-text>
-        <v-card-actions>
-          <v-btn color="primary" @click="checkOut" class="ml-10">Submit</v-btn>
-          <v-btn color="error" @click="checkOutDialog = false">Cancel</v-btn>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
-
-    <!-- Data Table -->
-    <v-data-table :headers="headers" :items="items">
-      <!-- Table Content -->
-      <!-- <template v-slot:[`item.employeeId`]="{ item }">
-        <span>{{ item.employeeId }}</span>
+    <v-data-table :headers="headers" :items="items2">
+      <template v-slot:[`item.actions`]="{ index }">
+        <span>{{ index + 1 }}</span>
       </template>
-<template v-slot:[`item.timein`]="{ item }">
-        <span>{{ item.timein ? new Date(item.timein).toLocaleString() : '-' }}</span>
-      </template>
-<template v-slot:[`item.timeout`]="{ item }">
-        <span>{{ item.timeout ? new Date(item.timeout).toLocaleString() : '-' }}</span>
-      </template>
-<template v-slot:[`item.timework`]="{ item }">
-        <span>{{ item.timework ? item.timework + ' hours' : '-' }}</span>
-      </template> -->
       <template v-slot:bottom>
         <div class="text-center pt-2">
           <v-pagination v-model="page" :length="pageCount"></v-pagination>
