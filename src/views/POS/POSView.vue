@@ -7,6 +7,7 @@ import { useProductStore } from '@/stores/product'
 import { useReceiptStore } from '@/stores/receipt'
 import { usePosStore } from '@/stores/pos'
 
+import PromotionDialog from '../Promotion/PromotionDialog.vue'
 import ProductList from '@/components/ProductList.vue'
 import ReceiptCard from './ReceiptCard.vue'
 import MemberCard from './MemberCard.vue'
@@ -18,9 +19,11 @@ import ProductDetailDialog from './ProductDetailDialog.vue'
 import ReceiptDialog from './ReceiptDialog.vue'
 import ReceiptPaper from './ReceiptPaper.vue'
 import ReceiptItemList from '@/components/ReceiptItemList.vue'
+import { usePromotionStore } from '@/stores/promotion'
 
 const productStore = useProductStore()
 const receiptStore = useReceiptStore()
+const PromotionStore = usePromotionStore()
 const posStore = usePosStore()
 
 const product = ref<Product>()
@@ -64,6 +67,7 @@ function selected(p: Product) {
 
 onMounted(async () => {
   await posStore.getProducts()
+  await PromotionStore.getPromotions()
 })
 
 const divReceiptItems = ref<HTMLElement | null>(null)
@@ -168,6 +172,7 @@ const divReceiptItems = ref<HTMLElement | null>(null)
   <ReceiptDialogVue></ReceiptDialogVue>
   <ReceiptDialog></ReceiptDialog>
   <ReceiptPaper></ReceiptPaper>
+  <PromotionDialog></PromotionDialog>
   <ProductDetailDialog v-if="posStore.productCard === true"></ProductDetailDialog>
 </template>
 

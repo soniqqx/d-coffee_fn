@@ -8,9 +8,13 @@ import { useLoadingStore } from './loading'
 import { useMessageStore } from './massage'
 import orderService from '@/service/order'
 import { type Product } from '@/types/Product'
+import type { Promotion } from '@/types/Promotion'
+import { usePromotionStore } from './promotion'
+import memberService from '@/service/member'
 
 export const useReceiptStore = defineStore('receipt', () => {
   const memberStore = useMemberStore()
+  const promotionStore = usePromotionStore()
   const authStore = useAuthStore()
   const loadingStore = useLoadingStore()
   const messageStore = useMessageStore()
@@ -28,12 +32,14 @@ export const useReceiptStore = defineStore('receipt', () => {
     totalNet: 0,
     qty: 0,
     memberDiscount: 0,
+    promotionDiscount: 0,
     receivedAmount: 0,
     change: 0,
     paymentType: '',
     userId: authStore.getCurrentUser()!.id!,
     user: authStore.getCurrentUser()!,
-    memberId: 0
+    memberId: 0,
+    promotionId: 0
   })
   const receiptItems = ref<ReceiptItem[]>([])
   const Orders = ref<Receipt[]>([])
@@ -45,12 +51,14 @@ export const useReceiptStore = defineStore('receipt', () => {
     totalNet: 0,
     qty: 0,
     memberDiscount: 0,
+    promotionDiscount: 0,
     receivedAmount: 0,
     change: 0,
     paymentType: '',
     userId: authStore.getCurrentUser()!.id!,
     user: authStore.getCurrentUser()!,
-    memberId: 0
+    memberId: 0,
+    promotionId: 0
   })
   initReceipt()
   function initReceipt() {
@@ -61,12 +69,14 @@ export const useReceiptStore = defineStore('receipt', () => {
       totalNet: 0,
       qty: 0,
       memberDiscount: 0,
+      promotionDiscount: 0,
       receivedAmount: 0,
       change: 0,
       paymentType: '',
       userId: authStore.getCurrentUser()!.id!,
       user: authStore.getCurrentUser()!,
-      memberId: 0
+      memberId: 0,
+      promotionId: 0
     }
     receiptItems.value = []
   }
@@ -88,33 +98,6 @@ export const useReceiptStore = defineStore('receipt', () => {
         receiptPaperHistoryDialog.value = true
       }
       loadingStore.finish()
-
-      // console.log('Before')
-      // console.log(selectedReceipt)
-      // if (selectedReceipt) {
-      //   console.log('receiptItems')
-      //   console.log(receiptItems)
-      //   const listReceipt: Receipt = {
-      //     id: selectedReceipt.id,
-      //     createdDate: selectedReceipt.createdDate,
-      //     totalNet: selectedReceipt.totalNet,
-      //     memberDiscount: selectedReceipt.memberDiscount,
-      //     total: selectedReceipt.total,
-      //     change: selectedReceipt.change,
-      //     paymentType: selectedReceipt.paymentType,
-      //     receivedAmount: selectedReceipt.receivedAmount,
-      //     qty: selectedReceipt.qty,
-      //     user: selectedReceipt.user,
-      //     userId: selectedReceipt.userId,
-      //     member: selectedReceipt.member,
-      //     memberId: selectedReceipt.memberId,
-      //     receiptItems: selectedReceipt.receiptItems || []
-      //   }
-
-      //   Order.value = listReceipt
-      //   console.log('After')
-      //   console.log(Order.value)
-      // }
     } catch (e: any) {
       messageStore.showMessage(e.message)
       loadingStore.finish()
@@ -139,26 +122,20 @@ export const useReceiptStore = defineStore('receipt', () => {
     let total = 0
     let qty = 0
     for (const item of receiptItems.value) {
-      total = total + item.price * item.qty
-    }
-    for (const item of receiptItems.value) {
-      qty = qty + item.qty
+      total += item.price * item.qty
+      qty += item.qty
     }
     receipt.value!.qty = qty
-    const cash = receipt.value!.receivedAmount
     receipt.value!.total = total
-    const point = receipt.value!.memberDiscount
-    if (memberStore.editedMember) {
-      receipt.value!.totalNet = total - point
-      receipt.value!.change = cash - receipt.value!.totalNet
-    } else {
-      receipt.value!.totalNet = total
-      receipt.value!.change = cash - receipt.value!.totalNet
-    }
+    receipt.value!.totalNet = total
+    const memberDiscount = memberStore.editedMember ? receipt.value!.memberDiscount : 0
+    const promotionDiscount = promotionStore.editedPromotion ? receipt.value!.promotionDiscount : 0
+    receipt.value!.totalNet -= memberDiscount + promotionDiscount
+    receipt.value!.change = receipt.value!.receivedAmount - receipt.value!.totalNet
   }
   function calculateChange(): number {
     const receivedAmount = receipt.value!.receivedAmount || 0
-    const total = receipt.value!.total || 0
+    const total = receipt.value!.totalNet || 0
     const change = receivedAmount - total
     receipt.value!.change = change
     return change
@@ -189,15 +166,39 @@ export const useReceiptStore = defineStore('receipt', () => {
         sweet: product.sweet,
         productId: product.id
       }
-
+      receipt.value.promotionDiscount = 0
       await receiptItems.value.push(newReceiptItem)
       console.log(receiptItems.value)
     }
     calReceipt()
   }
+
+  async function addPromotion(promotion: Promotion) {
+    console.log(promotion)
+    let price
+    if (promotion.condition === 'priceDiscount') {
+      if (promotion.minQty <= receipt.value.qty && promotion.minPrice <= receipt.value.total) {
+        price = promotion.priceDiscount
+        receipt.value.promotionId = promotion.id!
+        receipt.value.promotionDiscount = price
+        receipt.value.totalNet -= receipt.value.promotionDiscount
+      }
+    } else if (promotion.condition === 'percentDiscount') {
+      if (promotion.minQty <= receipt.value.qty && promotion.minPrice <= receipt.value.total) {
+        price = promotion.percentDiscount / 100
+        receipt.value.promotionId = promotion.id!
+        receipt.value.promotionDiscount = price * receipt.value.totalNet
+        receipt.value.totalNet -= receipt.value.promotionDiscount
+      }
+    }
+    console.log(receipt.value.promotionDiscount)
+    console.log(receipt.value.totalNet)
+    calReceipt()
+  }
+
   async function hidePaymentTypeDialog() {
     const receivedAmount = receipt.value?.receivedAmount || 0
-    const total = receipt.value?.total || 0
+    const total = receipt.value?.totalNet || 0
     const change = receivedAmount - total
     if (paymentType.value === 'cash') {
       if (change >= 0) {
@@ -210,11 +211,12 @@ export const useReceiptStore = defineStore('receipt', () => {
       }
     } else if (paymentType.value === 'qrcode') {
       receipt.value!.paymentType = 'qrcode'
-      receipt.value!.receivedAmount = 0
+      receipt.value!.receivedAmount =   receipt.value!.totalNet
       receipt.value!.change = 0
       receiptDialog.value = false
       receiptPaperDialog.value = true
       console.log(JSON.stringify(receipt))
+
       order()
     } else {
       alert('กรุณาเลือกช่องทางการชำระเงิน')
@@ -245,10 +247,24 @@ export const useReceiptStore = defineStore('receipt', () => {
     if (selectedItem.qty === 0) {
       deleteReceiptItem(selectedItem)
     }
+    if (
+      promotionStore.editedPromotion.minQty >= receipt.value.qty ||
+      promotionStore.editedPromotion.minPrice >= receipt.value.total
+    ) {
+      receipt.value.promotionDiscount = 0
+    }
+    calReceipt()
   }
   const removeItem = (item: ReceiptItem) => {
     const index = receiptItems.value.findIndex((ri) => ri === item)
     receiptItems.value.splice(index, 1)
+    if (
+      promotionStore.editedPromotion.minQty >= receipt.value.qty ||
+      promotionStore.editedPromotion.minPrice >= receipt.value.total
+    ) {
+      receipt.value.promotionDiscount = 0
+    }
+    calReceipt()
   }
 
   const order = async () => {
@@ -267,12 +283,14 @@ export const useReceiptStore = defineStore('receipt', () => {
     await memberStore.clearSearch()
     receipt.value!.id = 0
     ;(receipt.value!.totalNet = 0),
+      (receipt.value!.promotionDiscount = 0),
       (receipt.value!.memberDiscount = 0),
       (receipt.value!.total = 0),
       (receipt.value!.receivedAmount = 0),
       (receipt.value!.change = 0),
       (receipt.value!.paymentType = ''),
       (receipt.value!.memberId = 0),
+      (receipt.value!.promotionId = 0),
       (receipt.value!.member = memberStore.initialMember),
       (receipt.value!.user = authStore.getCurrentUser()!)
     receiptItems.value = []
@@ -314,6 +332,7 @@ export const useReceiptStore = defineStore('receipt', () => {
     errorCashDialog,
     erDialog,
     receiptDialog,
+    addPromotion,
     hidePaymentTypeDialog,
     showReceiptDialog,
     generatePromptPay,

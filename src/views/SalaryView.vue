@@ -8,6 +8,8 @@ import { useSalaryStore } from '@/stores/salary'
 import { useUserStore } from '@/stores/user'
 import employee from '@/service/employee'
 
+// import SalaryDialog from '@/components/SalaryDialog.vue'
+
 const userStore = useUserStore()
 const salaryStore = useSalaryStore()
 
@@ -163,7 +165,7 @@ const page = ref(1)
 const itemsPerPage = ref<any>(6)
 
 const pageCount = computed(() => {
-  return Math.ceil(salaryStore.salarys.length / itemsPerPage.value)
+  return Math.ceil((filteredSalarys.value.length / itemsPerPage.value))
 })
 
 onMounted(async () => {
@@ -211,13 +213,18 @@ function closeReceipt() {
 }
 
 const formattedSalarys = computed(() => salaryStore.salarys.map((Salary) => ({ ...Salary })))
-
+const tab = ref(null)
 const filteredSalarys = computed(() => {
   const searchLower = search.value.toLowerCase()
-  return formattedSalarys.value.filter((Salary) =>
-    Salary.employee_Name.toLowerCase().includes(searchLower)
+  return formattedSalarys.value.filter(
+    (Salary) =>
+      (Salary.status.toLowerCase().includes(searchLower) && (tab.value === 1 || (tab.value === 2 && Salary.status === 'Pending'))) ||
+      (tab.value === 3 && Salary.status === 'Paid')
   )
 })
+
+// const bankAccount = computed(() => userStore.getBankAccountById(7))
+// const name = computed(() => employeeStore.getEmployeeNames())
 
 const sa = salaryStore.getSalarys()
 
@@ -231,7 +238,7 @@ const sa = salaryStore.getSalarys()
         <div>
           <div style="margin-left: 20px">
             <h1>SALARY</h1>
-            <div>{{ console.log(salaryStore.salarys) }}</div>
+            <div>{{ console.log(filteredSalarys) }}</div>
           </div>
         
           <!--title-->
@@ -258,16 +265,18 @@ const sa = salaryStore.getSalarys()
               <div style="text-align: left">New Salary</div>
             </v-btn>
           </v-card-title>
-          <v-tabs v-model="tab" color="brown">
+
+          <v-tabs v-model="tab" bg-color="primary">
             <v-tab :value="1">Total</v-tab>
-            <!-- <v-tab :value="2">Pending</v-tab> -->
+            <v-tab :value="2">Pending</v-tab>
+            <v-tab :value="3">Paid</v-tab>
+            <v-tab :value="4"></v-tab>
           </v-tabs>
           <v-window v-model="tab">
             <v-window-item :value="1">
               <div>
                 <!--table-->
-                <v-data-table v-model:page="page" :headers="headers as any" :items="salaryStore.salarys"
-                  :items-per-page="itemsPerPage">
+                <v-data-table v-model:page="page" :headers="headers as any" :items="salaryStore.salarys">
                   <template v-slot:bottom>
                     <div class="text-center pt-2">
                       <v-pagination v-model="page" :length="pageCount"></v-pagination>
@@ -300,8 +309,76 @@ const sa = salaryStore.getSalarys()
                 </v-data-table>
               </div>
             </v-window-item>
-          </v-window>
 
+            <!--Pending-->
+            <v-window-item :value="2">
+              <div>
+                <!--table-->
+                <v-data-table v-model:page="page" :headers="headers as any" :items="filteredSalarys">
+                  <template v-slot:bottom>
+                    <div class="text-center pt-2">
+                      <v-pagination v-model="page" :length="pageCount"></v-pagination>
+                    </div>
+                  </template>
+
+                  <template v-slot:[`item.payDate`]="{ value }">
+                    <!--PayDate format in Table-->
+                    {{ value.toLocaleDateString('en-GB') }}
+                  </template>
+
+                  <template v-slot:[`item.status`]="{ item }">
+                    <div class="text-start" v-if="item.status === 'Pending'">
+                      <v-chip color="red" class="text-uppercase" label size="small">Pending</v-chip>
+                    </div>
+                  </template>
+
+                  <template v-slot:[`item.actions`]="{ item }">
+                    <v-icon size="small" @click="deleteItem(item)"> mdi-delete </v-icon>
+                    <v-icon size="small" class="me-2" @click="editItem(item)"> mdi-pencil </v-icon>
+                    <v-icon size="small" @click="openPayDialog(item)">mdi-cash </v-icon>
+                    <v-icon size="small" @click="receiptSalary(item)"> mdi-printer </v-icon>
+                  </template>
+                  <template v-slot:no-data>
+                    <v-btn color="primary" @click="salaryStore.getSalarys()">Reset</v-btn>
+                  </template>
+                </v-data-table>
+              </div>
+            </v-window-item>
+
+            <!--Paid-->
+            <v-window-item :value="3">
+              <div>
+                <!--table-->
+                <v-data-table v-model:page="page" :headers="headers as any" :items="filteredSalarys">
+                  <template v-slot:bottom>
+                    <div class="text-center pt-2">
+                      <v-pagination v-model="page" :length="pageCount"></v-pagination>
+                    </div>
+                  </template>
+
+                  <template v-slot:[`item.payDate`]="{ value }">
+                    <!--PayDate format in Table-->
+                    {{ value.toLocaleDateString('en-GB') }}
+                  </template>
+
+                  <template v-slot:[`item.status`]="{ item }">
+                    <div class="text-start" v-if="item.status === 'Paid'">
+                      <v-chip color="green" class="text-uppercase" label size="small">Paid</v-chip>
+                    </div>
+                  </template>
+
+                  <template v-slot:[`item.actions`]="{ item }">
+                    <v-icon size="small" @click="deleteItem(item)"> mdi-delete </v-icon>
+                    <v-icon size="small" @click="receiptSalary(item)"> mdi-printer </v-icon>
+                  </template>
+                  <template v-slot:no-data>
+                    <v-btn color="primary" @click="salaryStore.getSalarys()">Reset</v-btn>
+                  </template>
+                </v-data-table>
+              </div>
+            </v-window-item>
+
+          </v-window>
         </div>
 
         <!--Bill-->

@@ -9,9 +9,11 @@ type ReceiptDto = {
     sweet: number
     category: string
   }[]
+  promotionId: number
   memberId: number
   userId: number
   memberDiscount: number
+  promotionDiscount: number
   change: number
   paymentType: string
   amount: number
@@ -23,18 +25,22 @@ function addOrder(receipt: Receipt, receiptItems: ReceiptItem[]) {
   console.log(receiptItems)
   const receiptDto: ReceiptDto = {
     orderItems: [],
+    promotionId: 0,
     userId: 0,
     memberId: 0,
     memberDiscount: 0,
+    promotionDiscount: 0,
     change: 0,
     paymentType: '',
     amount: 0,
     total: 0,
     totalBefore: 0
   }
+  receiptDto.promotionId = receipt.promotionId!
   receiptDto.memberId = receipt.memberId!
   receiptDto.userId = receipt.userId
   receiptDto.memberDiscount = receipt.memberDiscount
+  receiptDto.promotionDiscount = receipt.promotionDiscount
   receiptDto.change = receipt.change
   receiptDto.paymentType = receipt.paymentType
   receiptDto.amount = receipt.receivedAmount

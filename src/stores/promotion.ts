@@ -4,10 +4,13 @@ import { defineStore } from 'pinia'
 import promotionService from '@/service/promotion'
 import type { Promotion } from '@/types/Promotion'
 import { useMessageStore } from './massage'
+import { useReceiptStore } from './receipt'
+import product from '@/service/product'
 
 export const usePromotionStore = defineStore('promotion', () => {
   const loadingStore = useLoadingStore()
   const messageStore = useMessageStore()
+  const recieptStore = useReceiptStore()
   const promotions = ref<Promotion[]>([])
   const discount = ref(0)
   const promotionDialog = ref(false)
@@ -21,6 +24,7 @@ export const usePromotionStore = defineStore('promotion', () => {
     start_date: '',
     end_date: '',
     image: 'noimage.png',
+    product: [],
     files: []
   }
   const editedPromotion = ref<Promotion & { files: File[] }>(
@@ -69,9 +73,16 @@ export const usePromotionStore = defineStore('promotion', () => {
     loadingStore.doLoad()
     const promotion = editedPromotion.value
     const res = await promotionService.delPromotion(promotion)
-
     await getPromotions()
     loadingStore.finish()
+  }
+  
+  function checkstate(){
+    if(editedPromotion.value.minQty <= recieptStore.receipt.qty || editedPromotion.value.minPrice <= recieptStore.receipt.total){
+      return false
+    } else{
+      return true
+    }
   }
 
   function usePromotoin(id: number) {
@@ -93,6 +104,7 @@ export const usePromotionStore = defineStore('promotion', () => {
     discount,
     promotions,
     editedPromotion,
+    checkstate,
     usePromotoin,
     getPromotions,
     savePromotion,

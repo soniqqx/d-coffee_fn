@@ -25,6 +25,7 @@ function closeDialog() {
 <template>
   <v-dialog v-model="receiptStore.receiptPaperDialog" persistent width="690" height="auto">
     <v-card style="background-color: #fffff; font-family: 'Kanit'">
+    <v-card style="background-color: #ffffff; font-family: 'Kanit';">
       <v-card-text>
         <v-container>
           <v-row>
@@ -89,6 +90,8 @@ function closeDialog() {
             <v-col cols="6">Total Qty :</v-col><v-col cols="6">{{ receiptStore.receipt?.qty + ' unit' }}</v-col>
             <v-col cols="6">Total :</v-col><v-col cols="6">{{ receiptStore.receipt?.total + ' ฿' }}</v-col>
             <v-col cols="6">MemberDiscount :</v-col><v-col cols="6">{{ '- ' + receiptStore.receipt?.memberDiscount + ' ฿'
+              }}</v-col>
+              <v-col cols="6">PromotionDiscount :</v-col><v-col cols="6">{{ '- ' + receiptStore.receipt?.promotionDiscount + ' ฿'
               }}</v-col>
             <v-col cols="6">TotalNet :</v-col><v-col cols="6">{{ receiptStore.receipt?.totalNet + ' ฿' }}</v-col>
             <v-col cols="6">Cash :</v-col><v-col cols="6">{{ receiptStore.receipt?.receivedAmount + ' ฿' }}</v-col>

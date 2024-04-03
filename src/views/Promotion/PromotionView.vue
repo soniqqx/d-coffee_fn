@@ -5,6 +5,7 @@ import type { VForm } from 'vuetify/components'
 import { usePromotionStore } from '@/stores/promotion'
 import promotion from '@/service/promotion';
 import PromotionDialog from './PromotionDialog.vue';
+import { useProductStore } from '@/stores/product';
 
 const form = ref(false)
 const refForm = ref<VForm | null>(null)
@@ -12,25 +13,10 @@ const dialog = ref(false)
 const dialogDelete = ref(false)
 const loading = ref(false)
 const PromotionStore = usePromotionStore()
-// const intilEmployee: Promotion = {
-//   id: -1,
-//   name: "",
-//   gender: 'male',
-//   tel: "",
-//   Promotionname: "",
-//   password: "",
-//   role: 'barista',
-//   bankAccount: ''
-// }
-
-// const editedEmp = ref<Promotion>(JSON.parse(JSON.stringify(intilEmployee)))
-
+const productStore = useProductStore()
 const page = ref(1)
 const itemsPerPage = ref<any>(5)
 const search = ref<string>('')
-
-// const Employees = ref<Promotion[]>([])
-
 const headers = [
   {
     title: 'ID',
@@ -88,7 +74,7 @@ function closeDelete() {
 
 async function deleteItemConfirm() {
   closeDelete()
-  // console.log(Employees.value)
+  console.log(promotion)
   await PromotionStore.deletePromotion()
 }
 
@@ -97,18 +83,20 @@ const pageCount = computed(() => {
 })
 
 async function deleteItem(item: Promotion) {
-  // await PromotionStore.getPromotion(item.id)
-  // dialogDelete.value = true
-  // editedIndex = -1
+  if (!item.id) return
+  await PromotionStore.getPromotion(item.id!)
+  dialogDelete.value = true
+  editedIndex = -1
 }
 
-async function editItem(employee: Promotion) {
-  // console.log(employee)
-  // await PromotionStore.getPromotion(employee.id)
-  // dialog.value = true
+async function editItem(item: Promotion) {
+  console.log(item)
+  await PromotionStore.getPromotion(item.id!)
+  dialog.value = true
 }
 
 function closeDialog() {
+  console.log(productStore.products)
   dialog.value = false
   nextTick(() => {
     PromotionStore.clearForm()
@@ -128,18 +116,14 @@ const formattedEmployees = computed(() =>
   PromotionStore.promotions.map((Promotion) => ({ ...Promotion }))
 )
 
-const filteredEmployees = computed(() => {
+const filteredPromotion = computed(() => {
   const searchLower = search.value.toLowerCase()
   return formattedEmployees.value.filter((promotions) =>
     promotions.name.toLowerCase().includes(searchLower)
   )
 })
-function open() {
-  PromotionStore.promotionDialog = true
-}
 
 onMounted(async () => {
-  console.log(PromotionStore.editedPromotion)
   await PromotionStore.getPromotions()
 })
 </script>
@@ -162,131 +146,72 @@ onMounted(async () => {
                   <v-icon icon="mdi mdi-account-plus" size="25px" class="mr-2"></v-icon>
                   <div style="text-align: left">New Promotion</div>
                 </v-btn>
-                <v-btn color="success" variant="flat" style="width: 150px; height: 50px" class="mb-3"
-                  @click="open()">OOOOOOOOO</v-btn>
               </div>
             </template>
             <v-card title="Employee Profile" class="pt-6" style="text-align: center">
-              <v-card-title color="blue"
-                ><v-card-text>
+              <v-card-title color="blue"><v-card-text>
                   <v-form ref="refForm" v-model="form" @submit.prevent="onSubmit">
                     <v-container>
                       <v-row>
                         <v-col cols="12" sm="12" md="4">
-                          <v-text-field
-                            v-model="PromotionStore.editedPromotion.name"
-                            :readonly="loading"
-                            :rules="[(v) => !!v || 'Field is required']"
-                            class="mb-2"
-                            clearable
-                            label="Name"
-                            placeholder="Enter Promotion Name"
-                            variant="outlined"
-                          ></v-text-field>
+                          <v-text-field v-model="PromotionStore.editedPromotion.name" :readonly="loading"
+                            :rules="[(v) => !!v || 'Field is required']" class="mb-2" clearable label="Name"
+                            placeholder="Enter Promotion Name" variant="outlined"></v-text-field>
                         </v-col>
 
                         <v-col cols="12" sm="12" md="4">
-                          <v-text-field
-                            v-model="PromotionStore.editedPromotion.condition"
-                            :readonly="loading"
-                            class="mb-2"
-                            clearable
-                            label="condition"
-                            placeholder="Enter your condition"
-                            variant="outlined"
-                          ></v-text-field>
+                          <v-text-field v-model="PromotionStore.editedPromotion.condition" :readonly="loading"
+                            class="mb-2" clearable label="condition" placeholder="Enter your condition"
+                            variant="outlined"></v-text-field>
                         </v-col>
 
                         <v-col cols="12" sm="12" md="4">
-                          <v-text-field
-                            v-model="PromotionStore.editedPromotion.percentDiscount"
-                            :readonly="loading"
-                            :rules="[(v) => !!v || 'Field is required']"
-                            clearable
-                            label="percentDiscount"
-                            placeholder="Enter your percentDiscount"
-                            variant="outlined"
-                          ></v-text-field>
+                          <v-text-field v-model="PromotionStore.editedPromotion.percentDiscount" :readonly="loading"
+                            :rules="[(v) => !!v || 'Field is required']" clearable label="percentDiscount"
+                            placeholder="Enter your percentDiscount" variant="outlined"></v-text-field>
                         </v-col>
 
                         <v-col cols="12" sm="12" md="4">
-                          <v-text-field
-                            v-model="PromotionStore.editedPromotion.priceDiscount"
-                            :readonly="loading"
-                            :rules="[(v) => !!v || 'Field is required']"
-                            clearable
-                            label="priceDiscount"
-                            placeholder="Enter your priceDiscount"
-                            variant="outlined"
-                          ></v-text-field>
+                          <v-text-field v-model="PromotionStore.editedPromotion.priceDiscount" :readonly="loading"
+                            :rules="[(v) => !!v || 'Field is required']" clearable label="priceDiscount"
+                            placeholder="Enter your priceDiscount" variant="outlined"></v-text-field>
                         </v-col>
                         <v-col cols="12" sm="12" md="4">
-                          <v-text-field
-                            v-model="PromotionStore.editedPromotion.minQty"
-                            :readonly="loading"
-                            :rules="[(v) => !!v || 'Field is required']"
-                            clearable
-                            label="minQty"
-                            placeholder="Enter your minQty"
-                            variant="outlined"
-                          ></v-text-field>
+                          <v-text-field v-model="PromotionStore.editedPromotion.minQty" :readonly="loading"
+                            :rules="[(v) => !!v || 'Field is required']" clearable label="minQty"
+                            placeholder="Enter your minQty" variant="outlined"></v-text-field>
                         </v-col>
 
                         <v-col cols="12" sm="12" md="4">
-                          <v-text-field
-                            v-model="PromotionStore.editedPromotion.minPrice"
-                            :readonly="loading"
-                            :rules="[(v) => !!v || 'Field is required']"
-                            clearable
-                            label="minPrice"
-                            placeholder="Enter your minPrice"
-                            variant="outlined"
-                          ></v-text-field>
+                          <v-text-field v-model="PromotionStore.editedPromotion.minPrice" :readonly="loading"
+                            :rules="[(v) => !!v || 'Field is required']" clearable label="minPrice"
+                            placeholder="Enter your minPrice" variant="outlined"></v-text-field>
                         </v-col>
 
                         <v-col cols="12" sm="12" md="4">
-                          <v-text-field
-                            v-model="PromotionStore.editedPromotion.start_date"
-                            :readonly="loading"
-                            :rules="[(v) => !!v || 'Field is required']"
-                            clearable
-                            label="start_date"
-                            placeholder="Enter your start_date"
-                            variant="outlined"
-                          ></v-text-field>
+                          <v-text-field v-model="PromotionStore.editedPromotion.start_date" :readonly="loading"
+                            :rules="[(v) => !!v || 'Field is required']" clearable label="start_date"
+                            placeholder="Enter your start_date" variant="outlined"></v-text-field>
                         </v-col>
 
                         <v-col cols="12" sm="12" md="4">
-                          <v-text-field
-                            v-model="PromotionStore.editedPromotion.end_date"
-                            :readonly="loading"
-                            :rules="[(v) => !!v || 'Field is required']"
-                            clearable
-                            label="end_date"
-                            placeholder="Enter your end_date"
-                            variant="outlined"
-                          ></v-text-field>
+                          <v-text-field v-model="PromotionStore.editedPromotion.end_date" :readonly="loading"
+                            :rules="[(v) => !!v || 'Field is required']" clearable label="end_date"
+                            placeholder="Enter your end_date" variant="outlined"></v-text-field>
                         </v-col>
 
                         <v-col cols="12" sm="12" md="6">
-                          <v-file-input
-                            v-model="PromotionStore.editedPromotion.files"
-                            variant="outlined"
-                            :rules="[
-                              (value) => {
-                                return (
-                                  !value ||
-                                  !value.length ||
-                                  value[0].size < 2000000 ||
-                                  'Image size should be less than 2 MB!'
-                                )
-                              }
-                            ]"
-                            accept="image/png, image/jpeg, image/bmp"
-                            label="Image"
-                            placeholder="Pick an avatar"
-                            prepend-icon="mdi-camera"
-                          ></v-file-input>
+                          <v-file-input v-model="PromotionStore.editedPromotion.files" variant="outlined" :rules="[
+            (value) => {
+              return (
+                !value ||
+                !value.length ||
+                value[0].size < 2000000 ||
+                'Image size should be less than 2 MB!'
+              )
+            }
+          ]" accept="image/png, image/jpeg, image/bmp" label="Image" placeholder="Pick an avatar"
+                            prepend-icon="mdi-camera"></v-file-input>
                         </v-col>
                       </v-row>
                     </v-container>
@@ -366,12 +291,8 @@ onMounted(async () => {
 
         <!-- table -->
         <div>
-          <v-data-table
-            v-model:page="page"
-            :headers="headers"
-            :items="PromotionStore.promotions"
-            :items-per-page="itemsPerPage"
-          >
+          <v-data-table v-model:page="page" :headers="headers" :items="PromotionStore.promotions"
+            :items-per-page="itemsPerPage">
             <template v-slot:bottom>
               <div class="text-center pt-2">
                 <v-pagination v-model="page" :length="pageCount"></v-pagination>
