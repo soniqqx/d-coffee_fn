@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { ref, nextTick, onMounted } from 'vue'
 import { useReportStockStore } from '@/stores/reportstock'
+import { useCheckStockStore } from '@/stores/checkstock'
+import { useStockReceiptStore } from '@/stores/stockreceipt'
 import type { VForm } from 'vuetify/components'
 
-const itemsPerPage = ref<any>(8)
-const page = ref(1)
-const tab = ref('')
-const SelectDatedialog = ref(false)
 const reportStore = useReportStockStore()
+const checkStockStore = useCheckStockStore()
+const stockReceiptStore = useStockReceiptStore()
+
 const headers = [
   {
     title: 'Month',
@@ -20,16 +21,17 @@ const headers = [
     value: 'name'
   },
   {
-    title: 'count_per_month ',
+    title: 'count_per_month',
     key: 'count_per_month',
     value: 'count_per_month'
   }
 ]
+
 const headersStatus = [
   {
     title: 'ID',
-    key: 'id',
-    value: 'id'
+    key: 'ROWID',
+    value: 'ROWID'
   },
   {
     title: 'CheckStockDate',
@@ -48,21 +50,86 @@ const headersStatus = [
   },
   {
     title: 'Status',
-    key: 'status',
-    value: 'status'
+    key: 'Status',
+    value: 'Status'
   }
 ]
-async function save() {
-  const { valid } = await refForm.value!.validate()
-  if (!valid) return
-  if (OrderReceiptStore.stockReceiptItems.length === 0) return
 
-  OrderReceiptStore.saveStockReceipt()
-  closeDialog()
+const headersCheckAVG = [
+  {
+    title: 'ID',
+    key: 'RowID',
+    value: 'RowID'
+  },
+  {
+    title: 'Name',
+    key: 'Name',
+    value: 'Name'
+  },
+  {
+    title: 'AvgTotal',
+    key: 'avg_total',
+    value: 'avg_total'
+  },
+  {
+    title: 'TotalPrice',
+    key: 'totalPrice',
+    value: 'totalPrice'
+  },
+  {
+    title: 'StatusAvg',
+    key: 'Status_Avg',
+    value: 'Status_Avg'
+  }
+]
+const headersShowAVG = [
+  {
+    title: 'name',
+    key: 'name',
+    value: 'name'
+  },
+  {
+    title: 'total',
+    key: 'total',
+    value: 'total'
+  },
+  {
+    title: 'avg_value',
+    key: 'avg_value',
+    value: 'avg_value'
+  }
+]
+const itemsPerPage = ref<any>(8)
+const page = ref(1)
+const tab = ref('')
+const loading = ref(false)
+const SelectDatedialog = ref(false)
+const ShowAVGdialog = ref(false)
+const refForm = ref<VForm | null>(null)
+
+function closeDialog() {
+  SelectDatedialog.value = false
+  nextTick(() => {
+    checkStockStore.clearCheckStock()
+  })
+}
+
+function CheckAvg() {
+  stockReceiptStore.CheckAvg(stockReceiptStore.editedStockReceipt)
+  ShowAVGdialog.value = false
+}
+
+function statusStock() {
+  checkStockStore.showStatusStock(checkStockStore.editedCheckStock)
+  SelectDatedialog.value = false
 }
 
 onMounted(() => {
-  reportStore.CheeckStockPerMonth()
+  stockReceiptStore.editedStockReceipt.receiptDate = new Date()
+  stockReceiptStore.CheckAvg(stockReceiptStore.editedStockReceipt)
+  checkStockStore.editedCheckStock.checkStockDate = new Date()
+  checkStockStore.showStatusStock(checkStockStore.editedCheckStock)
+  stockReceiptStore.ShowAvg()
 })
 </script>
 
@@ -77,17 +144,17 @@ onMounted(() => {
     </div>
   </v-tabs>
   <h1 style="text-align: left" class="ml-5">ReportCheckStock</h1>
-  <v-data-table
+  <!-- <v-data-table
     v-model:page="page"
     :headers="headers"
     :items="reportStore.checkStocksData"
     :items-per-page="itemsPerPage"
-  ></v-data-table>
+  ></v-data-table> -->
 
-  <v-btn style="background-color: saddlebrown; width: 150px; height: 45px" class="mr-4">
-    Select Date
+  <v-btn style="background-color: sienna; width: 170px; height: 45px" class="mr-4">
+    CheckStockStatus
     <v-dialog v-model="SelectDatedialog" activator="parent" width="auto" persistent>
-      <v-sheet width="400" height="400" class="mx-auto">
+      <v-sheet width="400" height="250" class="mx-auto">
         <v-card-title style="text-align: center" class="mt-5">Date</v-card-title>
         <v-form
           fast-fail
@@ -96,13 +163,13 @@ onMounted(() => {
           style="margin-left: 10px; margin-right: 10px"
         >
           <v-text-field
-            v-model="expensesStore.editedExpense.createDate"
+            v-model="checkStockStore.editedCheckStock.checkStockDate"
             :readonly="loading"
             :rules="[(v) => !!v || 'required']"
             class="mb-2"
             label="Open Date"
             variant="outlined"
-            type="date"
+            type="month"
           ></v-text-field>
           <v-btn
             style="width: 150px; height: 50px"
@@ -115,7 +182,7 @@ onMounted(() => {
           <v-btn
             style="width: 150px; height: 50px"
             variant="flat"
-            @click="save"
+            @click="statusStock()"
             class="ms-10"
             color="success"
             >Save</v-btn
@@ -127,7 +194,67 @@ onMounted(() => {
   <v-data-table
     v-model:page="page"
     :headers="headersStatus"
-    :items="reportStore.checkStocksData"
+    :items="checkStockStore.checkStocksData"
+    :items-per-page="itemsPerPage"
+  ></v-data-table>
+  <v-btn style="background-color: sienna; width: 170px; height: 45px" class="mr-4">
+    ShowAVG
+    <v-dialog v-model="ShowAVGdialog" activator="parent" width="auto" persistent>
+      <v-sheet width="400" height="250" class="mx-auto">
+        <v-card-title style="text-align: center" class="mt-5">Date</v-card-title>
+        <v-form
+          fast-fail
+          @submit.prevent
+          ref="refForm"
+          style="margin-left: 10px; margin-right: 10px"
+        >
+          <v-text-field
+            v-model="stockReceiptStore.editedStockReceipt.receiptDate"
+            :readonly="loading"
+            :rules="[(v) => !!v || 'required']"
+            class="mb-2"
+            label="Open Date"
+            variant="outlined"
+            type="month"
+          ></v-text-field>
+          <v-btn
+            style="width: 150px; height: 50px"
+            variant="flat"
+            @click="ShowAVGdialog = false"
+            class="ms-5"
+            color="red"
+            >Cancel</v-btn
+          >
+          <v-btn
+            style="width: 150px; height: 50px"
+            variant="flat"
+            @click="CheckAvg()"
+            class="ms-10"
+            color="success"
+            >Save</v-btn
+          >
+        </v-form>
+      </v-sheet>
+    </v-dialog></v-btn
+  >
+  <v-data-table
+    v-model:page="page"
+    :headers="headersCheckAVG"
+    :items="stockReceiptStore.stockReceiptsData"
+    :items-per-page="itemsPerPage"
+  ></v-data-table>
+  <label style="font-size: large" class="ml-4">ShowAVG</label>
+  <br>
+  <v-data-table
+    v-model:page="page"
+    :headers="headersShowAVG"
+    :items="stockReceiptStore.stockReceiptsDa"
     :items-per-page="itemsPerPage"
   ></v-data-table>
 </template>
+
+<style scoped>
+* {
+  font-family: 'Kanit';
+}
+</style>

@@ -16,10 +16,8 @@ export const useReportStockStore = defineStore('report-check-stock', () => {
   async function CheeckStockPerMonth() {
     try {
       loadingStore.doLoad()
-      const res = await ReportStockService.CheeckStockPerMonth()
+
       //   console.log(res)
-      checkStocks.value = res.data
-      checkStocksData.value = res.data
       loadingStore.finish()
     } catch {
       loadingStore.finish()

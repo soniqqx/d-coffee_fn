@@ -60,6 +60,18 @@ export const useCheckStockStore = defineStore('checkStock', () => {
       loadingStore.finish()
     }
   }
+  async function showStatusStock(checkStock: CheckStock) {
+    try {
+      loadingStore.doLoad()
+      const res = await CheckStockService.showStatusStock(checkStock)
+      console.log(res.data)
+      checkStocks.value = res.data
+      checkStocksData.value = res.data
+      loadingStore.finish()
+    } catch {
+      loadingStore.finish()
+    }
+  }
 
   async function getCheckStocks() {
     try {
@@ -153,6 +165,7 @@ export const useCheckStockStore = defineStore('checkStock', () => {
     clearCheckStock,
     clearCheckStockItems,
     addCheckStockItems,
-    saveCheckStock
+    saveCheckStock,
+    showStatusStock
   }
 })

@@ -13,6 +13,7 @@ export const useStockReceiptStore = defineStore('stock-receipt', () => {
   const stockReceiptItems = ref<StockReceiptItem[]>([])
   const stockReceipts = ref<StockReceipt>()
   const stockReceiptsData = ref<StockReceipt[]>([])
+  const stockReceiptsDa = ref<StockReceipt[]>([])
   const initialStockReceiptItems: StockReceiptItem = {
     id: -1,
     name: '',
@@ -67,6 +68,33 @@ export const useStockReceiptStore = defineStore('stock-receipt', () => {
       const res = await StockReceiptService.getStockReceipts()
       stockReceipts.value = res.data
       stockReceiptsData.value = res.data
+      loadingStore.finish()
+    } catch (error) {
+      loadingStore.finish()
+      console.error(error)
+    }
+  }
+  async function CheckAvg(stockReceipt: StockReceipt) {
+    try {
+      loadingStore.doLoad()
+      const res = await StockReceiptService.CheckAvg(stockReceipt)
+      stockReceipts.value = res.data
+      stockReceiptsData.value = res.data
+      console.log(stockReceiptsData)
+      loadingStore.finish()
+    } catch (error) {
+      loadingStore.finish()
+      console.error(error)
+    }
+  }
+  async function ShowAvg() {
+    try {
+      loadingStore.doLoad()
+      const res = await StockReceiptService.ShowAvg()
+      console.log(res)
+      stockReceipts.value = res.data
+      stockReceiptsDa.value = res.data
+      console.log(stockReceiptsDa)
       loadingStore.finish()
     } catch (error) {
       loadingStore.finish()
@@ -140,6 +168,7 @@ export const useStockReceiptStore = defineStore('stock-receipt', () => {
     stockReceiptItems.value.splice(index, 1)
   }
   return {
+    stockReceiptsDa,
     stockReceipts,
     stockReceiptItems,
     stockReceiptsData,
@@ -151,6 +180,8 @@ export const useStockReceiptStore = defineStore('stock-receipt', () => {
     saveStockReceipt,
     getStockReceipt,
     getStockReceipts,
-    removeStockReceiptItem
+    removeStockReceiptItem,
+    CheckAvg,
+    ShowAvg
   }
 })

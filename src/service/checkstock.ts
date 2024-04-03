@@ -9,7 +9,10 @@ type CheckStockDto = {
   }[]
   userId: number
 }
-
+type checkDate = {
+  month?: string
+  year?: string
+}
 function getCheckStock(id: number) {
   return http.get(`/check-stock/${id}`)
 }
@@ -17,7 +20,11 @@ function getCheckStock(id: number) {
 function getCheckStocks() {
   return http.get('/check-stock')
 }
-
+function extractDayAndMonth(date: Date): { year: string; month: string } {
+  const year = new Date(date).toLocaleDateString('en-GB', { year: 'numeric' })
+  const month = new Date(date).toLocaleDateString('en-GB', { month: '2-digit' })
+  return { year, month }
+}
 function addCheckStock(orderReceipt: CheckStock, checkStockItems: CheckStockItem[]) {
   const CheckStockDto: CheckStockDto = {
     checkStockItems: [],
@@ -32,4 +39,13 @@ function addCheckStock(orderReceipt: CheckStock, checkStockItems: CheckStockItem
   })
   return http.post('/check-stock', CheckStockDto)
 }
-export default { addCheckStock, getCheckStock, getCheckStocks }
+async function showStatusStock(checkstock: CheckStock) {
+  const checkDate: checkDate = {
+    month: '',
+    year: ''
+  }
+  checkDate.month = extractDayAndMonth(checkstock.checkStockDate).month
+  checkDate.year = extractDayAndMonth(checkstock.checkStockDate).year
+  return await http.get(`/check-stock/showstatus/${checkDate.month}/${checkDate.year}`)
+}
+export default { addCheckStock, getCheckStock, getCheckStocks, showStatusStock }
