@@ -41,49 +41,28 @@ defineExpose({
           </tr>
         </thead>
         <tbody>
-          <tr
-            v-for="(item, index) of receiptStore.receiptItems"
-            :key="item.id"
-            :style="{ backgroundColor: index % 2 === 0 ? '#eeeeee' : '#ffffff' }"
-          >
+          <tr v-for="(item, index) of receiptStore.receiptItems" :key="item.id"
+            :style="{ backgroundColor: index % 2 === 0 ? '#eeeeee' : '#ffffff' }">
             <td>{{ index + 1 }}</td>
-            <td class="truncate">{{ item.name }}</td>
+            <td  class="truncate">{{ item.name }}</td>
             <td>{{ item.category }}</td>
             <td>{{ item.sweet }}</td>
             <td>{{ item.price }}</td>
-            <td class="truncate">
-              <v-btn
-                color="gray"
-                icon="mdi-minus"
-                density="compact"
-                size="s"
-                @click="receiptStore.decUnitOfReceiptItem(item)"
-              ></v-btn>
+            <td>
+              <v-btn color="gray" icon="mdi-minus" density="compact" size="s"
+                @click="receiptStore.decUnitOfReceiptItem(item)"></v-btn>
               {{ item.qty }}
-              <v-btn
-                color="gray"
-                icon="mdi-plus"
-                density="compact"
-                size="s"
-                @click="receiptStore.incUnitOfReceiptItem(item)"
-              ></v-btn>
+              <v-btn color="gray" icon="mdi-plus" density="compact" size="s"
+                @click="receiptStore.incUnitOfReceiptItem(item)"></v-btn>
             </td>
             <td>{{ item.price * item.qty }}</td>
             <td>
-              <v-btn
-                color="red"
-                icon="mdi-delete"
-                density="compact"
-                size="s"
-                @click="
-                  () => {
-                    receiptStore.removeItem(item)
-                  }
-                "
-              ></v-btn>
+              <v-btn color="red" icon="mdi-delete" density="compact" size="s"
+                @click="() => { receiptStore.removeItem(item) }"></v-btn>
             </td>
           </tr>
         </tbody>
+
       </v-table>
     </v-sheet>
   </div>
@@ -91,6 +70,7 @@ defineExpose({
 
 <style scoped>
 .truncate {
+  max-width: 120px; /* Adjust the maximum width as needed */
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
