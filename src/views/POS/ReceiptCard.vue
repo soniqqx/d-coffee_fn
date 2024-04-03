@@ -4,6 +4,7 @@ import { usePromotionStore } from '@/stores/promotion';
 import { useReceiptStore } from '@/stores/receipt'
 import PromotionDialog from '@/views/Promotion/PromotionDialog.vue';
 import { ref } from 'vue'
+import ErrorDialog from './ErrorDialog.vue';
 
 const receiptStore = useReceiptStore()
 const memberStore = useMemberStore()
@@ -27,6 +28,7 @@ async function useMemberPointConfirm(value: string) {
   }else{
     receiptStore.calReceipt()
     memberStore.editedMember.point -= point
+    updatePointDiscount(value)
     dialogUseMemberPoint.value = false
   }
 }
@@ -70,8 +72,7 @@ function openPromotionDialog() {
     <v-card>
       <v-card-title class="font ma-4" style="text-align: center">Use Point
       </v-card-title>
-      <v-text-field v-model="point" :rules="[required]" clearable label="Point" variant="outlined" class="mr-7 ml-7"
-        @input="updatePointDiscount(point)"></v-text-field>
+      <v-text-field v-model="point" :rules="[required]" clearable label="Point" variant="outlined" class="mr-7 ml-7" type="number"></v-text-field>
       <v-card-actions>
         <v-btn color="red" variant="flat" style="width: 100px; height: 40px" class="ml-5 mr-9 mb-5" rounded="xl"
           @click="closeUseMemberPoint">Cancel</v-btn>
