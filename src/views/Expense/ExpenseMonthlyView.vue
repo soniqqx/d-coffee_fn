@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import { useAuthStore } from '@/stores/auth'
 import { useBranchStore } from '@/stores/branch'
 import { useExpenseStore } from '@/stores/expense'
 import type { Branch } from '@/types/Branch'
 import type { Expense } from '@/types/Expense'
+import type { User } from '@/types/User'
 import { computed, nextTick, onMounted, ref } from 'vue'
 import type { VForm } from 'vuetify/components'
 
@@ -94,6 +96,9 @@ let selectedExpense: Expense | null = null
 const search = ref<string>('')
 const dialogSumMonth = ref(false)
 const dialogGraph = ref(false)
+const userStore = useAuthStore()
+const selectedBranchIndex = ref(null)
+const dialogSelectBranch = ref(false)
 
 function onSubmit() {}
 
@@ -156,6 +161,15 @@ function showMonthExp() {
   closeDialog()
 }
 
+const showTableBranch = (branch: any) => {
+  if (branch) {
+    selectedBranchIndex.value = branch.id
+  }
+  dialogSelectBranch.value = false
+  dialogDelete.value = false
+  console.log('Selected branch:', branch)
+}
+
 onMounted(async () => {
   await expensesStore.getExpenses()
   await branchStore.getBranchs()
@@ -175,6 +189,14 @@ function filterExpensesForMonth(expenses: any[], selectedMonth: string) {
     return expenseMonth === selectedMonth
   })
 }
+
+const isAdmin = computed(() => {
+  const currentUser: User | null = userStore.getCurrentUser()
+  if (currentUser !== null && currentUser !== undefined) {
+    return currentUser.roles.some((role) => role.name === 'Manager' || role.name === 'Owner')
+  }
+  return false
+})
 </script>
 <template>
   <div class="text-right">
@@ -182,7 +204,20 @@ function filterExpensesForMonth(expenses: any[], selectedMonth: string) {
       <h1 style="text-align: left" class="ml-5">EXPENSES</h1>
 
       <v-spacer></v-spacer>
-
+      <v-menu id="menu-activator" v-if="isAdmin">
+        <template v-slot:activator="{ props }">
+          <v-btn color="rgb(139, 82, 38)" v-bind="props"> Select Branch </v-btn>
+        </template>
+        <v-list>
+          <v-list-item
+            v-for="(branch, index) in branchStore.branchs"
+            :key="index"
+            @click="showTableBranch(branch)"
+          >
+            <v-list-item-title style="text-align: center">{{ branch.address }}</v-list-item-title>
+          </v-list-item>
+        </v-list>
+      </v-menu>
       <!-- dialog เพิ่มค่าใช้จ่าย -->
       <v-dialog v-model="dialog" persistent width="600">
         <template v-slot:activator="{ props }">
@@ -232,14 +267,6 @@ function filterExpensesForMonth(expenses: any[], selectedMonth: string) {
                       :return-object="true"
                     ></v-combobox>
                   </v-col>
-                  <!-- <v-col cols="12" sm="6">
-                    <v-text-field
-                      :readonly="loading"
-                      class="mb-2"
-                      label="Other"
-                      variant="outlined"
-                    ></v-text-field>
-                  </v-col> -->
 
                   <v-col cols="12" sm="6">
                     <v-text-field
@@ -307,9 +334,6 @@ function filterExpensesForMonth(expenses: any[], selectedMonth: string) {
     <v-tab :to="{ name: 'expense' }">Expense</v-tab>
     <v-tab :to="{ name: 'monthly-expense' }">Monthly Expenses</v-tab>
     <v-tab :to="{ name: 'annual-expense' }">Annual Expenses</v-tab>
-    <!-- <v-tab :value="4">Others</v-tab> -->
-    <!-- <v-tab :value="5">monthlyExpenses</v-tab>
-        <v-tab :value="6">yearlyExpenses</v-tab> -->
     <v-spacer></v-spacer>
   </v-tabs>
   <h3 style="text-align: start">
@@ -413,6 +437,7 @@ function filterExpensesForMonth(expenses: any[], selectedMonth: string) {
           <p>Name : {{ selectedExpense.name }}</p>
           <p>Branch : {{ selectedExpense.branchName?.address }}</p>
           <p>Bill Type : {{ selectedExpense.billType }}</p>
+          <p>Note : {{ selectedExpense.note }}</p>
           <p>Total Amount : {{ selectedExpense.totalAmount }}</p>
         </div>
       </v-card-text>

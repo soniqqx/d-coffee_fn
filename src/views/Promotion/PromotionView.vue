@@ -179,7 +179,7 @@ onMounted(async () => {
                           v-if="PromotionStore.editedPromotion.condition === 'percentDiscount'">
                           <v-text-field v-model="PromotionStore.editedPromotion.percentDiscount" :readonly="loading"
                             :rules="[(v: any) => !!v || 'Field is required', (v: string) => /^\d+$/.test(v) || 'must contain only digits']"
-                            clearable label="Percent Diszcount" placeholder="Enter your Percent Discount"
+                            clearable label="Percent Discount" placeholder="Enter your Percent Discount"
                             variant="outlined"></v-text-field>
                         </v-col>
 

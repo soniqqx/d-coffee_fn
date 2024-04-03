@@ -389,9 +389,7 @@ const isAdmin = computed(() => {
     <v-tab :to="{ name: 'expense' }">Expense</v-tab>
     <v-tab :to="{ name: 'monthly-expense' }">Monthly Expenses</v-tab>
     <v-tab :to="{ name: 'annual-expense' }">Annual Expenses</v-tab>
-    <!-- <v-tab :value="4">Others</v-tab> -->
-    <!-- <v-tab :value="5">monthlyExpenses</v-tab>
-        <v-tab :value="6">yearlyExpenses</v-tab> -->
+
     <v-spacer></v-spacer>
     <!-- ปุ่ม billtype  Water-->
     <!-- <v-dialog v-model="dialogWater" persistent width="1000">
