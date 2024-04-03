@@ -57,7 +57,7 @@ onMounted(async () => {
                   <td class="text-center">{{ item.userId }}</td>
                   <td class="text-center">{{ formatDate(item.created) }}</td>
                   <td class="text-center">
-                    {{ item.memberId }}
+                    {{ item.member?.name }}
                   </td>
                   <td class="text-center">{{ item.qty }}</td>
                   <td class="text-center">{{ item.total }}</td>

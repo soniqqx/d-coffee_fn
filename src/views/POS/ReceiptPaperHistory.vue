@@ -24,8 +24,7 @@ function closeDialog() {
 
 <template>
   <v-dialog v-model="receiptStore.receiptPaperHistoryDialog" persistent width="690" height="auto">
-    <v-card style="background-color: #ffffff; font-family: 'Kanit';">
-
+    <v-card style="background-color: #ffffff; font-family: 'Kanit'">
       <v-card-text>
         <v-container>
           <v-row>
@@ -77,7 +76,9 @@ function closeDialog() {
             <v-col cols="6">Total :</v-col
             ><v-col cols="6">{{ receiptStore.Order?.total + ' ฿' }}</v-col>
             <v-col cols="6">MemberDiscount :</v-col
-            ><v-col cols="6">{{ '- ' + receiptStore.Order?.discount + ' ฿' }}</v-col>
+            ><v-col cols="6">{{ '- ' + receiptStore.Order?.memberDiscount + ' ฿' }}</v-col>
+            <v-col cols="6">PromotionDiscount :</v-col
+            ><v-col cols="6">{{ '- ' + receiptStore.Order?.promotionDiscount + ' ฿' }}</v-col>
             <v-col cols="6">TotalNet :</v-col
             ><v-col cols="6">{{ receiptStore.Order!.totalNet + ' ฿' }}</v-col>
             <v-col cols="6">Cash :</v-col
@@ -86,17 +87,6 @@ function closeDialog() {
             ><v-col cols="6">{{ receiptStore.Order!.change + ' ฿' }}</v-col>
             <v-col cols="6">Payment :</v-col
             ><v-col cols="6">{{ receiptStore.Order!.paymentType }}</v-col>
-            <v-col cols="6">Total Qty :</v-col><v-col cols="6">{{ receiptStore.Order?.qty + ' unit' }}</v-col>
-            <v-col cols="6">Total :</v-col><v-col cols="6">{{ receiptStore.Order?.total + ' ฿' }}</v-col>
-            <v-col cols="6">MemberDiscount :</v-col><v-col cols="6">{{ '- ' + receiptStore.Order?.memberDiscount + ' ฿'
-              }}</v-col>
-            <v-col cols="6">PromotionDiscount :</v-col><v-col cols="6">{{ '- ' + receiptStore.Order?.promotionDiscount +
-    ' ฿'
-              }}</v-col>
-            <v-col cols="6">TotalNet :</v-col><v-col cols="6">{{ receiptStore.Order!.totalNet + ' ฿' }}</v-col>
-            <v-col cols="6">Cash :</v-col><v-col cols="6">{{ receiptStore.Order!.receivedAmount + ' ฿' }}</v-col>
-            <v-col cols="6">Change :</v-col><v-col cols="6">{{ receiptStore.Order!.change + ' ฿' }}</v-col>
-            <v-col cols="6">Payment :</v-col><v-col cols="6">{{ receiptStore.Order!.paymentType }}</v-col>
             <v-divider></v-divider>
           </v-row>
         </v-container>

@@ -4,13 +4,12 @@ type Promotion = {
   id?: number
   name: string
   condition: string
-  percentDiscount: number
-  priceDiscount: number
-  minQty: number
-  minPrice: number
-  start_date: string
+  percentDiscount: number;
+  priceDiscount: number;
+  minQty: number;
+  minPrice: number;
+  start_date: string;
   image: string
-  end_date: string
   end_date: string;
   product: Product[];
 }

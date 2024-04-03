@@ -194,6 +194,46 @@ const pageCount = computed(() => {
                         prepend-icon="mdi-camera"
                       ></v-file-input>
                     </v-col>
+                  </v-row>
+                  <v-row justify="center">
+                    <v-col cols="12" sm="12" md="4">
+                      <v-img
+                        :src="
+                          `http://localhost:3000/images/products/` +
+                          productStore.editedProduct.image
+                        "
+                        width="200px"
+                      ></v-img>
+                      <v-combobox
+                        v-model="productStore.editedProduct.type"
+                        :items="typeStore.types"
+                        item-title="name"
+                        item-value="id"
+                        label="Select types"
+                        :return-object="true"
+                        variant="outlined"
+                      ></v-combobox>
+                    </v-col>
+                    <v-col cols="12" sm="12" md="6">
+                      <v-file-input
+                        v-model="productStore.editedProduct.files"
+                        variant="outlined"
+                        :rules="[
+                          (value) => {
+                            return (
+                              !value ||
+                              !value.length ||
+                              value[0].size < 2000000 ||
+                              'Image size should be less than 2 MB!'
+                            )
+                          }
+                        ]"
+                        accept="image/png, image/jpeg, image/bmp"
+                        label="Image"
+                        placeholder="Pick an avatar"
+                        prepend-icon="mdi-camera"
+                      ></v-file-input>
+                    </v-col>
                     <v-row justify="center">
                       <v-col cols="12" sm="12" md="4">
                         <v-img
@@ -203,27 +243,6 @@ const pageCount = computed(() => {
                           "
                           width="200px"
                         ></v-img>
-                      <v-combobox v-model="productStore.editedProduct.type" :items="typeStore.types" item-title="name"
-                        item-value="id" label="Select types" :return-object="true" variant="outlined"></v-combobox>
-                    </v-col>
-                    <v-col cols="12" sm="12" md="6">
-                      <v-file-input v-model="productStore.editedProduct.files" variant="outlined" :rules="[
-          (value) => {
-            return (
-              !value ||
-              !value.length ||
-              value[0].size < 2000000 ||
-              'Image size should be less than 2 MB!'
-            )
-          }
-        ]" accept="image/png, image/jpeg, image/bmp" label="Image" placeholder="Pick an avatar"
-                        prepend-icon="mdi-camera"></v-file-input>
-                    </v-col>
-                    <v-row justify="center">
-                      <v-col cols="12" sm="12" md="4">
-                        <v-img :src="`http://localhost:3000/images/products/` +
-          productStore.editedProduct.image
-          " width="200px"></v-img>
                       </v-col>
                     </v-row>
                   </v-row>
@@ -296,4 +315,3 @@ div {
   font-family: 'Kanit';
 }
 </style>
-
