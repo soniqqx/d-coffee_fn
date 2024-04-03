@@ -24,7 +24,7 @@ function closeDialog() {
 </script>
 
 <template>
-  <v-dialog v-model="promotionStore.promotionDialog" persistent width="600" height="800">
+  <v-dialog v-model="promotionStore.promotionDialog" persistent width="550" height="750">
     <v-card style="background-color: #ffffff; font-family: 'Kanit'; padding: 1%">
       <v-sheet min-width="300" max-width="600" class="d-flex flex-column align-center">
         <!-- Make sure to pass the correct prop name -->
