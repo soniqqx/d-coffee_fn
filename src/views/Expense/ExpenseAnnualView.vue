@@ -424,7 +424,7 @@ const isAdmin = computed(() => {
       >
       <v-list>
         <v-list-item @click="showSumMonth()"
-          ><v-list-item-title style="text-align: center">Table</v-list-item-title></v-list-item
+          ><v-list-item-title style="text-align: center">Report</v-list-item-title></v-list-item
         >
         <v-list-item @click="showGraphMonth()">
           <v-list-item-title style="text-align: center">Graph</v-list-item-title>
