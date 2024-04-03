@@ -112,7 +112,7 @@ const pageCount = computed(() => {
   <div>
     <v-row>
       <v-col cols="12" sm="12">
-        <h style="font-size: 50px">Product</h>
+        <h style="font-size: 50px"><v-icon icon="mdi-food" class="mr-5"></v-icon>Product</h>
       </v-col>
       <v-col cols="12" sm="6">
         <v-text-field
