@@ -169,7 +169,6 @@ const pageCount = computed(() => {
                         item-title="name"
                         item-value="id"
                         label="Select types"
-                        multiple
                         :return-object="true"
                         variant="outlined"
                       ></v-combobox>
@@ -228,7 +227,7 @@ const pageCount = computed(() => {
     >
       <template v-slot:bottom>
         <div class="text-center pt-2">
-          <v-pagination v-model="page"></v-pagination>
+          <v-pagination v-model="page" :length="pageCount"></v-pagination>
         </div>
       </template>
 

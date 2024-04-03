@@ -77,8 +77,8 @@ const divReceiptItems = ref<HTMLElement | null>(null)
         <v-sheet min-width="300" max-width="700" height="805">
           <v-tabs v-model="tab" color="brown" align-tabs="center">
             <v-tab :value="1">Baverage</v-tab>
-            <v-tab :value="2">Snack</v-tab>
-            <v-tab :value="3">Cake</v-tab>
+            <v-tab :value="2">Cake</v-tab>
+            <v-tab :value="3">Food</v-tab>
           </v-tabs>
           <v-window v-model="tab">
             <v-window-item :value="1">
