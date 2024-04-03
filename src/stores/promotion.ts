@@ -24,7 +24,6 @@ export const usePromotionStore = defineStore('promotion', () => {
     start_date: '',
     end_date: '',
     image: 'noimage.png',
-    product: [],
     files: []
   }
   const editedPromotion = ref<Promotion & { files: File[] }>(
@@ -76,22 +75,25 @@ export const usePromotionStore = defineStore('promotion', () => {
     await getPromotions()
     loadingStore.finish()
   }
-  
-  function checkstate(){
-    if(editedPromotion.value.minQty <= recieptStore.receipt.qty || editedPromotion.value.minPrice <= recieptStore.receipt.total){
-      return false
-    } else{
+
+  function checkstate(promotion: Promotion) {
+    const currentDate = new Date()
+    const startDate = new Date(promotion.start_date)
+    const endDate = new Date(promotion.end_date)
+    if (startDate <= currentDate && currentDate <= endDate) {
       return true
+    } else {
+      return false
     }
   }
 
   function usePromotoin(id: number) {
-    getPromotion(id);
+    getPromotion(id)
     if (editedPromotion.value.condition === 'priceDiscount') {
       discount.value = editedPromotion.value.priceDiscount
       console.log()
     } else if (editedPromotion.value.condition === 'percentDiscount') {
-      discount.value = editedPromotion.value.percentDiscount/100
+      discount.value = editedPromotion.value.percentDiscount / 100
       console.log()
     }
   }
