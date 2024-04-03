@@ -24,21 +24,18 @@ function closeDialog() {
 </script>
 
 <template>
-  <v-dialog v-model="promotionStore.promotionDialog" persistent width="600" height="600">
-
-    <v-card style="background-color: #ffffff; font-family: 'Kanit';">
-      <v-card-actions>
-        <v-spacer></v-spacer>
-        <v-btn color="white-darken-1" variant="text" @click="closeDialog()" style="background-color: #c9c9cc">
+  <v-dialog v-model="promotionStore.promotionDialog" persistent width="600" height="800">
+    <v-card style="background-color: #ffffff; font-family: 'Kanit'; padding: 1%">
+      <v-sheet min-width="300" max-width="600" class="d-flex flex-column align-center">
+        <!-- Make sure to pass the correct prop name -->
+        <h1>Promotion</h1>
+        <div @click="selectod()">
+          <PromotionList :promotions="promotionStore.promotions" @selectedPromotions="selected"></PromotionList>
+        </div>
+        <v-btn color="red" flat @click="closeDialog()" class="text-center mt-4">
           Close
         </v-btn>
-      </v-card-actions>
-      <v-card> <v-sheet min-width="300" max-width="600" height="600">
-          <!-- Make sure to pass the correct prop name -->
-          <div @click="selectod()">
-            <PromotionList :promotions="promotionStore.promotions" @selectedPromotions="selected"></PromotionList>
-          </div>
-        </v-sheet></v-card>
+      </v-sheet>
     </v-card>
   </v-dialog>
 </template>
