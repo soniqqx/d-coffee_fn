@@ -206,10 +206,13 @@ export const useReceiptStore = defineStore('receipt', () => {
         receipt.value!.paymentType = 'cash'
         receiptDialog.value = false
         receiptPaperDialog.value = true
-        if(receipt.value.memberId != 0){
-          const incPoint = receipt.value.totalNet/10
-          console.log(incPoint);
-          memberStore.updateMemberPoint(receipt.value.memberId, memberStore.editedMember.point + incPoint)
+        if (receipt.value.memberId != 0) {
+          const incPoint = receipt.value.totalNet / 10
+          console.log(incPoint)
+          memberStore.updateMemberPoint(
+            receipt.value.memberId,
+            memberStore.editedMember.point + incPoint
+          )
         }
         order()
       } else {
@@ -221,10 +224,13 @@ export const useReceiptStore = defineStore('receipt', () => {
       receipt.value!.change = 0
       receiptDialog.value = false
       receiptPaperDialog.value = true
-      if(receipt.value.memberId != 0){
-        const incPoint = receipt.value.totalNet/10
-        console.log(incPoint);
-        memberStore.updateMemberPoint(receipt.value.memberId, memberStore.editedMember.point + incPoint)
+      if (receipt.value.memberId != 0) {
+        const incPoint = receipt.value.totalNet / 10
+        console.log(incPoint)
+        memberStore.updateMemberPoint(
+          receipt.value.memberId,
+          memberStore.editedMember.point + incPoint
+        )
       }
       order()
     } else {
