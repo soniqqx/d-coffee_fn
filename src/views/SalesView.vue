@@ -31,6 +31,17 @@ const chartData2 = ref({
     ]
 })
 
+const chartData3 = ref({
+    labels: [],
+    datasets: [
+        {
+            label: 'Sales Report per Year',
+            backgroundColor: '#f87979',
+            data: []
+        }
+    ]
+})
+
 // const chartData2 = ref({
 //     labels: [],
 //     datasets: [
@@ -65,25 +76,25 @@ const chartData2 = ref({
 // }
 
 // async function getSaleReport2() {
-//     const res = await axios.get('http://localhost:3000/salereport/reportSalePerMonth');
-//     console.log(res);
-//     const labels = res.data.map((it: any) => {
-//         return it.order_month;
-//     });
-//     const data = res.data.map((it: any) => {
-//         return it.total_sum;
-//     });
-//     console.log(labels, data);
-//     chartData2.value = {
-//         labels: labels,
-//         datasets: [
-//             {
-//                 label: 'Sales Report per Month',
-//                 backgroundColor: '#f87979',
-//                 data: data
-//             }
-//         ]
-//     }
+    // const res = await axios.get('http://localhost:3000/salereport/reportSalePerMonth');
+    // console.log(res);
+    // const labels = res.data.map((it: any) => {
+    //     return it.order_month;
+    // });
+    // const data = res.data.map((it: any) => {
+    //     return it.total_sum;
+    // });
+    // console.log(labels, data);
+    // chartData2.value = {
+    //     labels: labels,
+    //     datasets: [
+    //         {
+    //             label: 'Sales Report per Month',
+    //             backgroundColor: '#f87979',
+    //             data: data
+    //         }
+    //     ]
+    // }
 // }
 
 async function getReportPerDayByMonthYear(month: string, year: string) {
@@ -148,6 +159,29 @@ async function getReportPerMonthByYear(year: string) {
     }
 }
 
+async function getReportPerYear() {
+    const res = await axios.get('http://localhost:3000/salereport/reportSaleperYear');
+    console.log(res);
+    const labels = res.data.map((it: any) => {
+        return it.order_year;
+    });
+    const data = res.data.map((it: any) => {
+        return it.total_sum;
+    });
+    console.log(labels, data);
+    chartData3.value = {
+        labels: labels,
+        datasets: [
+            {
+                label: 'Sales Report per Year',
+                backgroundColor: '#f87979',
+                data: data
+            }
+        ]
+    }
+}
+
+
 const chartOptions = reactive({
     responsive: false,
     maintainAspectRatio: true
@@ -168,7 +202,7 @@ function confirmSearchMonth(year: string) {
 }
 
 onMounted(async () => {
-    // await getSaleReport1();
+    await getReportPerYear();
     // await getSaleReport2();
     // await getReportPerDayByMonthYear('04', '2024');
 });
@@ -210,7 +244,13 @@ onMounted(async () => {
             <Bar id="my-chart-id" :options="chartOptions" :data="chartData2" width="600" />
         </v-col>
     </v-row>
-    <!-- <Bar id="my-chart-id" :options="chartOptions" :data="chartData2" width="600" /> -->
+
+    <v-row>
+        <v-col cols=9></v-col>
+        <v-col>
+            <Bar id="my-chart-id" :options="chartOptions" :data="chartData3" width="600" />
+        </v-col>
+    </v-row>
 </template>
 
 <style scoped>

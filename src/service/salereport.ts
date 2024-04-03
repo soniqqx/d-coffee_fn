@@ -9,4 +9,8 @@ function getSaleReportperMonth(sale: SaleReport) {
   return http.post(`/salereport/reportSaleperMonth`, { year: sale.year })
 }
 
-export default { getSaleReportperDay, getSaleReportperMonth }
+function getSaleReportperYear() {
+  return http.post(`/salereport/reportSaleperYear`)
+}
+
+export default { getSaleReportperDay, getSaleReportperMonth, getSaleReportperYear }
