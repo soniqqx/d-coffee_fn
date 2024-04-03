@@ -97,7 +97,7 @@ const handleQRCodeClick = () => {
                   <v-divider></v-divider>
                   <v-row>
                     <v-col cols="6">Total :</v-col>
-                    <v-col cols="6">{{ receiptStore.receipt?.total }}</v-col>
+                    <v-col cols="6">{{ receiptStore.receipt?.totalNet }}</v-col>
                   </v-row>
                   <v-row>
                     <v-col cols="6">Cash :</v-col>

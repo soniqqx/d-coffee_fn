@@ -10,6 +10,7 @@ import orderService from '@/service/order'
 import { type Product } from '@/types/Product'
 import type { Promotion } from '@/types/Promotion'
 import { usePromotionStore } from './promotion'
+import memberService from '@/service/member'
 
 export const useReceiptStore = defineStore('receipt', () => {
   const memberStore = useMemberStore()
@@ -134,7 +135,7 @@ export const useReceiptStore = defineStore('receipt', () => {
   }
   function calculateChange(): number {
     const receivedAmount = receipt.value!.receivedAmount || 0
-    const total = receipt.value!.total || 0
+    const total = receipt.value!.totalNet || 0
     const change = receivedAmount - total
     receipt.value!.change = change
     return change
@@ -197,7 +198,7 @@ export const useReceiptStore = defineStore('receipt', () => {
 
   async function hidePaymentTypeDialog() {
     const receivedAmount = receipt.value?.receivedAmount || 0
-    const total = receipt.value?.total || 0
+    const total = receipt.value?.totalNet || 0
     const change = receivedAmount - total
     if (paymentType.value === 'cash') {
       if (change >= 0) {
@@ -215,6 +216,7 @@ export const useReceiptStore = defineStore('receipt', () => {
       receiptDialog.value = false
       receiptPaperDialog.value = true
       console.log(JSON.stringify(receipt))
+
       order()
     } else {
       alert('กรุณาเลือกช่องทางการชำระเงิน')
