@@ -82,7 +82,7 @@ function closeDialog() {
             <v-col cols="6">TotalNet :</v-col
             ><v-col cols="6">{{ receiptStore.Order!.totalNet + ' ฿' }}</v-col>
             <v-col cols="6">Cash :</v-col
-            ><v-col cols="6">{{ receiptStore.Order!.amount + ' ฿' }}</v-col>
+            ><v-col cols="6">{{ receiptStore.Order!.receivedAmount + ' ฿' }}</v-col>
             <v-col cols="6">Change :</v-col
             ><v-col cols="6">{{ receiptStore.Order!.change + ' ฿' }}</v-col>
             <v-col cols="6">Payment :</v-col
