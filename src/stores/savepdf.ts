@@ -1,0 +1,27 @@
+import { defineStore } from 'pinia'
+import jsPDF from 'jspdf'
+import html2canvas from 'html2canvas'
+
+export const useSavePDFStore = defineStore('savepdf', () => {
+  function saveRecriptAsPDF() {
+    const dialog = document.querySelector('.v-card') as HTMLElement
+    if (!dialog) return
+
+    html2canvas(dialog, { scale: 2 }).then((canvas) => {
+      const imgData = canvas.toDataURL('image/jpeg', 1.0) // ใช้ JPEG เพื่อความคมชัด
+      const pdf = new jsPDF({
+        orientation: 'p',
+        unit: 'pt',
+        format: [canvas.width, canvas.height]
+      })
+
+      // คำนวณขนาดของรูปภาพที่จะแทรกลงใน PDF
+      const imgWidth = pdf.internal.pageSize.getWidth()
+      const imgHeight = (canvas.height * imgWidth) / canvas.width
+
+      pdf.addImage(imgData, 'JPEG', 0, 0, imgWidth, imgHeight)
+      pdf.save('receipt.pdf')
+    })
+  }
+  return { saveRecriptAsPDF }
+})

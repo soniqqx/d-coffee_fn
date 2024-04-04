@@ -9,7 +9,6 @@ import ProductList from '@/components/ProductList.vue'
 import ReceiptCard from './ReceiptCard.vue'
 import MemberCard from './MemberCard.vue'
 import ReceiptDialogVue from './ReceiptDialog.vue'
-import QrCodeDialog from './QrCodeDialog.vue'
 import ErrorCashDialog from './ErrorCashDialog.vue'
 import ErrorDialog from './ErrorDialog.vue'
 import ProductDetailDialog from './ProductDetailDialog.vue'
@@ -141,7 +140,6 @@ const divReceiptItems = ref<HTMLElement | null>(null)
   </v-container>
   <ErrorDialog></ErrorDialog>
   <ErrorCashDialog></ErrorCashDialog>
-  <QrCodeDialog></QrCodeDialog>
   <ReceiptDialogVue></ReceiptDialogVue>
   <ReceiptDialog></ReceiptDialog>
   <ReceiptPaper></ReceiptPaper>
