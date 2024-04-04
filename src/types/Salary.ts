@@ -13,5 +13,6 @@ type Salary = {
   timework: number
   payDate: Date
   status: status
+  roleName: string
 }
 export { type Salary, type status }

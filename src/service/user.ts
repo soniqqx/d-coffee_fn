@@ -6,8 +6,11 @@ function addUser(user: User & { files: File[] }) {
   fromData.append('email', user.email)
   fromData.append('fullName', user.fullName)
   fromData.append('gender', user.gender)
-  fromData.append('password', user.email)
+  fromData.append('password', user.password)
+  fromData.append('bankAcc', user.bankAcc)
   fromData.append('roles', JSON.stringify(user.roles))
+  fromData.append('branch', JSON.stringify(user.branch))
+  console.log(fromData)
   if (user.files && user.files.length > 0) fromData.append('file', user.files[0])
   console.log(fromData)
   return http.post('/users', fromData, {
@@ -22,8 +25,10 @@ function updateUser(user: User & { files: File[] }) {
   fromData.append('email', user.email)
   fromData.append('fullName', user.fullName)
   fromData.append('gender', user.gender)
-  fromData.append('password', user.email)
+  fromData.append('password', user.password)
+  fromData.append('bankAcc', user.bankAcc)
   fromData.append('roles', JSON.stringify(user.roles))
+  fromData.append('branch', JSON.stringify(user.branch))
   if (user.files && user.files.length > 0) fromData.append('file', user.files[0])
   return http.post(`/users/${user.id}`, fromData, {
     headers: {

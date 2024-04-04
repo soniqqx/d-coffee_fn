@@ -11,6 +11,7 @@ import axios from 'axios'
 const authStore = useAuthStore()
 import userService from '@/service/user'
 import salaryreport from '@/service/salaryreport'
+import role from '@/service/role'
 const userStore = useUserStore()
 const salaryStore = useSalaryStore()
 
@@ -242,30 +243,44 @@ const filteredSalarys = computed(() => {
   const searchLower = search.value.toLowerCase()
   return formattedSalarys.value.filter(
     (Salary) =>
-      (Salary.status.toLowerCase().includes(searchLower))
+      (Salary.status.toLowerCase().includes(searchLower) && (Salary.employee_Id == idUser))
   )
 })
 const sa = salaryStore.getSalarys()
 // const authStore = useAuthStore();
-const idUser = authStore.getCurrentUser()?.id;
-// const user1 = await userService.getUser(id);
+const idUser = authStore.getCurrentUser()?.roles.name;
+const isAdmin = computed(() => {
+  const currentUser: User | null = userStore.getCurrentUser()
+  if (currentUser !== null && currentUser !== undefined) {
+    return currentUser.roles.some((role) => role.name === 'Manager')
+  }
+  return false
+})
+const idUser = authStore.getCurrentUser()?.id
+const r = authStore.getCurrentUser()?.roles
+const rr = r[0].name
+const isAdmin = computed(() => {
+const currentUser: User | null = userStore.getCurrentUser()
+  if (currentUser !== null && currentUser !== undefined) {
+    return currentUser.roles.some((role) => role.name === 'Manager')
+  }
+  return false
+})
+let items = ref(0)
+function checkVisible(){
+  if(isAdmin){
+    items = salaryStore.getSalary(r)
+  }
+}
 
-// const  // รอให้ Promise เสร็จสมบูรณ์ก่อนทำต่อไป
-// const roles = user1.roles;
-// let admin = ref(null)
-// for(const r of roles){
-//     if(r.roles.includes('admin')){
-//         admin.value = r
-//     }
-// }
 
-// const res = await axios.get('http://localhost:3000/salary-report/report1');
 const salarys = filteredSalarys
 </script>
 
 <template>
   <div style="width: 95%">
     <!--dialog of new salary-->
+    <div>{{ items }}</div>
     <v-col cols="12" sm="12">
       <h style="font-size: 50px">Salary</h>
     </v-col>
@@ -280,7 +295,6 @@ const salarys = filteredSalarys
         </v-row>
         <v-spacer></v-spacer>
         <v-tabs v-model="tab" color="brown">
-          <!-- <v-tab style="color: black" :to="{ name: 'salarydialog' }">Employee</v-tab> -->
           <v-tab style="color: black" :to="{ name: 'salary' }">Total</v-tab>
           <v-tab style="color: black" :to="{ name: 'pending' }">Pending</v-tab>
           <v-tab style="color: black" :to="{ name: 'paid' }">Paid</v-tab>
@@ -295,7 +309,7 @@ const salarys = filteredSalarys
 
 
           <template v-slot:[`item.payDate`]="{ value }">
-            {{ value.toLocaleDateString('en-GB') }}
+            {{ value.toLocaleDateString('en-GB') }}\
           </template>
 
           <template v-slot:[`item.status`]="{ item }">

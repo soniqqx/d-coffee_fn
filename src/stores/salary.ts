@@ -5,6 +5,7 @@ import salaryService from '@/service/salary'
 import http from '@/service/http'
 import type { Salary } from '@/types/Salary'
 import { useMessageStore } from './massage'
+import salaryreport from '@/service/salaryreport'
 
 export const useSalaryStore = defineStore('salary', () => {
     const salarys = ref<Salary[]>([])
@@ -33,7 +34,8 @@ export const useSalaryStore = defineStore('salary', () => {
         netSalary: 0,
         timework: 0, //checkworkStore.employee[1].timework
         payDate: new Date,
-        status: 'Pending'
+        status: 'Pending',
+        roleName: ''
 
     }
     const editedSalary = ref<Salary>(JSON.parse(JSON.stringify(initialSalary)))
@@ -109,5 +111,14 @@ export const useSalaryStore = defineStore('salary', () => {
         return salary ? salary?.status : null
     }
 
-    return { getSalary, getSalarys, saveSalary, deleteSalary, clearForm, salarys, editedSalary, paySalary, getStatusById }
+    async function getSalaryByEmp(id: number) {
+        const res = await salaryreport.getRoleName(id)
+        editedSalary.value.roleName = res.data
+        console.log("cal getSalaryByEmp")
+        return editedSalary.value.roleName
+
+    }
+
+
+    return { getSalary, getSalarys, saveSalary, deleteSalary, clearForm, salarys, editedSalary, paySalary, getStatusById, getSalaryByEmp }
 })

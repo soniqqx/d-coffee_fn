@@ -1,3 +1,4 @@
+import type { Branch } from './Branch'
 import type { Role } from './Role'
 type Gender = 'male' | 'female' | 'others'
 type User = {
@@ -11,6 +12,7 @@ type User = {
   bankAcc: string
   timework: number
   tel: string
+  branch: Branch
 }
 
 export type { Gender, User }
