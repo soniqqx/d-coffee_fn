@@ -3,11 +3,14 @@ import { usePosStore } from '@/stores/pos'
 import { useProductStore } from '@/stores/product'
 import { useReceiptStore } from '@/stores/receipt'
 import { ref } from 'vue'
+import { getImageUrl, type Product } from '@/types/Product'
 
 const posStore = usePosStore()
 const receiptStore = useReceiptStore()
 const productStore = useProductStore()
 let categorycolor = ref(0)
+let sweet = 0
+const selectedSweetness = ref(0)
 function addProductToReceipt() {
   console.log(productStore.product)
   if (productStore.product) {
@@ -36,16 +39,30 @@ function changCategory(category: number) {
   }
 }
 
-function incSweetProduct() {
-  if (productStore.product) {
-    productStore.incSweetProduct(productStore.product)
-  }
+function addSweet(sweet: number) {
+  if (productStore.product)
+    productStore.addSweet(sweet, productStore.product)
 }
 
-function decSweetProduct() {
-  if (productStore.product) {
-    productStore.decSweetProduct(productStore.product)
+const tickLabels = {
+  0: '0',
+  1: '50',
+  2: '100',
+  3: '150',
+}
+function handleSliderChange() {
+
+  console.log('ค่าใหม่ที่เลือก:', selectedSweetness)
+  if (selectedSweetness.value === 0) {
+    sweet = 0
+  } else if (selectedSweetness.value === 1) {
+    sweet = 50
+  } else if (selectedSweetness.value === 2) {
+    sweet = 100
+  } else {
+    sweet = 150
   }
+  addSweet(sweet)
 }
 </script>
 
@@ -54,29 +71,34 @@ function decSweetProduct() {
     <v-container style="background-color: #ffffff; font-family: 'Kanit'; padding: 5%;" class="rounded-dialog">
       <h1>Product Detail</h1>
       <v-row col="12" style="padding-top: 5%">
-        <v-col cols="5">name : {{ productStore.product?.name }}</v-col>
-        <v-col cols="3">type : {{ productStore.product?.category }}</v-col>
-        <v-col cols="1"></v-col>
+        <v-col cols="3"><v-img :src="`http://localhost:3000/images/products/` +productStore.product!.image" width="200px"></v-img></v-col>
+        <v-col></v-col>
+        <v-col cols="8">
+          <v-divider vertical></v-divider>
+          <v-row>name : {{ productStore.product?.name }}</v-row>
+          <v-row>type : {{ productStore.product?.category }}</v-row>
+          <!-- <v-col cols="2">name : {{ productStore.product?.name }}</v-col>
+          <v-col cols="2">type : {{ productStore.product?.category }}</v-col> -->
+        </v-col>
       </v-row>
       <v-row col="12">
         <v-col cols="3">category :</v-col>
         <v-col cols="3">
           <v-btn rounded="xl" size="large" style="padding: 2" @click="changCategory(1)"
-            :color="categorycolor === 1 ? '#474747' : 'white-darken-1'">Hot</v-btn>
+            :color="categorycolor === 1 ? '#442300' : 'white-darken-1'">Hot</v-btn>
         </v-col>
         <v-col cols="3"><v-btn rounded="xl" size="large" style="padding: 2" @click="changCategory(2)"
-            :color="categorycolor === 2 ? '#474747' : 'white-darken-1'">Iced</v-btn></v-col>
+            :color="categorycolor === 2 ? '#442300' : 'white-darken-1'">Iced</v-btn></v-col>
         <v-col cols="3"><v-btn rounded="xl" size="large" style="padding: 2" @click="changCategory(3)"
-            :color="categorycolor === 3 ? '#474747' : 'white-darken-1'">Blended</v-btn></v-col>
+            :color="categorycolor === 3 ? '#442300' : 'white-darken-1'">Blended</v-btn></v-col>
       </v-row>
       <v-row col="12">
         <v-col cols="3">sweet :</v-col>
-        <v-col cols="3">
-          <v-btn color="gray" rounded="xl" size="30" icon="mdi-minus" density="compact" style="margin-right: 2px"
-            @click="decSweetProduct()"></v-btn>
-          {{ productStore.product?.sweet }}
-          <v-btn color="gray" rounded="xl" size="30" icon="mdi-plus" density="compact" style="margin-left: 2px"
-            @click="incSweetProduct()"></v-btn>
+        <v-col cols="9">
+          <v-slider v-model="selectedSweetness" :max="3" :ticks="tickLabels" show-ticks="always" step="1" tick-size="4" color="brown"
+            @update:model-value="handleSliderChange()">
+          </v-slider>
+
         </v-col>
         <v-col cols="6"></v-col>
       </v-row>

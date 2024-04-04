@@ -93,29 +93,29 @@ export const useProductStore = defineStore('product', () => {
       product.category = 'hot'
       updateProduct(product)
     } else if (category === 2) {
-      product.category = 'cool'
+      product.category = 'iced'
       updateProduct(product)
     } else if (category === 3) {
       product.category = 'blended'
       updateProduct(product)
     }
   }
-  function incSweetProduct(product: Product) {
-    if (product.sweet < 200) {
-      product.sweet += 50
-    } else {
-      product.sweet = 200
-    }
-    updateProduct(product)
-  }
 
-  function decSweetProduct(product: Product) {
-    if (product.sweet >= 25) {
-      product.sweet -= 50
-    } else {
-      product.sweet = 0
+
+  function addSweet(sweet: number, product: Product) {
+    console.log(sweet);
+    if (sweet === 0) {
+      product.sweet = 0;
+    } else if (sweet === 50) {
+      product.sweet = 50;
+    } else if (sweet === 100) {
+      product.sweet = 100;
+    } else if (sweet === 150) {
+      product.sweet = 150;
     }
-    updateProduct(product)
+    console.log(product);
+    
+    updateProduct(product); // แก้ไขเป็นการส่งค่า product.value ที่เป็น Object ที่มีค่า sweet ที่ถูกแก้ไขแล้ว
   }
 
   function clearForm() {
@@ -143,7 +143,6 @@ export const useProductStore = defineStore('product', () => {
     addProduct,
     clear,
     changCategory,
-    incSweetProduct,
-    decSweetProduct
+    addSweet
   }
 })
