@@ -61,18 +61,126 @@ const pageCount = computed(() => {
 
 const userCheckInOutData = ref<any>({})
 
+// async function checkIn() {
+//   const user: any = userStore.getCurrentUser()
+//   if (user) {
+//     const currentTime = new Date()
+//     if (
+//       userCheckInOutData.value[user.id] &&
+//       userCheckInOutData.value[user.id].checkIn &&
+//       !userCheckInOutData.value[user.id].checkOut
+//     ) {
+//       // เพิ่มเงื่อนไขการตรวจสอบการ check-in และยังไม่มีการ check-out
+//       alert(
+//         'User has already checked in but not checked out. Cannot check in again until checked out.'
+//       )
+//     } else {
+//       if (!user.timein) {
+//         user.timein = currentTime
+//         console.log('user.timein@IN', user.timein)
+//         try {
+//           await axios.post('http://localhost:3000/checktime/checkin', {
+//             employeeId: user.id,
+//             name: user.fullName,
+//             role: user.roles,
+//             checkIn: currentTime,
+//             status: 'intime'
+//           })
+
+//           console.log('Check-in data saved successfully')
+//           userCheckInOutData.value = {
+//             ...userCheckInOutData.value,
+//             [user.id]: { checkIn: currentTime }
+//           }
+//           fetchData()
+//         } catch (error) {
+//           console.error('Error while saving check-in data:', error)
+//         }
+//       } else {
+//         alert('User has already checked in.')
+//       }
+//     }
+//   }
+// }
+
+// async function checkOut() {
+//   const user: any = userStore.getCurrentUser()
+//   if (user) {
+//     await fetchData()
+//     const currentTime = new Date()
+//     console.log('TimeINonOUT', user.timein)
+//     try {
+//       if (userCheckInOutData.value[user.id] && userCheckInOutData.value[user.id].checkIn) {
+//         // ตรวจสอบว่ามีข้อมูลการลงเวลาเข้าของผู้ใช้นี้ใน userCheckInOutData และมีข้อมูล checkIn
+//         const checkInTime = new Date(userCheckInOutData.value[user.id].checkIn)
+//         const workHours = (currentTime.getTime() - checkInTime.getTime()) / (1000 * 60 * 60) / 2 // แปลงเป็นชั่วโมง
+
+//         await axios.put(`http://localhost:3000/checktime/checkout/${user.id}`, {
+//           checkOut: currentTime,
+//           status: 'timeout',
+//           workHours: workHours.toFixed(2)
+//         })
+
+//         // Update local user object
+//         user.timeout = currentTime
+//         userCheckInOutData.value = {
+//           ...userCheckInOutData.value,
+//           [user.id]: { ...userCheckInOutData.value[user.id], checkOut: currentTime }
+//         }
+//         fetchData() // Refresh data after checkout
+//         console.log('Check-out data saved successfully', user.timeout)
+//         console.log('Check-in time:', userCheckInOutData.value[user.id].checkIn)
+//         console.log('Check-out time:', userCheckInOutData.value[user.id].checkOut)
+//         console.log('Work hours:', workHours.toFixed(2)) // แสดงเวลาการทำงานในรูปแบบทศนิยม 2 ตำแหน่ง
+//       } else {
+//         // กรณีที่ไม่มีข้อมูลการลงเวลาเข้าของผู้ใช้หรือไม่มีข้อมูล checkIn
+//         alert('Please check in before checking out.')
+//       }
+//     } catch (error) {
+//       console.error('Error while saving check-out data:', error)
+//     }
+//   }
+// }
+
+// const currentUserId = ref<number | null>(null)
+
+// onMounted(() => {
+//   const currentUser = userStore.getCurrentUser()
+//   if (currentUser) {
+//     currentUserId.value = currentUser.id
+//   }
+// })
+
+// const items2 = ref<any[]>([]) // กำหนดให้ items2 เป็น Array ของประเภทของข้อมูลที่คุณคาดหวัง
+
+// async function fetchData() {
+//   try {
+//     const response = await axios.get('http://localhost:3000/checktime')
+//     items2.value = response.data // กำหนดค่าข้อมูลที่ได้รับมาให้กับ items2
+//   } catch (error) {
+//     console.error('Error fetching data:', error)
+//   }
+// }
+
+// onMounted(() => {
+//   fetchData()
+// })
 async function checkIn() {
   const user: any = userStore.getCurrentUser()
   if (user) {
     const currentTime = new Date()
-    if (user.timein && !user.timeout) {
-      // เพิ่มเงื่อนไขการตรวจสอบการ check-in และยังไม่มีการ check-out
+    if (
+      userCheckInOutData.value[user.id] &&
+      userCheckInOutData.value[user.id].checkIn &&
+      !userCheckInOutData.value[user.id].checkOut
+    ) {
       alert(
         'User has already checked in but not checked out. Cannot check in again until checked out.'
       )
     } else {
       if (!user.timein) {
         user.timein = currentTime
+        localStorage.setItem('userCheckInTime', currentTime.toString())
         console.log('user.timein@IN', user.timein)
         try {
           await axios.post('http://localhost:3000/checktime/checkin', {
@@ -106,27 +214,30 @@ async function checkOut() {
     const currentTime = new Date()
     console.log('TimeINonOUT', user.timein)
     try {
-      // คำนวณหาช่วงเวลาการทำงาน
-      const checkInTime = new Date(userCheckInOutData.value[user.id].checkIn)
-      const workHours = (currentTime.getTime() - checkInTime.getTime()) / (1000 * 60 * 60) // แปลงเป็นชั่วโมง
+      if (userCheckInOutData.value[user.id] && userCheckInOutData.value[user.id].checkIn) {
+        const checkInTime = new Date(userCheckInOutData.value[user.id].checkIn)
+        const workHours = (currentTime.getTime() - checkInTime.getTime()) / (1000 * 60 * 60) / 2
 
-      await axios.put(`http://localhost:3000/checktime/checkout/${user.id}`, {
-        checkOut: currentTime,
-        status: 'timeout',
-        workHours: workHours.toFixed(2)
-      })
+        await axios.put(`http://localhost:3000/checktime/checkout/${user.id}`, {
+          checkOut: currentTime,
+          status: 'timeout',
+          workHours: workHours.toFixed(2)
+        })
 
-      // Update local user object
-      user.timeout = currentTime
-      userCheckInOutData.value = {
-        ...userCheckInOutData.value,
-        [user.id]: { ...userCheckInOutData.value[user.id], checkOut: currentTime }
+        user.timeout = currentTime
+        userCheckInOutData.value = {
+          ...userCheckInOutData.value,
+          [user.id]: { ...userCheckInOutData.value[user.id], checkOut: currentTime }
+        }
+        localStorage.removeItem('userCheckInTime')
+        fetchData()
+        console.log('Check-out data saved successfully', user.timeout)
+        console.log('Check-in time:', userCheckInOutData.value[user.id].checkIn)
+        console.log('Check-out time:', userCheckInOutData.value[user.id].checkOut)
+        console.log('Work hours:', workHours.toFixed(2))
+      } else {
+        alert('Please check in before checking out.')
       }
-      fetchData() // Refresh data after checkout
-      console.log('Check-out data saved successfully', user.timeout)
-      console.log('Check-in time:', userCheckInOutData.value[user.id].checkIn)
-      console.log('Check-out time:', userCheckInOutData.value[user.id].checkOut)
-      console.log('Work hours:', workHours.toFixed(2)) // แสดงเวลาการทำงานในรูปแบบทศนิยม 2 ตำแหน่ง
     } catch (error) {
       console.error('Error while saving check-out data:', error)
     }
@@ -139,15 +250,23 @@ onMounted(() => {
   const currentUser = userStore.getCurrentUser()
   if (currentUser) {
     currentUserId.value = currentUser.id
+    const userCheckInTime = localStorage.getItem('userCheckInTime')
+    if (userCheckInTime) {
+      userCheckInOutData.value = {
+        ...userCheckInOutData.value,
+        [currentUser.id]: { checkIn: new Date(userCheckInTime) }
+      }
+    }
+    fetchData()
   }
 })
 
-const items2 = ref<any[]>([]) // กำหนดให้ items2 เป็น Array ของประเภทของข้อมูลที่คุณคาดหวัง
+const items2 = ref<any[]>([])
 
 async function fetchData() {
   try {
     const response = await axios.get('http://localhost:3000/checktime')
-    items2.value = response.data // กำหนดค่าข้อมูลที่ได้รับมาให้กับ items2
+    items2.value = response.data
   } catch (error) {
     console.error('Error fetching data:', error)
   }
