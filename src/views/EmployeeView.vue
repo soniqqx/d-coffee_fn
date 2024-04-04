@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useEmployeeStore } from '@/stores/employee'
-import type { User } from '@/types/Employee'
+import type { User } from '@/types/User'
 import { ref, nextTick, computed, onMounted } from 'vue'
 import type { VForm } from 'vuetify/components'
 import http from '@/service/http'
@@ -9,6 +9,7 @@ import employeeService from '@/service/employee'
 import { useUserStore } from '@/stores/user'
 import { useRoleStore } from '@/stores/role'
 import { useBranchStore } from '@/stores/branch'
+import type { Branch } from '@/types/Branch'
 const form = ref(false)
 const refForm = ref<VForm | null>(null)
 const dialog = ref(false)
@@ -55,8 +56,12 @@ const headers = [
   {
     title: 'Branch',
     key: 'branch',
-    value: (item: any | User) =>
-      Array.isArray(item.branch) ? item.branch.map((b: any) => b.name) : []
+    value: (item: User) => {
+      if (item.branch) return item.branch.name
+      else {
+        return ''
+      }
+    }
   },
   { title: '', key: 'actions', sortable: false }
 ]
