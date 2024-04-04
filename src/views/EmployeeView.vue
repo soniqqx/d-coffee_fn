@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useEmployeeStore } from '@/stores/employee'
-import type { User } from '@/types/Employee'
+import type { User } from '@/types/User'
 import { ref, nextTick, computed, onMounted } from 'vue'
 import type { VForm } from 'vuetify/components'
 import http from '@/service/http'
@@ -9,6 +9,7 @@ import employeeService from '@/service/employee'
 import { useUserStore } from '@/stores/user'
 import { useRoleStore } from '@/stores/role'
 import { useBranchStore } from '@/stores/branch'
+import type { Branch } from '@/types/Branch'
 const form = ref(false)
 const refForm = ref<VForm | null>(null)
 const dialog = ref(false)
@@ -25,15 +26,18 @@ const branchStore = useBranchStore()
 const headers = [
   {
     title: 'ID',
-    key: 'id'
+    key: 'id',
+    value: 'id'
   },
   {
     title: 'Image',
-    key: 'image'
+    key: 'image',
+    value: 'image'
   },
   {
     title: 'Name',
-    key: 'fullName'
+    key: 'fullName',
+    value: 'fullName'
   },
   {
     title: 'Gender',
@@ -41,16 +45,23 @@ const headers = [
   },
   {
     title: 'BankAccount',
-    key: 'bankAcc'
+    key: 'bankAcc',
+    value: 'bankAcc'
   },
   {
     title: 'Role',
     key: 'roles',
     value: (item: any | User) => item.roles.map((r: any) => r.name).join(',')
-  },  {
+  },
+  {
     title: 'Branch',
     key: 'branch',
-    value: 'branch'
+    value: (item: User) => {
+      if (item.branch) return item.branch.name
+      else {
+        return ''
+      }
+    }
   },
   { title: '', key: 'actions', sortable: false }
 ]
@@ -108,6 +119,7 @@ async function save() {
 
   if (!valid) return
   closeDialog()
+  console.log(userStore.editedUser.tel)
   await userStore.saveUser()
 }
 
@@ -118,6 +130,11 @@ const filteredEmployees = computed(() => {
   return formattedEmployees.value.filter((Employee) =>
     Employee.fullName.toLowerCase().includes(searchLower)
   )
+})
+onMounted(() => {
+  userStore.getUsers()
+  console.log(userStore.users);
+
 })
 </script>
 
@@ -184,6 +201,11 @@ const filteredEmployees = computed(() => {
                         </v-col>
 
                         <v-col cols="12" sm="6">
+                          <v-combobox v-model="userStore.editedUser.roles" :items="roleStore.roles" item-title="name"
+                            item-value="id" label="Select roles" multiple :return-object="true"></v-combobox>
+                        </v-col>
+
+                        <v-col cols="12" sm="6">
                           <v-combobox label="Gender" :items="['Male', 'Female', 'Others']"
                             v-model="userStore.editedUser.gender" variant="outlined"></v-combobox>
                         </v-col>
@@ -193,8 +215,6 @@ const filteredEmployees = computed(() => {
                             label="Select your branch" :return-object="true" item-title="name" item-value="id"
                             variant="outlined"></v-combobox>
                         </v-col>
-
-
 
                         <v-col cols="12" sm="12" md="6">
                           <v-file-input v-model="userStore.editedUser.files" variant="outlined" :rules="[
@@ -260,7 +280,7 @@ const filteredEmployees = computed(() => {
               </div>
             </template>
             <template v-slot:[`item.image`]="{ item }">
-              <v-img :src="'http://localhost:3000/images/products/' + item.image" width="100"></v-img>
+              <v-img :src="'http://localhost:3000/images/users/' + item.image" width="100"></v-img>
             </template>
             <!-- <template v-slot:item.actions="{ item }"> -->
             <template v-slot:[`item.actions`]="{ item }">

@@ -10,4 +10,7 @@ function getRoleName(idemp: number) {
     return http.post(`/salary-report/getRoleName`, { employee_Id: idemp })
 }
 
+// function getSalaryByEmp(id: number) {
+//     return http.post(`/salary-report/salarybyemp`, { employee_Id: id })
+// }
 export default { getSalaryReportperMonth, getRoleName }
