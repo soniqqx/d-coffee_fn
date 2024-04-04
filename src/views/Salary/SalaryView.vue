@@ -6,10 +6,14 @@ import type { User } from '@/types/Employee'
 import type { Salary } from '@/types/Salary'
 import { useSalaryStore } from '@/stores/salary'
 import { useUserStore } from '@/stores/user'
-import employee from '@/service/employee'
-
+import { useAuthStore } from '@/stores/auth'
+import axios from 'axios'
+const authStore = useAuthStore()
+import userService from '@/service/user'
+import salaryreport from '@/service/salaryreport'
 const userStore = useUserStore()
 const salaryStore = useSalaryStore()
+
 const headers = [
   {
     title: 'ID',
@@ -27,7 +31,7 @@ const headers = [
     value: 'employee_BankAcc'
   },
   {
-    title: 'Salary',
+    title: 'BaseSalary',
     key: 'baseSalary',
     // value: (item: Salary) => item.salary.toFixed(2)
     value: 'baseSalary'
@@ -54,8 +58,7 @@ const headers = [
     title: 'Status',
     key: 'status',
     value: 'status'
-  },
-  { title: 'Actions', key: 'actions', sortable: false }
+  }
 ]
 const form = ref(false)
 const refForm = ref<VForm | null>(null)
@@ -71,6 +74,7 @@ const isAddNew = ref(true)
 let myDate = new Date()
 
 let editedIndex = -1
+
 
 function closeDelete() {
   dialogDelete.value = false
@@ -96,6 +100,7 @@ async function editItem(salary: Salary) {
     isEditing.value = true
     dialog.value = true
     isAddNew.value = false
+
   }
 }
 async function deleteItem(salary: Salary) {
@@ -103,8 +108,7 @@ async function deleteItem(salary: Salary) {
   dialogDelete.value = true
   editedIndex = -1
 }
-async function receiptSalary(salary: Salary) {
-  //print receipt get salary
+async function receiptSalary(salary: Salary) { //print receipt get salary
   // editedIndex = salarys.value.findIndex((s) => s.id === item.id)
   const editedSalary = await salaryStore.getSalary(salary.id)
   console.log(editedSalary)
@@ -114,22 +118,20 @@ async function receiptSalary(salary: Salary) {
   console.log(salaryStore.getStatusById(salary.id))
   if (status == 'Pending') {
     pendingDialog.value = true
-  } else {
-    //print slip
+  } else { //print slip
     salaryStore.getStatusById(salary.id)
     receipt.value = true
   }
 }
 const payDialog = ref(false)
 
-async function confirmPay() {
-  //comfirm to save
+async function confirmPay() { //comfirm to save
   payDialog.value = true
   // const index = editedSalary.value.id - 1
   // if (editedSalary.value.status === 'Unpaid') {
   //   editedSalary.value.status = 'Paid'
   //   salarys.value[index] = { ...editedSalary.value }
-  //
+  //  
   // }
   salaryStore.editedSalary.status = 'Paid'
   await salaryStore.saveSalary()
@@ -145,12 +147,11 @@ async function confirmPay() {
   closePayDialog()
 }
 
-async function openPayDialog(salary: Salary) {
-  // yes or no
+async function openPayDialog(salary: Salary) { // yes or no
   // editedIndex = salarys.value.indexOf(item)
   const editedSalary = await salaryStore.getSalary(salary.id)
   const status = await salaryStore.getStatusById(salary.id)
-  console.log(status)
+  console.log(status);
   console.log(salary)
   // editedSalary.value = Object.assign({}, item)
   if (status === 'Paid') {
@@ -186,7 +187,7 @@ function onSubmit() { }
 const page = ref(1)
 const itemsPerPage = ref<any>(6)
 const pageCount = computed(() => {
-  return Math.ceil(filteredSalarys.value.length / itemsPerPage.value)
+  return Math.ceil((filteredSalarys.value.length / itemsPerPage.value))
 })
 onMounted(async () => {
   await salaryStore.getSalarys()
@@ -225,14 +226,6 @@ function closeEditItemDialog() {
     salaryStore.clearForm()
   })
 }
-// function calNetSalary() {
-//   const netSalary =
-//     salaryStore.editedSalary.baseSalary + salaryStore.editedSalary.increaseSalary - salaryStore.editedSalary.salaryReduc
-//   salaryStore.editedSalary.netSalary = netSalary
-// }
-// function calTotalIncome() {
-//   return salaryStore.editedSalary.baseSalary + salaryStore.editedSalary.increaseSalary
-// }
 function closeReceipt() {
   receipt.value = false
   nextTick(() => {
@@ -244,167 +237,106 @@ function closeReceipt() {
 const formattedSalarys = computed(() => salaryStore.salarys.map((Salary) => ({ ...Salary })))
 const tab = ref(null)
 
+
 const filteredSalarys = computed(() => {
   const searchLower = search.value.toLowerCase()
   return formattedSalarys.value.filter(
     (Salary) =>
-      (Salary.status.toLowerCase().includes(searchLower) &&
-        (tab.value === 1 || (tab.value === 2 && Salary.status === 'Pending'))) ||
-      (tab.value === 3 && Salary.status === 'Paid')
+      (Salary.status.toLowerCase().includes(searchLower))
   )
 })
-// const bankAccount = computed(() => userStore.getBankAccountById(7))
-// const name = computed(() => employeeStore.getEmployeeNames())
 const sa = salaryStore.getSalarys()
+// const authStore = useAuthStore();
+const idUser = authStore.getCurrentUser()?.id;
+// const user1 = await userService.getUser(id);
 
-// const filter = salaryStore.getSalary()
+// const  // รอให้ Promise เสร็จสมบูรณ์ก่อนทำต่อไป
+// const roles = user1.roles;
+// let admin = ref(null)
+// for(const r of roles){
+//     if(r.roles.includes('admin')){
+//         admin.value = r
+//     }
+// }
 
+// const res = await axios.get('http://localhost:3000/salary-report/report1');
 const salarys = filteredSalarys
 </script>
 
 <template>
   <div style="width: 95%">
     <!--dialog of new salary-->
+    <v-col cols="12" sm="12">
+      <h style="font-size: 50px">Salary</h>
+    </v-col>
     <v-dialog v-model="dialog" persistent width="1024">
       <template v-slot:activator="{ props }">
-        <div>
-          <div style="margin-left: 20px">
-            <h1>SALARY</h1>
-            <div>{{ console.log() }}</div>
-          </div>
-          <!--title-->
-          <v-card-title class="d-flex align-center pe-2">
-            <v-icon icon="mdi-account-cash"></v-icon> &nbsp; Salary
-            <v-spacer></v-spacer>
-
-            <!-- search -->
+        <v-row>
+          <v-col cols="12" sm="6">
             <v-text-field v-model="search" prepend-inner-icon="mdi-magnify" density="compact" label="Search" single-line
               flat hide-details variant="solo-filled"></v-text-field>
-            <v-btn class="ma-2" style="background-color: rgb(139, 82, 38)" v-bind="props">
-              <v-icon icon="mdi-cash-plus" size="25px" class="mr-2"></v-icon>
-              <div style="text-align: left">New Salary</div>
-            </v-btn>
-          </v-card-title>
+          </v-col>
+          <v-col><v-btn color="success" v-bind="props"> New Salary </v-btn></v-col>
+        </v-row>
+        <v-spacer></v-spacer>
+        <v-tabs v-model="tab" color="brown">
+          <!-- <v-tab style="color: black" :to="{ name: 'salarydialog' }">Employee</v-tab> -->
+          <v-tab style="color: black" :to="{ name: 'salary' }">Total</v-tab>
+          <v-tab style="color: black" :to="{ name: 'pending' }">Pending</v-tab>
+          <v-tab style="color: black" :to="{ name: 'paid' }">Paid</v-tab>
+          <v-tab style="color: black" :to="{ name: 'graph-salary' }">Summary</v-tab>
+        </v-tabs>
+        <v-data-table v-model:page="page" :headers="headers" :items="salaryStore.salarys">
+          <template v-slot:bottom>
+            <div class="text-center pt-2">
+              <v-pagination v-model="page" :length="pageCount"></v-pagination>
+            </div>
+          </template>
 
-          <v-tabs v-model="tab" bg-color="primary">
-            <v-tab :value="1">Total</v-tab>
-            <v-tab :value="2">Pending</v-tab>
-            <v-tab :value="3">Paid</v-tab>
-            <v-tab :value="4">Summary</v-tab>
-          </v-tabs>
-          <v-window v-model="tab">
-            <v-window-item :value="1">
-              <div>
-                <!--table-->
-                <v-data-table v-model:page="page" :headers="headers" :items="filteredSalarys">
-                  <template v-slot:bottom>
-                    <div class="text-center pt-2">
-                      <v-pagination v-model="page" :length="pageCount"></v-pagination>
-                    </div>
-                  </template>
 
-                  <template v-slot:[`item.payDate`]="{ value }">
-                    {{ value.toLocaleDateString('en-GB') }}
-                  </template>
+          <template v-slot:[`item.payDate`]="{ value }">
+            {{ value.toLocaleDateString('en-GB') }}
+          </template>
 
-                  <template v-slot:[`item.status`]="{ item }">
-                    <div class="text-start">
-                      <v-chip :color="item.status === 'Paid' ? 'green' : 'red'" class="text-uppercase" label
-                        size="small">{{ item.status === 'Paid' ? 'Paid' : 'Pending' }}
-                      </v-chip>
-                    </div>
-                  </template>
-
-                  <template v-slot:[`item.actions`]="{ item }">
+          <template v-slot:[`item.status`]="{ item }">
+            <div class="text-start">
+              <v-chip :color="item.status === 'Paid' ? 'green' : 'red'" class="text-uppercase" label size="small">{{
+      item.status === 'Paid' ? 'Paid' : 'Pending' }}
+              </v-chip>
+            </div>
+          </template>
+          <!-- <template v-slot:append>
+    <v-btn icon @click="deleteItem(item)">
+        <v-icon size="small">mdi-delete</v-icon>
+    </v-btn>
+</template> -->
+          <!-- <template v-slot:[`item.actions`]="{ item }">
                     <v-icon size="small" @click="deleteItem(item)"> mdi-delete </v-icon>
                     <v-icon size="small" class="me-2" @click="editItem(item)"> mdi-pencil </v-icon>
-                    <v-icon size="small" @click="openPayDialog(item)">mdi-cash </v-icon>
-                    <v-icon size="small" @click="receiptSalary(item)"> mdi-printer </v-icon>
-                  </template>
-                  <template v-slot:no-data>
-                    <v-btn color="primary" @click="salaryStore.getSalarys()">Reset</v-btn>
-                  </template>
-                </v-data-table>
-              </div>
-            </v-window-item>
+                    <v-icon v-if="idUser == 2" size="small" @click="openPayDialog(item)">mdi-cash </v-icon> -->
+          <!-- <v-icon size="small" class="me-2" @click="editItem(item)"> mdi-alert-circle </v-icon> -->
+          <!-- </template> -->
+          <template v-slot:no-data>
+            <v-btn color="primary" @click="salaryStore.getSalarys()">Reset</v-btn>
+          </template>
+        </v-data-table>
 
-            <!-- <salary-dialog :salarys="salarys"></salary-dialog>
-              </div>
-            </v-window-item> -->
-
-            <!--Pending-->
-            <v-window-item :value="2">
-              <div>
-                <!--table-->
-                <v-data-table v-model:page="page" :headers="headers as any" :items="filteredSalarys">
-                  <template v-slot:bottom>
-                    <div class="text-center pt-2">
-                      <v-pagination v-model="page" :length="pageCount"></v-pagination>
-                    </div>
-                  </template>
-
-                  <template v-slot:[`item.payDate`]="{ value }">
-                    <!--PayDate format in Table-->
-                    {{ value.toLocaleDateString('en-GB') }}
-                  </template>
-
-                  <template v-slot:[`item.status`]="{ item }">
-                    <div class="text-start" v-if="item.status === 'Pending'">
-                      <v-chip color="red" class="text-uppercase" label size="small">Pending</v-chip>
-                    </div>
-                  </template>
-
-                  <template v-slot:[`item.actions`]="{ item }">
-                    <v-icon size="small" @click="deleteItem(item)"> mdi-delete </v-icon>
-                    <v-icon size="small" class="me-2" @click="editItem(item)"> mdi-pencil </v-icon>
-                    <v-icon size="small" @click="openPayDialog(item)">mdi-cash </v-icon>
-                    <v-icon size="small" @click="receiptSalary(item)"> mdi-printer </v-icon>
-                  </template>
-                  <template v-slot:no-data>
-                    <v-btn color="primary" @click="salaryStore.getSalarys()">Reset</v-btn>
-                  </template>
-                </v-data-table>
-              </div>
-            </v-window-item>
-
-            <!--Paid-->
-            <v-window-item :value="3">
-              <div>
-                <!--table-->
-                <v-data-table v-model:page="page" :headers="headers as any" :items="filteredSalarys">
-                  <template v-slot:bottom>
-                    <div class="text-center pt-2">
-                      <v-pagination v-model="page" :length="pageCount"></v-pagination>
-                    </div>
-                  </template>
-
-                  <template v-slot:[`item.payDate`]="{ value }">
-                    <!--PayDate format in Table-->
-                    {{ value.toLocaleDateString('en-GB') }}
-                  </template>
-
-                  <template v-slot:[`item.status`]="{ item }">
-                    <div class="text-start" v-if="item.status === 'Paid'">
-                      <v-chip color="green" class="text-uppercase" label size="small">Paid</v-chip>
-                    </div>
-                  </template>
-
-                  <template v-slot:[`item.actions`]="{ item }">
-                    <v-icon size="small" @click="deleteItem(item)"> mdi-delete </v-icon>
-                    <v-icon size="small" @click="receiptSalary(item)"> mdi-printer </v-icon>
-                  </template>
-                  <template v-slot:no-data>
-                    <v-btn color="primary" @click="salaryStore.getSalarys()">Reset</v-btn>
-                  </template>
-                </v-data-table>
-              </div>
-            </v-window-item>
-
-            <v-window-item :value="4">
-              <ReportSalaryView></ReportSalaryView>
-            </v-window-item>
-          </v-window>
-        </div>
+        <v-dialog v-model="dialogDelete" max-width="500px" persistent>
+          <v-card>
+            <v-card-title class="div" style="text-align: center" :class="['ma - 10', 'pt-6']">you want to delete
+              this
+              info?
+              🗑️</v-card-title>
+            <v-card-actions>
+              <v-spacer></v-spacer>
+              <v-btn color="red" variant="flat" style="width: 150px; height: 50px" class="mb-3"
+                @click="closeDelete">Cancel</v-btn>
+              <v-btn color="success" variant="flat" style="width: 150px; height: 50px" class="mb-3"
+                @click="deleteItemConfirm">Delete</v-btn>
+              <v-spacer></v-spacer>
+            </v-card-actions>
+          </v-card>
+        </v-dialog>
 
         <!--Bill-->
         <v-dialog v-model="receipt" persistent>
@@ -486,7 +418,8 @@ const salarys = filteredSalarys
         <!--Delete Dialog-->
         <v-dialog v-model="dialogDelete" max-width="500px" persistent>
           <v-card>
-            <v-card-title class="div" style="text-align: center" :class="['ma - 10', 'pt-6']">you want to delete this
+            <v-card-title class="div" style="text-align: center" :class="['ma - 10', 'pt-6']">you want to
+              delete this
               info?
               🗑️</v-card-title>
             <v-card-actions>
@@ -503,7 +436,8 @@ const salarys = filteredSalarys
         <!--Pay Dialog-->
         <v-dialog v-model="payDialog" max-width="500px" persistent>
           <v-card>
-            <v-card-title class="div" style="text-align: center" :class="['ma - 10', 'pt-6']">you want to pay this info?
+            <v-card-title class="div" style="text-align: center" :class="['ma - 10', 'pt-6']">you want to
+              pay this info?
               🗑️</v-card-title>
             <v-card-actions>
               <v-spacer></v-spacer>
@@ -530,6 +464,7 @@ const salarys = filteredSalarys
           </v-card>
         </v-dialog>
 
+
         <!--Pending Dialog-->
         <v-dialog v-model="pendingDialog" max-width="500px" persistent>
           <v-card height="140px">
@@ -544,37 +479,59 @@ const salarys = filteredSalarys
             </v-card-actions>
           </v-card>
         </v-dialog>
-      </template>
 
+      </template>
       <!--New Salary Dialog-->
       <v-card v-if="isAddNew" title="New Salary" class="pt-6" style="text-align: center">
         <v-card-title color="blue"> </v-card-title>
         <v-card-text>
           <v-form ref="refForm" v-model="form" @submit.prevent="onSubmit">
             <v-container>
+
               <v-row>
                 <v-col cols="12" sm="12" md="4">
+                  <v-card-text text-align="left">Personal Data</v-card-text>
                   <v-combobox :items="userStore.users" item-title="fullName" item-value="id" label="Name"
                     :return-object="true" variant="outlined" v-model="salaryStore.editedSalary.employee">
                   </v-combobox>
+                  <v-text-field v-model="salaryStore.editedSalary.employee.id" :readonly="true" label="ID"
+                    variant="outlined"></v-text-field>
+                  <v-text-field v-model="salaryStore.editedSalary.employee.gender" :readonly="true" label="Gender"
+                    variant="outlined" :return-object="false"></v-text-field>
                 </v-col>
                 <v-col cols="12" sm="12" md="4">
+                  <v-card-text text-align="left">Contact</v-card-text>
+                  <v-text-field v-model="salaryStore.editedSalary.employee.tel" :readonly="true" label="Tel."
+                    variant="outlined"></v-text-field>
+                  <v-text-field v-model="salaryStore.editedSalary.employee.email" :readonly="true" label="Email"
+                    variant="outlined" :return-object="false"></v-text-field>
+                  <v-text-field v-model="salaryStore.editedSalary.employee.bankAcc" :readonly="true"
+                    label="Bank Account" variant="outlined" :return-object="false"></v-text-field>
+                </v-col>
+
+                <v-col cols="12" sm="12" md="4">
+                  <v-card-text text-align="left">Payment</v-card-text>
                   <v-text-field type="number" pattern="[0-9]*" min="100" max="10000"
                     v-model.number="salaryStore.editedSalary.increaseSalary" :readonly="loading" suffix="THB" :rules="[
       (v: any) => !!v || 'Field is required',
       (v: number) => v >= 0 || 'Must be a non-negative number'
     ]" class="mb-2" clearable label="Increase" variant="outlined"></v-text-field>
-                </v-col>
-                <v-col cols="12" sm="12" md="4">
                   <v-text-field type="number" pattern="[0-9]*" min="100" max="10000"
                     v-model.number="salaryStore.editedSalary.salaryReduc" :readonly="loading" suffix="THB" :rules="[
       (v: any) => !!v || 'Field is required',
       (v: number) => v >= 0 || 'Must be a non-negative number'
     ]" class="mb-2" clearable label="Reducted" variant="outlined"></v-text-field>
-                </v-col>
-                <v-col cols="12" sm="12" md="4">
                   <v-text-field v-model="myDate" :readonly="true" label="Payment Date"
                     variant="outlined"></v-text-field>
+                </v-col>
+                <v-col cols="12" sm="12" md="4">
+
+                </v-col>
+                <v-col cols="12" sm="12" md="4">
+
+                </v-col>
+                <v-col cols="12" sm="12" md="4">
+
                 </v-col>
               </v-row>
             </v-container>
@@ -590,7 +547,7 @@ const salarys = filteredSalarys
           </v-btn>
         </v-card-actions>
       </v-card>
-
+      <!--isEditing-->
       <v-card v-if="isEditing" title="Update Salary" class="pt-6" style="text-align: center">
         <v-card-text>
           <v-form ref="refForm" v-model="form" @submit.prevent="onSubmit">
@@ -635,18 +592,12 @@ const salarys = filteredSalarys
         </v-card-actions>
       </v-card>
     </v-dialog>
+
   </div>
 </template>
 
 <style scoped>
 div {
   font-family: 'Kanit';
-}
-
-.v-btn {
-  width: 140px;
-  height: 50px;
-  color: white;
-  font-family: Verdana, sans-serif;
 }
 </style>

@@ -133,7 +133,53 @@ const router = createRouter({
       // this generates a separate chunk (About.[hash].js) for this route
       // which is lazy-loaded when the route is visited.
       components: {
-        default: () => import('../views/SalaryView.vue'),
+        default: () => import('../views/Salary/SalaryView.vue'),
+        menu: () => import('../components/MainMenu.vue'),
+        header: () => import('../components/MainAppBar.vue')
+      },
+      meta: {
+        layout: 'MainLayout',
+        requireAuth: true
+      }
+    },
+    {
+      path: '/graph-salary',
+      name: 'graph-salary',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      components: {
+        default: () => import('../views/Salary/ReportSalaryView.vue'),
+        menu: () => import('../components/MainMenu.vue'),
+        header: () => import('../components/MainAppBar.vue')
+      },
+      meta: {
+        layout: 'MainLayout',
+        requireAuth: true
+      }
+    }, {
+      path: '/pending',
+      name: 'pending',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      components: {
+        default: () => import('../views/Salary/PendingSalary.vue'),
+        menu: () => import('../components/MainMenu.vue'),
+        header: () => import('../components/MainAppBar.vue')
+      },
+      meta: {
+        layout: 'MainLayout',
+        requireAuth: true
+      }
+    }, {
+      path: '/paid',
+      name: 'paid',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      components: {
+        default: () => import('../views/Salary/PaidSalary.vue'),
         menu: () => import('../components/MainMenu.vue'),
         header: () => import('../components/MainAppBar.vue')
       },
