@@ -216,6 +216,7 @@ onMounted(async () => {
 </script>
 
 <template>
+  <h1 style="text-align: center;">Daily Sales</h1>
   <v-row>
     <v-col cols="1">
       <v-combobox
@@ -246,10 +247,10 @@ onMounted(async () => {
     </v-col>
     <v-col cols="9"></v-col>
     <v-col>
-      <Bar id="my-chart-id" :options="chartOptions" :data="chartData1" width="600" />
+      <Bar id="my-chart-id" :options="chartOptions" :data="chartData1" width="1600" height="300"/>
     </v-col>
   </v-row>
-
+  <h1 style="text-align: center;">Monthly Sales</h1>
   <v-row>
     <v-col cols="1">
       <v-combobox
@@ -272,16 +273,14 @@ onMounted(async () => {
     </v-col>
     <v-col cols="9"></v-col>
     <v-col>
-      <Bar id="my-chart-id" :options="chartOptions" :data="chartData2" width="600" />
+      <Bar id="my-chart-id" :options="chartOptions" :data="chartData2" width="1600" height="300"/>
     </v-col>
   </v-row>
-
-  <v-row>
+  <h1 style="text-align: center;">Yearly Sales</h1>
     <v-col cols="9"></v-col>
     <v-col>
-      <Bar id="my-chart-id" :options="chartOptions" :data="chartData3" width="600" />
+      <Bar id="my-chart-id" :options="chartOptions" :data="chartData3" width="1600" height="300"/>
     </v-col>
-  </v-row>
 </template>
 
 <style scoped>

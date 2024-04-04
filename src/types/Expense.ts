@@ -1,4 +1,4 @@
-import type { Branch } from "./Branch"
+import type { Branch } from './Branch'
 
 type Expense = {
   id?: number
@@ -7,5 +7,6 @@ type Expense = {
   billType: string
   totalAmount: number
   createDate: Date
+  note: string
 }
 export type { Expense }

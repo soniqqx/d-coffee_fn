@@ -18,8 +18,7 @@ function getStocks() {
   return http.get('/stocks')
 }
 function InsertStock(stock: Stock) {
-  console.log(stock)
-  return http.post('/stocks/InsertStock', stock)
+  return http.post('/stocks/insert-stock', stock)
 }
 
 export default { addStock, updateStock, delStock, getStock, getStocks, InsertStock}

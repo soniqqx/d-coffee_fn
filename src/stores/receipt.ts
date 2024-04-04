@@ -176,19 +176,27 @@ export const useReceiptStore = defineStore('receipt', () => {
   async function addPromotion(promotion: Promotion) {
     console.log(promotion)
     let price
-    if (promotion.condition === 'priceDiscount') {
-      if (promotion.minQty <= receipt.value.qty && promotion.minPrice <= receipt.value.total) {
-        price = promotion.priceDiscount
-        receipt.value.promotionId = promotion.id!
-        receipt.value.promotionDiscount = price
-        receipt.value.totalNet -= receipt.value.promotionDiscount
-      }
-    } else if (promotion.condition === 'percentDiscount') {
-      if (promotion.minQty <= receipt.value.qty && promotion.minPrice <= receipt.value.total) {
-        price = promotion.percentDiscount / 100
-        receipt.value.promotionId = promotion.id!
-        receipt.value.promotionDiscount = price * receipt.value.totalNet
-        receipt.value.totalNet -= receipt.value.promotionDiscount
+    const currentDate = new Date()
+    const startDate = new Date(promotion.start_date)
+    const endDate = new Date(promotion.end_date)
+    console.log(startDate)
+    console.log(currentDate)
+    console.log(endDate)
+    if (startDate <= currentDate && currentDate <= endDate) {
+      if (promotion.condition === 'priceDiscount') {
+        if (promotion.minQty <= receipt.value.qty && promotion.minPrice <= receipt.value.total) {
+          price = promotion.priceDiscount
+          receipt.value.promotionId = promotion.id!
+          receipt.value.promotionDiscount = price
+          receipt.value.totalNet -= receipt.value.promotionDiscount
+        }
+      } else if (promotion.condition === 'percentDiscount') {
+        if (promotion.minQty <= receipt.value.qty && promotion.minPrice <= receipt.value.total) {
+          price = promotion.percentDiscount / 100
+          receipt.value.promotionId = promotion.id!
+          receipt.value.promotionDiscount = price * receipt.value.totalNet
+          receipt.value.totalNet -= receipt.value.promotionDiscount
+        }
       }
     }
     console.log(receipt.value.promotionDiscount)

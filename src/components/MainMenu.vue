@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useAuthStore } from '@/stores/auth'
-import { inject, ref, type Ref, onMounted } from 'vue'
+import type { User } from '@/types/User'
+import { inject, ref, computed, onMounted, type Ref } from 'vue'
 
 const drawer = inject<Ref<boolean>>('drawer')
 const rail = inject<Ref<boolean>>('rail')
@@ -9,9 +10,22 @@ const userStore = useAuthStore()
 onMounted(() => {
   userStore.getCurrentUser()
 })
+
+const isAdmin = computed(() => {
+  const currentUser: User | null = userStore.getCurrentUser()
+  if (currentUser !== null && currentUser !== undefined) {
+    return currentUser.roles.some((role) => role.name === 'Manager')
+  }
+  return false
+})
 </script>
 
 <template>
+  <!-- <div>
+    {{ userStore.getCurrentUser()?.roles }}
+
+  </div> -->
+
   <div>
     <v-navigation-drawer
       v-model="drawer"
@@ -34,6 +48,12 @@ onMounted(() => {
           title="Point of Sell"
           value="about"
           :to="{ name: 'pos' }"
+        ></v-list-item>
+        <v-list-item
+          prepend-icon="mdi-receipt-clock-outline"
+          title="receiptHistory"
+          value="receiptHistory"
+          :to="{ name: 'receiptHistory' }"
         ></v-list-item>
         <v-list-item
           prepend-icon="mdi-food"
@@ -88,14 +108,8 @@ onMounted(() => {
             :to="{ name: 'salary' }"
           ></v-list-item>
         </v-list-group>
-
         <v-list-item
-          prepend-icon="mdi-receipt-clock-outline"
-          title="receiptHistory"
-          value="receiptHistory"
-          :to="{ name: 'receiptHistory' }"
-        ></v-list-item>
-        <v-list-item
+          v-if="isAdmin"
           prepend-icon="mdi-home-group"
           title="Branch"
           value="branch"
@@ -107,9 +121,12 @@ onMounted(() => {
           value="expense"
           :to="{ name: 'expense' }"
         ></v-list-item>
-        <v-list-item prepend-icon="mdi-finance" title="Sales" value="sales"
-          :to="{ name: 'sales' }"></v-list-item>
-
+        <v-list-item
+          prepend-icon="mdi-finance"
+          title="Sales"
+          value="sales"
+          :to="{ name: 'sales' }"
+        ></v-list-item>
       </v-list>
 
       <template v-slot:append>

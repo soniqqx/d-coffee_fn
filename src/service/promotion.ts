@@ -12,7 +12,6 @@ function addPromotion(promotion: Promotion & { files: File[] }) {
   fromData.append('start_date', promotion.start_date)
   fromData.append('end_date', promotion.end_date)
   fromData.append('image', promotion.image)
-  fromData.append('product', promotion.product.toString())
   if (promotion.files && promotion.files.length > 0) fromData.append('file', promotion.files[0])
   console.log(fromData)
   return http.post('/promotions', fromData, {
@@ -33,8 +32,8 @@ function updatePromotion(promotion: Promotion & { files: File[] }) {
   fromData.append('start_date', promotion.start_date)
   fromData.append('end_date', promotion.end_date)
   fromData.append('image', promotion.image)
-  fromData.append('product', promotion.product.toString())
   if (promotion.files && promotion.files.length > 0) fromData.append('file', promotion.files[0])
+  console.log(fromData)
   return http.post(`/promotions/${promotion.id}`, fromData, {
     headers: {
       'Content-Type': 'multipart/form-data'

@@ -162,19 +162,10 @@ onMounted(async () => {
 
                         <v-col cols="12" sm="12" md="4">
                           <v-select v-model="PromotionStore.editedPromotion.condition" :readonly="loading"
+                            :rules="[(v: any) => !!v || 'Field is required']"
                             :items="['priceDiscount', 'percentDiscount']" label="Condition" variant="outlined">
                           </v-select>
                         </v-col>
-
-                        <v-col>
-                          <!-- <v-combobox v-model="PromotionStore.editedPromotion.product" label="Select Products"
-                            :items="productStore.products" item-text="name" item-value="id" return-object multiple chips
-                            small-chips></v-combobox> -->
-                          <v-combobox v-model="PromotionStore.editedPromotion.product" :items="productStore.products"
-                            item-title="name" item-value="id" label="Select types" :return-object="true" multiple
-                            variant="outlined"></v-combobox>
-                        </v-col>
-
 
                         <v-col cols="12" sm="12" md="4"
                           v-if="PromotionStore.editedPromotion.condition === 'priceDiscount'">
