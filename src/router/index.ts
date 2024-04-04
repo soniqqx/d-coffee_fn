@@ -111,6 +111,42 @@ const router = createRouter({
       }
     },
     {
+      path: '/graph-branch1stock',
+      name: 'graph-branch1stock',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import('../views/Stock/StockBranch1View.vue'),
+      meta: {
+        layout: 'MainLayout',
+        requireAuth: true
+      }
+    },
+    {
+      path: '/graph-branch2stock',
+      name: 'graph-branch2stock',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import('../views/Stock/StockBranch2View.vue'),
+      meta: {
+        layout: 'MainLayout',
+        requireAuth: true
+      }
+    },
+    {
+      path: '/graph-branch3stock',
+      name: 'graph-branch3stock',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import('../views/Stock/StockBranch3View.vue'),
+      meta: {
+        layout: 'MainLayout',
+        requireAuth: true
+      }
+    },
+    {
       path: '/employee',
       name: 'employee',
       // route level code-splitting

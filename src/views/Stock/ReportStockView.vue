@@ -254,7 +254,21 @@ onMounted(() => {
 </template>
 
 <style scoped>
-* {
+.v-btn {
+  width: 235px;
+  height: 90px;
+  color: white;
+  font-family: Verdana, sans-serif;
+}
+div {
   font-family: 'Kanit';
+}
+.left-half {
+  height: 100%;
+  background-color: #f0f0f0;
+}
+.right-half {
+  height: 100%;
+  background-color: grey;
 }
 </style>

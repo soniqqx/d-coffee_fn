@@ -22,7 +22,7 @@ export const useStockReceiptStore = defineStore('stock-receipt', () => {
   const stockReceipts = ref<StockReceipt>()
   const stockReceiptsData = ref<StockReceipt[]>([])
   const stockReceiptsDa = ref<StockReceipt[]>([])
-
+  
   const stockReceiptsGraph = ref<ExpenseReportPermonth[]>([])
   const stockReceiptsGraph1 = ref<ExpenseReportPerYear[]>([])
   const stockReceiptsGraph2 = ref<UsedReportPerMonth[]>([])
