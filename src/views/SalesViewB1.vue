@@ -213,74 +213,65 @@ onMounted(async () => {
   // await getSaleReport2();
   // await getReportPerDayByMonthYear('04', '2024');
 })
+
+const tab = ref(null)
+
+// const filteredReport = computed(() => {
+//   const searchLower = search.value.toLowerCase()
+//   return formattedSalarys.value.filter(
+//     (Salary) =>
+//       (Salary.status.toLowerCase().includes(searchLower) &&
+//         (tab.value === 1 || (tab.value === 2 && Salary.status === 'Pending'))) ||
+//       (tab.value === 3 && Salary.status === 'Paid')
+//   )
+// })
 </script>
 
 <template>
+  <v-tabs v-model="tab" color="brown" align-tabs="center" style="height: 60px;">
+    <v-tab :value="1" style="margin-right: 100px;" class="custom-tab">Branch-1</v-tab>
+    <v-tab :value="2" style="margin-right: 100px;" class="custom-tab">Branch-2</v-tab>
+    <v-tab :value="3" class="custom-tab">Branch-3</v-tab>
+  </v-tabs>
   <h1 style="text-align: center;">Daily Sales</h1>
   <v-row>
     <v-col cols="1">
-      <v-combobox
-        label="Month"
-        variant="outlined"
-        v-model="month"
-        :items="['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12']"
-      ></v-combobox>
+      <v-combobox label="Month" variant="outlined" v-model="month"
+        :items="['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12']"></v-combobox>
     </v-col>
     <v-col cols="1">
-      <v-combobox
-        label="Year"
-        variant="outlined"
-        v-model="year"
-        :items="['2023','2024', '2025']"
-      ></v-combobox>
+      <v-combobox label="Year" variant="outlined" v-model="year" :items="['2023', '2024', '2025']"></v-combobox>
     </v-col>
     <v-col cols="1">
-      <v-btn
-        prepend-icon="mdi-check-circle"
-        height="50"
-        elevated
-        color="success"
-        @click="confirmSearch(month, year)"
-      >
+      <v-btn prepend-icon="mdi-check-circle" height="50" elevated color="success" @click="confirmSearch(month, year)">
         Confirm
       </v-btn>
     </v-col>
     <v-col cols="9"></v-col>
     <v-col>
-      <Bar id="my-chart-id" :options="chartOptions" :data="chartData1" width="1600" height="300"/>
+      <Bar id="my-chart-id" :options="chartOptions" :data="chartData1" width="1600" height="300" />
     </v-col>
   </v-row>
   <h1 style="text-align: center;">Monthly Sales</h1>
   <v-row>
     <v-col cols="1">
-      <v-combobox
-        label="Year"
-        variant="outlined"
-        v-model="year1"
-        :items="['2023','2024', '2025']"
-      ></v-combobox>
+      <v-combobox label="Year" variant="outlined" v-model="year1" :items="['2023', '2024', '2025']"></v-combobox>
     </v-col>
     <v-col cols="1">
-      <v-btn
-        prepend-icon="mdi-check-circle"
-        height="50"
-        elevated
-        color="success"
-        @click="confirmSearchMonth(year1)"
-      >
+      <v-btn prepend-icon="mdi-check-circle" height="50" elevated color="success" @click="confirmSearchMonth(year1)">
         Confirm
       </v-btn>
     </v-col>
     <v-col cols="9"></v-col>
     <v-col>
-      <Bar id="my-chart-id" :options="chartOptions" :data="chartData2" width="1600" height="300"/>
+      <Bar id="my-chart-id" :options="chartOptions" :data="chartData2" width="1600" height="300" />
     </v-col>
   </v-row>
   <h1 style="text-align: center;">Yearly Sales</h1>
-    <v-col cols="9"></v-col>
-    <v-col>
-      <Bar id="my-chart-id" :options="chartOptions" :data="chartData3" width="1600" height="300"/>
-    </v-col>
+  <v-col cols="9"></v-col>
+  <v-col>
+    <Bar id="my-chart-id" :options="chartOptions" :data="chartData3" width="1600" height="300" />
+  </v-col>
 </template>
 
 <style scoped>
