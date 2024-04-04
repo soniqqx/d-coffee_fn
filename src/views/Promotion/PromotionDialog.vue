@@ -27,7 +27,6 @@ function closeDialog() {
   <v-dialog v-model="promotionStore.promotionDialog" persistent width="550" height="750">
     <v-card style="background-color: #ffffff; font-family: 'Kanit'; padding: 1%">
       <v-sheet min-width="300" max-width="600" class="d-flex flex-column align-center">
-        <!-- Make sure to pass the correct prop name -->
         <h1>Promotion</h1>
         <div @click="selectod()">
           <PromotionList :promotions="promotionStore.promotions" @selectedPromotions="selected"></PromotionList>

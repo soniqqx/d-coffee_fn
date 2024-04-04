@@ -34,10 +34,11 @@ const selected = async function (promotion: Promotion) {
 </template>
 <style scoped>
 .disebleCard {
-  background-color: rgb(219, 168, 155);
+  background-color: rgb(159, 213, 238);
+  opacity: 0.5;
 }
 
 .enableCard {
-  background-color: rgb(82, 119, 91);
+  background-color: rgb(159, 213, 238);
 }
 </style>

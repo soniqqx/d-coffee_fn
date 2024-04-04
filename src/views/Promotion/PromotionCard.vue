@@ -17,9 +17,14 @@ const selected = function () {
 </script>
 
 <template>
-  <v-sheet width="150px" height="170px" elevation="3" @click="selected">
-    <v-img :src="getImageUrl(promotion)" height="120" cover></v-img>
-    <v-divider style="padding: 3%;"></v-divider>
-    <div style="text-align: center;">{{ promotion.name }}</div>
+  <v-sheet width="150px" height="170px" elevation="3" @click="selected" class="rounded-sheet">
+    <v-img :src="getImageUrl(promotion)" height="120"></v-img>
+    <div style="text-align: center;" class="mt-2">{{ promotion.name }}</div>
   </v-sheet>
 </template>
+
+<style scoped>
+.rounded-sheet {
+  border-radius: 10px;
+}
+</style>

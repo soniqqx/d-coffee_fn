@@ -74,7 +74,7 @@ onMounted(async () => {
             <tbody>
               <tr v-for="item in filteredOrders" :key="item.id">
                 <td class="text-center">{{ item.id }}</td>
-                <td class="text-center">{{ item.userId }}</td>
+                <td class="text-center">{{ item.user?.fullName }}</td>
                 <td class="text-center">{{ formatDate(item.created) }}</td>
                 <td class="text-center">
                   {{ item.member?.tel ? item.member.tel : '-' }}

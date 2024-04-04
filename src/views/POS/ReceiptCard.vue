@@ -26,9 +26,9 @@ async function useMemberPointConfirm(value: string) {
     alert("Point is not enough")
     dialogUseMemberPoint.value = false
   }else{
-    receiptStore.calReceipt()
     memberStore.editedMember.point -= point
     updatePointDiscount(value)
+    receiptStore.calReceipt()
     dialogUseMemberPoint.value = false
   }
 }
