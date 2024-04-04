@@ -9,6 +9,7 @@ export const useExpenseStore = defineStore('expense', () => {
   const loadingStore = useLoadingStore()
   const expenses = ref<Expense[]>([])
   const expensesData = ref<Expense[]>([])
+  const expenseYear = ref<Expense[]>([])
   const initialExpense: Expense = {
     name: '',
     createDate: new Date(),
@@ -92,6 +93,26 @@ export const useExpenseStore = defineStore('expense', () => {
       loadingStore.finish()
     }
   }
+
+  async function yearExpense(expense: Expense) {
+    try {
+      loadingStore.doLoad()
+      const res = await expenseService.showYearExp(expense)
+      console.log(res.data)
+      expenses.value = res.data
+      expenseYear.value = res.data
+      loadingStore.finish()
+    } catch (error) {
+      loadingStore.finish()
+    }
+  }
+
+  function filterExpensesByBranch(branchAddress: string) {
+    // Filter expenses based on branch address
+    expensesData.value = expensesData.value.filter(
+      (expense) => expense.branchName?.address === branchAddress
+    )
+  }
   return {
     expenses,
     getExpense,
@@ -101,6 +122,9 @@ export const useExpenseStore = defineStore('expense', () => {
     clearForm,
     editedExpense,
     monthExpense,
-    expensesData
+    expensesData,
+    expenseYear,
+    yearExpense,
+    filterExpensesByBranch
   }
 })
