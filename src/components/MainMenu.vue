@@ -14,10 +14,11 @@ onMounted(() => {
 const isAdmin = computed(() => {
   const currentUser: User | null = userStore.getCurrentUser()
   if (currentUser !== null && currentUser !== undefined) {
-    return currentUser.roles.some((role) => role.name === 'Manager')
+    return currentUser.roles.some((role) => role.name === 'Manager' || role.name === 'Owner')
   }
   return false
 })
+
 </script>
 
 <template>
@@ -34,7 +35,7 @@ const isAdmin = computed(() => {
         <v-list-item prepend-icon="mdi-home-variant" title="Home" value="home" :to="{ name: 'home' }"></v-list-item>
         <v-list-item prepend-icon="mdi-cash-register" title="Point of Sell" value="about"
           :to="{ name: 'pos' }"></v-list-item>
-        <v-list-item prepend-icon="mdi-receipt-clock-outline" title="receiptHistory" value="receiptHistory"
+        <v-list-item prepend-icon="mdi-receipt-clock-outline" title="Receipt History" value="receiptHistory"
           :to="{ name: 'receiptHistory' }"></v-list-item>
         <v-list-item prepend-icon="mdi-food" title="Product" value="product" :to="{ name: 'pro' }"></v-list-item>
         <v-list-item prepend-icon="mdi-account-star" title="Member" value="member" :to="{ name: 'mem' }"></v-list-item>
