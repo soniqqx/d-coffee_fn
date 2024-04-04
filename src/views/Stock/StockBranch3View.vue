@@ -19,9 +19,11 @@ import type {
   UsedReportPerMonth,
   showStockReceiptPerDay
 } from '@/types/ReportStockGraph'
-import { useCheckStockStore } from '@/stores/checkstock'
+
+import StockReceiptService from '@/service/stockReceipt'
 
 ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale)
+
 const results = ref<ExpenseReportPermonth[]>([])
 const results1 = ref<ExpenseReportPerYear[]>([])
 const results2 = ref<UsedReportPerMonth[]>([])
@@ -30,16 +32,15 @@ const results4 = ref<QtyReportPerMonth[]>([])
 const results5 = ref<showStockReceiptPerDay[]>([])
 const tab = ref('')
 const tab1 = ref('')
+const date = new Date()
 const showStockExpenseReportPermonthDailog = ref(false)
-const showStockExpenseReportPeryearDailog = ref(false)
+
 const loading = ref(false)
-const StockReceiptStore = useStockReceiptStore()
-const checkStockStore = useCheckStockStore()
 const chartData1 = ref({
   labels: [''],
   datasets: [
     {
-      label: 'material cost by month',
+      label: 'Name Material',
       backgroundColor: '#f87979',
       data: [0]
     }
@@ -49,8 +50,8 @@ const chartData2 = ref({
   labels: [''],
   datasets: [
     {
-      label: 'ราคาสั่งซื้อวัตถุดิบทั้งหมดในแต่ละเดือน',
-      backgroundColor: '#f87979',
+      label: 'Month',
+      backgroundColor: '#00ACC1',
       data: [0]
     }
   ]
@@ -59,8 +60,8 @@ const chartData3 = ref({
   labels: [1],
   datasets: [
     {
-      label: 'Sales Report per Year',
-      backgroundColor: '#f87979',
+      label: 'Name Material',
+      backgroundColor: '#EF5350',
       data: [0]
     }
   ]
@@ -69,8 +70,8 @@ const chartData4 = ref({
   labels: [''],
   datasets: [
     {
-      label: 'ราคาสั่งซื้อวัตถุดิบทั้งหมดในแต่ละเดือน',
-      backgroundColor: '#f87979',
+      label: 'Name Material',
+      backgroundColor: '#283593',
       data: [0]
     }
   ]
@@ -79,8 +80,8 @@ const chartData5 = ref({
   labels: [''],
   datasets: [
     {
-      label: 'ราคาสั่งซื้อวัตถุดิบทั้งหมดในแต่ละเดือน',
-      backgroundColor: '#f87979',
+      label: 'Name Material',
+      backgroundColor: '#7B1FA2',
       data: [0]
     }
   ]
@@ -89,179 +90,221 @@ const chartData6 = ref({
   labels: [''],
   datasets: [
     {
-      label: 'ราคาสั่งซื้อวัตถุดิบทั้งหมดในแต่ละเดือน',
-      backgroundColor: '#f87979',
+      label: 'Name Material',
+      backgroundColor: '#B388FF',
       data: [0]
     }
   ]
 })
-async function showStockExpenseReportPermonth() {
-  showStockExpenseReportPermonthDailog.value = false
-  await StockReceiptStore.showStockExpenseReportPermonth(StockReceiptStore.editedStockReceipt)
-  results.value = StockReceiptStore.stockReceiptsGraph.map((it: ExpenseReportPermonth) => {
-    return {
-      MONTH: it.MONTH,
-      name: it.name,
-      total: it.total
-    }
-  })
-  chartData1.value = {
-    labels: results.value.map((it: any) => {
-      return it.name
-    }),
-    datasets: [
-      {
-        label: 'material cost by month',
-        backgroundColor: '#f87979',
-        data: results.value.map((it: any) => {
-          return it.total
-        })
-      }
-    ]
-  }
-}
-async function showStockExpenseReportPerYear() {
-  showStockExpenseReportPeryearDailog.value = false
-  await StockReceiptStore.showStockExpenseReportPerYear(StockReceiptStore.editedStockReceipt)
-  results1.value = StockReceiptStore.stockReceiptsGraph1.map((it: ExpenseReportPerYear) => {
-    return {
-      MONTH: it.MONTH,
-      total: it.total
-    }
-  })
 
-  chartData2.value = {
-    labels: results1.value.map((it: any) => {
-      return it.MONTH
-    }),
-    datasets: [
-      {
-        label: 'Material cost By Year',
-        backgroundColor: '#1E88E5',
-        data: results1.value.map((it: any) => {
-          return it.total
-        })
+async function showStockExpenseReportPermonthForOwnerB3(date: Date) {
+    
+  try {
+    const res = await StockReceiptService.showStockExpenseReportPermonthForOwnerB3(date)
+    // stockReceipts.value = res.data
+    results.value = res.data
+    console.log(results.value)
+    results.value = results.value.map((it: ExpenseReportPermonth) => {
+      return {
+        MONTH: it.MONTH,
+        name: it.name,
+        total: it.total
       }
-    ]
+    })
+    chartData1.value = {
+      labels: results.value.map((it: any) => {
+        return it.name
+      }),
+      datasets: [
+        {
+            label: 'Name Material',
+          backgroundColor: '#f87979',
+          data: results.value.map((it: any) => {
+            return it.total
+          })
+        }
+      ]
+    }
+  } catch (error) {
+    console.error(error)
   }
 }
-async function showStockUsedReportPerMonth() {
-  showStockExpenseReportPeryearDailog.value = false
-  await StockReceiptStore.showStockUsedReportPerMonth(checkStockStore.editedCheckStock)
-  results2.value = StockReceiptStore.stockReceiptsGraph2.map((it: UsedReportPerMonth) => {
-    return {
-      MONTH: it.MONTH,
-      name: it.name,
-      TotalUsed: it.TotalUsed
-    }
-  })
-  chartData3.value = {
-    labels: results2.value.map((it: any) => {
-      return it.name
-    }),
-    datasets: [
-      {
-        label: 'Material Used Per Month',
-        backgroundColor: '#1E88E5',
-        data: results2.value.map((it: any) => {
-          return it.TotalUsed
-        })
+async function showStockExpenseReportPerYear3(date: Date) {
+    
+  try {
+    const res = await StockReceiptService.showStockExpenseReportPerYear3(date)
+    // stockReceipts.value = res.data
+    results1.value = res.data
+    console.log(results.value)
+    results1.value = results1.value.map((it: ExpenseReportPerYear) => {
+      return {
+        MONTH: it.MONTH,
+        total: it.total
       }
-    ]
+    })
+    chartData2.value = {
+      labels: results1.value.map((it: any) => {
+        return it.MONTH
+      }),
+      datasets: [
+        {
+            label: 'Month',
+          backgroundColor: '#00ACC1',
+          data: results1.value.map((it: any) => {
+            return it.total
+          })
+        }
+      ]
+    }
+  } catch (error) {
+    console.error(error)
   }
 }
-async function showStockRemainPerMonth() {
-  showStockExpenseReportPeryearDailog.value = false
-  await StockReceiptStore.showStockRemainPerMonth(checkStockStore.editedCheckStock)
-  results3.value = StockReceiptStore.stockReceiptsGraph3.map((it: RemainReportPerMonth) => {
-    return {
-      checkStockDate: it.checkStockDate,
-      name: it.name,
-      remain: it.remain
+async function showStockUsedReportPerMonthForOwner3(date: Date) {
+    
+  try {
+    const res = await StockReceiptService.showStockUsedReportPerMonthForOwner3(date)
+    // stockReceipts.value = res.data
+    results2.value = res.data
+    console.log(results.value)
+    results2.value = results2.value.map((it: UsedReportPerMonth) => {
+      return {
+        MONTH: it.MONTH,
+        name: it.name,
+        TotalUsed: it.TotalUsed
+      }
+    })
+    chartData3.value = {
+      labels: results2.value.map((it: any) => {
+        return it.name
+      }),
+      datasets: [
+        {
+            label: 'Name Material',
+          backgroundColor: '#EF5350',
+          data: results2.value.map((it: any) => {
+            return it.TotalUsed
+          })
+        }
+      ]
     }
-  })
+  } catch (error) {
+    console.error(error)
+  }
+}
+async function showStockRemainPerMonthForOwner3(date: Date) {
+    
+  try {
+    const res = await StockReceiptService.showStockRemainPerMonthForOwner3(date)
+    // stockReceipts.value = res.data
+    results3.value = res.data
+    console.log(results3.value)
+    results3.value = results3.value.map((it: RemainReportPerMonth) => {
+      return {
+        checkStockDate: it.checkStockDate,
+        name: it.name,
+        remain: it.remain
+      }
+    })
+    chartData4.value = {
+      labels: results3.value.map((it: any) => {
+        return it.name
+      }),
+      datasets: [
+        {
+            label: 'Name Material',
+          backgroundColor: '#283593',
+          data: results3.value.map((it: any) => {
+            return it.remain
+          })
+        }
+      ]
+    }
+  } catch (error) {
+    console.error(error)
+  }
+}
+async function showStockQtyPerMonthForOwner3(date: Date) {
+   
+  try {
+    const res = await StockReceiptService.showStockQtyPerMonthForOwner3(date)
+    // stockReceipts.value = res.data
+    results4.value = res.data
+    console.log(results.value)
+    results4.value = results4.value.map((it: QtyReportPerMonth) => {
+      return {
+        month: it.month,
+        name: it.name,
+        totalQuantity: it.totalQuantity
+      }
+    })
+    chartData5.value = {
+      labels: results4.value.map((it: any) => {
+        return it.name
+      }),
+      datasets: [
+        {
+            label: 'Name Material',
+          backgroundColor: '#7B1FA2',
+          data: results4.value.map((it: any) => {
+            return it.totalQuantity
+          })
+        }
+      ]
+    }
+  } catch (error) {
+    console.error(error)
+  }
+}
+async function showStockReportPerDay3(date: Date) {
+    
+  try {
+    const res = await StockReceiptService.showStockReportPerDay3(date)
+    // stockReceipts.value = res.data
+    results5.value = res.data
+    console.log(results.value)
+    results5.value = results5.value.map((it: showStockReceiptPerDay) => {
+      return {
+        receiptDate: it.receiptDate,
+        name: it.name,
+        quantity: it.quantity,
+        price: it.price,
+        total_value: it.total_value
+      }
+    })
+    chartData6.value = {
+      labels: results5.value.map((it: any) => {
+        return it.name
+      }),
+      datasets: [
+        {
+            label: 'Name Material',
+          backgroundColor: '#B388FF',
+          data: results5.value.map((it: any) => {
+            return it.total_value
+          })
+        }
+      ]
+    }
+  } catch (error) {
+    console.error(error)
+  }
+}
 
-  chartData4.value = {
-    labels: results3.value.map((it: any) => {
-      return it.name
-    }),
-    datasets: [
-      {
-        label: 'Material Used Per Month',
-        backgroundColor: '#1E88E5',
-        data: results3.value.map((it: any) => {
-          return it.remain
-        })
-      }
-    ]
-  }
-}
-async function showStockQtyPerMonth() {
-  showStockExpenseReportPeryearDailog.value = false
-  await StockReceiptStore.showStockQtyPerMonth(StockReceiptStore.editedStockReceipt)
-  results4.value = StockReceiptStore.stockReceiptsGraph4.map((it: QtyReportPerMonth) => {
-    return {
-      month: it.month,
-      name: it.name,
-      totalQuantity: it.totalQuantity
-    }
-  })
-
-  chartData5.value = {
-    labels: results4.value.map((it: any) => {
-      return it.name
-    }),
-    datasets: [
-      {
-        label: 'Material Used Per Month',
-        backgroundColor: '#1E88E5',
-        data: results4.value.map((it: any) => {
-          return it.totalQuantity
-        })
-      }
-    ]
-  }
-}
-async function showStockReportPerDay() {
-  showStockExpenseReportPeryearDailog.value = false
-  await StockReceiptStore.showStockReportPerDay(StockReceiptStore.editedStockReceipt)
-  results5.value = StockReceiptStore.stockReceiptsGraph5.map((it: showStockReceiptPerDay) => {
-    return {
-      receiptDate: it.receiptDate,
-      name: it.name,
-      quantity: it.quantity,
-      price: it.price,
-      total_value: it.total_value
-    }
-  })
-
-  chartData6.value = {
-    labels: results5.value.map((it: any) => {
-      return it.name
-    }),
-    datasets: [
-      {
-        label: 'Material Used Per Month',
-        backgroundColor: '#1E88E5',
-        data: results5.value.map((it: any) => {
-          return it.total_value
-        })
-      }
-    ]
-  }
-}
 const chartOptions = reactive({
   responsive: false,
   maintainAspectRatio: true
 })
-
+function closeDialog(){
+    showStockExpenseReportPermonthDailog.value=false
+}
 onMounted(async () => {
-  await showStockExpenseReportPermonth()
-  await showStockExpenseReportPerYear()
-  await showStockUsedReportPerMonth()
-  await showStockRemainPerMonth()
-  await showStockQtyPerMonth()
-  await showStockReportPerDay()
+  await showStockExpenseReportPermonthForOwnerB3(date)
+  await showStockExpenseReportPerYear3(date)
+  await showStockUsedReportPerMonthForOwner3(date)
+  await showStockRemainPerMonthForOwner3(date)
+  await showStockQtyPerMonthForOwner3(date)
+  await showStockReportPerDay3(date)
 })
 </script>
 
@@ -276,15 +319,8 @@ onMounted(async () => {
     </div>
   </v-tabs>
   <h1 style="text-align: left" class="ml-5"><v-icon icon="mdi-finance"></v-icon>Graph</h1>
-  <h1 style="text-align: center">Graph</h1>
-  <br>
-  <v-tabs v-model="tab1" align-tabs="center" color="deep-purple-accent-4">
-    <div>
-      <v-tab style="color: black" :to="{ name: 'graph-branch1stock' }">Branch1</v-tab>
-      <v-tab style="color: black" :to="{ name: 'graph-branch2stock' }">Branch2</v-tab>
-      <v-tab style="color: black" :to="{ name: 'graph-branch3stock' }">Branch3</v-tab>
-    </div>
-  </v-tabs>
+  <h1 style="text-align: center">Graph Branch3</h1>
+  <br />
 
   <v-row>
     <v-col cols="1">
@@ -305,7 +341,7 @@ onMounted(async () => {
               style="margin-left: 10px; margin-right: 10px"
             >
               <v-text-field
-                v-model="StockReceiptStore.editedStockReceipt.receiptDate"
+                v-model="date"
                 :readonly="loading"
                 :rules="[(v) => !!v || 'required']"
                 class="mb-2"
@@ -325,12 +361,13 @@ onMounted(async () => {
                 style="width: 150px; height: 50px"
                 variant="flat"
                 @click="
-                  showStockExpenseReportPermonth(),
-                    showStockExpenseReportPerYear(),
-                    showStockUsedReportPerMonth(),
-                    showStockRemainPerMonth(),
-                    showStockQtyPerMonth(),
-                    showStockReportPerDay()
+                  showStockExpenseReportPermonthForOwnerB3(date),
+                    showStockExpenseReportPerYear3(date),
+                    showStockUsedReportPerMonthForOwner3(date),
+                    showStockRemainPerMonthForOwner3(date),
+                    showStockQtyPerMonthForOwner3(date),
+                    showStockReportPerDay3(date),
+                    closeDialog()
                 "
                 class="ms-10"
                 color="success"
@@ -341,29 +378,48 @@ onMounted(async () => {
         </v-dialog>
       </v-btn>
     </v-col>
+    </v-row>
     <v-col cols="9"></v-col>
-    <v-col>
-      <Bar id="my-chart-id" :options="chartOptions" :data="chartData1" width="1600" height="300" />
+    <v-row>
+    <v-col cols="4">
+      <v-card elevation="10" rounded class="pa-5">
+        <h1 style="text-align: center">Material Cost Per Month</h1>
+        <Bar id="my-chart-id" :options="chartOptions" :data="chartData1" width="500" height="300" />
+      </v-card>
+    </v-col>
+    <v-col cols="4">
+      <v-card elevation="10" rounded class="pa-5">
+        <h1 style="text-align: center">Material Cost Per Year</h1>
+        <Bar id="my-chart-id" :options="chartOptions" :data="chartData2" width="500" height="300" />
+      </v-card>
+    </v-col>
+    <v-col cols="4">
+      <v-card elevation="10" rounded class="pa-5">
+        <h1 style="text-align: center">Used Material Per Month</h1>
+        <Bar id="my-chart-id" :options="chartOptions" :data="chartData3" width="500" height="300" />
+      </v-card>
     </v-col>
   </v-row>
-  <br />
-  <h1 style="text-align: center">Material cost By Year</h1>
-
-  <v-col>
-    <Bar id="my-chart-id" :options="chartOptions" :data="chartData2" width="1600" height="300" />
-  </v-col>
-  <v-col>
-    <Bar id="my-chart-id" :options="chartOptions" :data="chartData3" width="1600" height="300" />
-  </v-col>
-  <v-col>
-    <Bar id="my-chart-id" :options="chartOptions" :data="chartData4" width="1600" height="300" />
-  </v-col>
-  <v-col>
-    <Bar id="my-chart-id" :options="chartOptions" :data="chartData5" width="1600" height="300" />
-  </v-col>
-  <v-col>
-    <Bar id="my-chart-id" :options="chartOptions" :data="chartData6" width="1600" height="300" />
-  </v-col>
+  <v-row>
+    <v-col cols="4">
+      <v-card elevation="10" rounded class="pa-5">
+        <h1 style="text-align: center">Remaining Material Per Month</h1>
+        <Bar id="my-chart-id" :options="chartOptions" :data="chartData4" width="500" height="300" />
+      </v-card>
+    </v-col>
+    <v-col cols="4">
+      <v-card elevation="10" rounded class="pa-5">
+        <h1 style="text-align: center">Material Cost By Year</h1>
+        <Bar id="my-chart-id" :options="chartOptions" :data="chartData5" width="500" height="300" />
+      </v-card>
+    </v-col>
+    <v-col cols="4">
+      <v-card elevation="10" rounded class="pa-5">
+        <h1 style="text-align: center">Daily Stock Order</h1>
+        <Bar id="my-chart-id" :options="chartOptions" :data="chartData6" width="500" height="300" />
+      </v-card>
+    </v-col>
+  </v-row>
 </template>
 
 <style scoped>

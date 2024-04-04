@@ -21,10 +21,15 @@ const pageCount = computed(() => {
   return Math.ceil(stockStore.stocks.length / itemsPerPage.value)
 })
 const pageCount1 = computed(() => {
-  return Math.ceil(filteredStock.value.filter((stock) => stock.quantity > 0 && stock.quantity <= 10).length / itemsPerPage.value)
+  return Math.ceil(
+    filteredStock.value.filter((stock) => stock.quantity > 0 && stock.quantity <= 10).length /
+      itemsPerPage.value
+  )
 })
 const pageCount2 = computed(() => {
-  return Math.ceil(filteredStock.value.filter((stock) => stock.quantity == 0 ).length / itemsPerPage.value)
+  return Math.ceil(
+    filteredStock.value.filter((stock) => stock.quantity == 0).length / itemsPerPage.value
+  )
 })
 const filteredStock = computed(() => {
   return stockStore.stocks.filter((stock) =>
@@ -164,7 +169,7 @@ onMounted(() => {
               <v-icon size="small" @click="deleteItem(item)" class="mr-2">mdi-delete</v-icon>
             </template>
           </v-data-table>
-          
+
           <br />
         </v-card>
       </v-dialog>
@@ -204,7 +209,6 @@ onMounted(() => {
               <v-icon size="small" class="me-2" @click="editItem(item)"> mdi-pencil</v-icon>
               <v-icon size="small" @click="deleteItem(item)" class="mr-2"> mdi-delete </v-icon>
             </template>
-            
           </v-data-table>
           <br />
         </v-card>
@@ -347,9 +351,9 @@ onMounted(() => {
   width: 235px;
   height: 90px;
   color: white;
-  font-family: Verdana, sans-serif;
+  font-family: 'Kanit';
 }
-div {
+*{
   font-family: 'Kanit';
 }
 .left-half {

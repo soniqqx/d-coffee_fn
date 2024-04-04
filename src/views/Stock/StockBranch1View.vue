@@ -10,7 +10,6 @@ import {
   CategoryScale,
   LinearScale
 } from 'chart.js'
-import { useStockReceiptStore } from '@/stores/stockreceipt'
 import type {
   ExpenseReportPerYear,
   ExpenseReportPermonth,
@@ -31,17 +30,15 @@ const results3 = ref<RemainReportPerMonth[]>([])
 const results4 = ref<QtyReportPerMonth[]>([])
 const results5 = ref<showStockReceiptPerDay[]>([])
 const tab = ref('')
-const tab1 = ref('')
 const date = new Date()
 const showStockExpenseReportPermonthDailog = ref(false)
 
 const loading = ref(false)
-const StockReceiptStore = useStockReceiptStore()
 const chartData1 = ref({
   labels: [''],
   datasets: [
     {
-      label: 'material cost by month',
+      label: 'Name Material',
       backgroundColor: '#f87979',
       data: [0]
     }
@@ -51,8 +48,8 @@ const chartData2 = ref({
   labels: [''],
   datasets: [
     {
-      label: 'ราคาสั่งซื้อวัตถุดิบทั้งหมดในแต่ละเดือน',
-      backgroundColor: '#f87979',
+      label: 'Month',
+      backgroundColor: '#00ACC1',
       data: [0]
     }
   ]
@@ -61,8 +58,8 @@ const chartData3 = ref({
   labels: [1],
   datasets: [
     {
-      label: 'Sales Report per Year',
-      backgroundColor: '#f87979',
+      label: 'Name Material',
+      backgroundColor: '#EF5350',
       data: [0]
     }
   ]
@@ -71,8 +68,8 @@ const chartData4 = ref({
   labels: [''],
   datasets: [
     {
-      label: 'ราคาสั่งซื้อวัตถุดิบทั้งหมดในแต่ละเดือน',
-      backgroundColor: '#f87979',
+      label: 'Name Material',
+      backgroundColor: '#283593',
       data: [0]
     }
   ]
@@ -81,8 +78,8 @@ const chartData5 = ref({
   labels: [''],
   datasets: [
     {
-      label: 'ราคาสั่งซื้อวัตถุดิบทั้งหมดในแต่ละเดือน',
-      backgroundColor: '#f87979',
+      label: 'Name Material',
+      backgroundColor: '#7B1FA2',
       data: [0]
     }
   ]
@@ -91,8 +88,8 @@ const chartData6 = ref({
   labels: [''],
   datasets: [
     {
-      label: 'ราคาสั่งซื้อวัตถุดิบทั้งหมดในแต่ละเดือน',
-      backgroundColor: '#f87979',
+      label: 'Name Material',
+      backgroundColor: '#B388FF',
       data: [0]
     }
   ]
@@ -117,7 +114,7 @@ async function showStockExpenseReportPermonthForOwnerB1(date: Date) {
       }),
       datasets: [
         {
-          label: 'material cost by month',
+          label: 'Name Material',
           backgroundColor: '#f87979',
           data: results.value.map((it: any) => {
             return it.total
@@ -147,8 +144,8 @@ async function showStockExpenseReportPerYear1(date: Date) {
       }),
       datasets: [
         {
-          label: 'Material cost By Year',
-          backgroundColor: '#1E88E5',
+          label: 'Month',
+          backgroundColor: '#00ACC1',
           data: results1.value.map((it: any) => {
             return it.total
           })
@@ -178,8 +175,8 @@ async function showStockUsedReportPerMonthForOwner1(date: Date) {
       }),
       datasets: [
         {
-          label: 'Material cost By Year',
-          backgroundColor: '#1E88E5',
+          label: 'Name Material',
+          backgroundColor: '#EF5350',
           data: results2.value.map((it: any) => {
             return it.TotalUsed
           })
@@ -209,8 +206,8 @@ async function showStockRemainPerMonthForOwner1(date: Date) {
       }),
       datasets: [
         {
-          label: 'Material cost By Year',
-          backgroundColor: '#1E88E5',
+          label: 'Name Material',
+          backgroundColor: '#283593',
           data: results3.value.map((it: any) => {
             return it.remain
           })
@@ -240,8 +237,8 @@ async function showStockQtyPerMonthForOwner1(date: Date) {
       }),
       datasets: [
         {
-          label: 'Material cost By Year',
-          backgroundColor: '#1E88E5',
+          label: 'Name Material',
+          backgroundColor: '#7B1FA2',
           data: results4.value.map((it: any) => {
             return it.totalQuantity
           })
@@ -273,8 +270,8 @@ async function showStockReportPerDay1(date: Date) {
       }),
       datasets: [
         {
-          label: 'Material cost By Year',
-          backgroundColor: '#1E88E5',
+          label: 'Name Material',
+          backgroundColor: '#B388FF',
           data: results5.value.map((it: any) => {
             return it.total_value
           })
@@ -285,7 +282,9 @@ async function showStockReportPerDay1(date: Date) {
     console.error(error)
   }
 }
-
+function closeDialog() {
+  showStockExpenseReportPermonthDailog.value = false
+}
 const chartOptions = reactive({
   responsive: false,
   maintainAspectRatio: true
@@ -311,16 +310,9 @@ onMounted(async () => {
       <v-tab style="color: black" :to="{ name: 'report-stock' }">Report</v-tab>
     </div>
   </v-tabs>
-  <h1 style="text-align: left" class="ml-5"><v-icon icon="mdi-finance"></v-icon>Graph</h1>
-  <h1 style="text-align: center">Graph</h1>
+  <h1 style="text-align: left" class="ml-5"><v-icon icon="mdi-finance"></v-icon>Graph </h1>
+  <h1 style="text-align: center">Graph Branch1</h1>
   <br />
-  <v-tabs v-model="tab1" align-tabs="center" color="deep-purple-accent-4">
-    <div>
-      <v-tab style="color: black" :to="{ name: 'graph-branch1stock' }">Branch1</v-tab>
-      <v-tab style="color: black" :to="{ name: 'graph-branch2stock' }">Branch2</v-tab>
-      <v-tab style="color: black" :to="{ name: 'graph-branch3stock' }">Branch3</v-tab>
-    </div>
-  </v-tabs>
 
   <v-row>
     <v-col cols="1">
@@ -366,7 +358,8 @@ onMounted(async () => {
                     showStockUsedReportPerMonthForOwner1(date),
                     showStockRemainPerMonthForOwner1(date),
                     showStockQtyPerMonthForOwner1(date),
-                    showStockReportPerDay1(date)
+                    showStockReportPerDay1(date),
+                    closeDialog()
                 "
                 class="ms-10"
                 color="success"
@@ -377,29 +370,48 @@ onMounted(async () => {
         </v-dialog>
       </v-btn>
     </v-col>
-    <v-col cols="9"></v-col>
-    <v-col>
-      <Bar id="my-chart-id" :options="chartOptions" :data="chartData1" width="1600" height="300" />
+  </v-row>
+  <v-col cols="9"></v-col>
+  <v-row>
+    <v-col cols="4">
+      <v-card elevation="10" rounded class="pa-5">
+        <h1 style="text-align: center">Material Cost Per Month</h1>
+        <Bar id="my-chart-id" :options="chartOptions" :data="chartData1" width="500" height="300" />
+      </v-card>
+    </v-col>
+    <v-col cols="4">
+      <v-card elevation="10" rounded class="pa-5">
+        <h1 style="text-align: center">Material Cost Per Year</h1>
+        <Bar id="my-chart-id" :options="chartOptions" :data="chartData2" width="500" height="300" />
+      </v-card>
+    </v-col>
+    <v-col cols="4">
+      <v-card elevation="10" rounded class="pa-5">
+        <h1 style="text-align: center">Used Material Per Month</h1>
+        <Bar id="my-chart-id" :options="chartOptions" :data="chartData3" width="500" height="300" />
+      </v-card>
     </v-col>
   </v-row>
-  <br />
-  <h1 style="text-align: center">Material cost By Year</h1>
-
-  <v-col>
-    <Bar id="my-chart-id" :options="chartOptions" :data="chartData2" width="1600" height="300" />
-  </v-col>
-  <v-col>
-    <Bar id="my-chart-id" :options="chartOptions" :data="chartData3" width="1600" height="300" />
-  </v-col>
-  <v-col>
-    <Bar id="my-chart-id" :options="chartOptions" :data="chartData4" width="1600" height="300" />
-  </v-col>
-  <v-col>
-    <Bar id="my-chart-id" :options="chartOptions" :data="chartData5" width="1600" height="300" />
-  </v-col>
-  <v-col>
-    <Bar id="my-chart-id" :options="chartOptions" :data="chartData6" width="1600" height="300" />
-  </v-col>
+  <v-row>
+    <v-col cols="4">
+      <v-card elevation="10" rounded class="pa-5">
+        <h1 style="text-align: center">Remaining Material Per Month</h1>
+        <Bar id="my-chart-id" :options="chartOptions" :data="chartData4" width="500" height="300" />
+      </v-card>
+    </v-col>
+    <v-col cols="4">
+      <v-card elevation="10" rounded class="pa-5">
+        <h1 style="text-align: center">Material Cost By Year</h1>
+        <Bar id="my-chart-id" :options="chartOptions" :data="chartData5" width="500" height="300" />
+      </v-card>
+    </v-col>
+    <v-col cols="4">
+      <v-card elevation="10" rounded class="pa-5">
+        <h1 style="text-align: center">Daily Stock Order</h1>
+        <Bar id="my-chart-id" :options="chartOptions" :data="chartData6" width="500" height="300" />
+      </v-card>
+    </v-col>
+  </v-row>
 </template>
 
 <style scoped>

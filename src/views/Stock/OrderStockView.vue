@@ -353,9 +353,9 @@ onMounted(async () => {
   width: 235px;
   height: 90px;
   color: white;
-  font-family: Verdana, sans-serif;
+  font-family:  'Kanit';
 }
-div {
+*{
   font-family: 'Kanit';
 }
 .left-half {
