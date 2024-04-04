@@ -167,7 +167,7 @@ onMounted(() => {
                       <v-row>
                         <v-col cols="12" sm="12" md="4">
                           <v-text-field v-model="userStore.editedUser.fullName" :readonly="loading"
-                            :rules="[(v) => !!v || 'Field is required']" class="mb-2" clearable label="Full Name"
+                            :rules="[(v) => !!v || 'Field is required']" class="mb-2" clearable label="Name"
                             placeholder="Enter your name" variant="outlined"></v-text-field>
                         </v-col>
 
@@ -181,8 +181,8 @@ onMounted(() => {
 
                         <v-col cols="12" sm="12" md="4">
                           <v-text-field v-model="userStore.editedUser.email" :readonly="loading"
-                            :rules="[(v) => !!v || 'Field is required']" clearable label="Username"
-                            placeholder="Enter your username" variant="outlined"></v-text-field>
+                            :rules="[(v) => !!v || 'Field is required']" clearable label="Email"
+                            placeholder="Enter your email" variant="outlined"></v-text-field>
                         </v-col>
 
                         <v-col cols="12" sm="12" md="4">

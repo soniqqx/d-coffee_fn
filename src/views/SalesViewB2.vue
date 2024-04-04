@@ -249,7 +249,7 @@ async function getReportTotalSaleMonth() {
   const res = await axios.get('http://localhost:3000/salereport/reportSaleTotalMonthB2')
   console.log(res)
   const labels = res.data.map((it: any) => {
-    return it.total_sale
+    return it.branchId
   })
   const data = res.data.map((it: any) => {
     return it.total_sum
@@ -259,7 +259,7 @@ async function getReportTotalSaleMonth() {
     labels: labels,
     datasets: [
       {
-        label: 'Total Sale Per Month',
+        label: '',
         backgroundColor: 'rgba(72,101,247,0.7)',
         data: data
       }
@@ -289,7 +289,7 @@ function confirmSearchMonth(year: string) {
 onMounted(async () => {
   await getReportPerYear()
   await getReportTotalSale()
-  await getReportTotalSaleMonth
+  await getReportTotalSaleMonth()
   // await getSaleReport2();
   // await getReportPerDayByMonthYear('04', '2024');
 })
@@ -325,10 +325,11 @@ const isOwner = computed(() => {
 <template>
   <v-tabs v-model="tab" color="brown" align-tabs="center" style="height: 60px;">
     <v-tab :value="1" style="margin-right: 100px;" class="custom-tab" :to="{ name: 'sales1' }"
-    :disabled="isBranch != 1 && isOwner !== true">Branch-1</v-tab>
+      :disabled="isBranch != 1 && isOwner !== true">Branch-1</v-tab>
     <v-tab :value="2" style="margin-right: 100px;" class="custom-tab" :to="{ name: 'sales2' }"
-    :disabled="isBranch != 2 && isOwner !== true">Branch-2</v-tab>
-    <v-tab :value="3" class="custom-tab" :to="{ name: 'sales3' }" :disabled="isBranch != 3 && isOwner !== true">Branch-3</v-tab>
+      :disabled="isBranch != 2 && isOwner !== true">Branch-2</v-tab>
+    <v-tab :value="3" class="custom-tab" :to="{ name: 'sales3' }"
+      :disabled="isBranch != 3 && isOwner !== true">Branch-3</v-tab>
   </v-tabs>
   <v-row>
     <v-col cols="4">
@@ -339,13 +340,13 @@ const isOwner = computed(() => {
     </v-col>
     <v-col cols="4">
       <v-card elevation="10" rounded class="pa-5">
-        <h1 style="text-align: center;">Total Sales</h1>
+        <h1 style="text-align: center;">Total income</h1>
         <Line id="my-chart-id" :options="chartOptions" :data="chartData4" width="500" height="300" />
       </v-card>
     </v-col>
     <v-col cols="4">
       <v-card elevation="10" rounded class="pa-5">
-        <h1 style="text-align: center;">Total Sale Per Month</h1>
+        <h1 style="text-align: center;">Total Sale in Branch</h1>
         <PolarArea id="my-chart-id" :options="chartOptions" :data="chartData5" width="500" height="300" />
       </v-card>
     </v-col>
