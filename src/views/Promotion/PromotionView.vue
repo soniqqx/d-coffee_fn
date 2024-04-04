@@ -149,7 +149,7 @@ onMounted(async () => {
           <!-- new employee -->
           <v-dialog v-model="dialog" persistent width="1024">
             <template v-slot:activator="{ props }">
-              <v-btn color="success" v-bind="props" style="font-family: 'Kanit';">New Product</v-btn>
+              <v-btn color="success" v-bind="props" style="font-family: 'Kanit';">New Promotion</v-btn>
             </template>
             <v-card title="Promotion Detail" class="pt-6" style="text-align: center">
               <v-card-title color="blue"><v-card-text>
@@ -212,7 +212,7 @@ onMounted(async () => {
 
                         <v-col>
                           <v-checkbox v-model="PromotionStore.editedPromotion.member" color="success" label="member"
-                          value="true" hide-details></v-checkbox>
+                            value="true" hide-details></v-checkbox>
                         </v-col>
 
                         <v-col cols="12" sm="12" md="6">
@@ -228,7 +228,7 @@ onMounted(async () => {
           ]" accept="image/png, image/jpeg, image/bmp" label="Image" placeholder="Pick an avatar"
                             prepend-icon="mdi-camera"></v-file-input>
                         </v-col>
-                        
+
                       </v-row>
                     </v-container>
                   </v-form> </v-card-text></v-card-title>
@@ -272,7 +272,7 @@ onMounted(async () => {
             </div>
           </template>
           <template v-slot:[`item.image`]="{ item }">
-            <v-img :src="'http://localhost:3000/images/promotions/' + item.image" width="100"></v-img>
+            <v-img :src="'http://localhost:3000/images/promotions/' + item.image" width="100" height="100"></v-img>
           </template>
           <!-- <template v-slot:item.actions="{ item }"> -->
           <template v-slot:[`item.actions`]="{ item }">

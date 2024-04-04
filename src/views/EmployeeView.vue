@@ -143,16 +143,18 @@ onMounted(() => {
     <div class="ml-5">
       <!-- Data -->
       <div class="text-center">
-        <h1 style="text-align: left">EMPLOYEE</h1>
-      </div>
+        <h1 style="text-align: left"><v-icon icon="mdi mdi-account" class="mr-2"></v-icon>Employee</h1>
+      </div><br>
 
-      <div>
-        <!-- new employee -->
-        <div>
+      <v-row><v-col cols="6"> <!-- search -->
+          <v-text-field v-model="search" prepend-inner-icon="mdi-magnify" density="compact" label="Search" single-line
+            flat hide-details variant="solo-filled"></v-text-field></v-col>
+
+        <v-col>
           <v-dialog v-model="dialog" persistent width="1024">
             <template v-slot:activator="{ props }">
               <div>
-                <v-btn class="ma-2" style="background-color: rgb(139, 82, 38)" v-bind="props">
+                <v-btn color="success" style="background-color: rgb(139, 82, 38)" v-bind="props">
                   <v-icon icon="mdi mdi-account-plus" size="25px" class="mr-2"></v-icon>
                   <div style="text-align: left">New Employee</div>
                 </v-btn>
@@ -243,6 +245,12 @@ onMounted(() => {
               </v-card-actions>
             </v-card>
           </v-dialog>
+        </v-col></v-row>
+
+      <div>
+        <!-- new employee -->
+        <div>
+
 
           <v-dialog v-model="dialogDelete" max-width="500px">
             <v-card>
@@ -261,15 +269,7 @@ onMounted(() => {
           </v-dialog>
         </div>
 
-        <!--title-->
-        <v-card-title class="d-flex align-center pe-2">
-          <v-icon icon="mdi-account"></v-icon> &nbsp; Employee Info
-          <v-spacer></v-spacer>
 
-          <!-- search -->
-          <v-text-field v-model="search" prepend-inner-icon="mdi-magnify" density="compact" label="Search" single-line
-            flat hide-details variant="solo-filled"></v-text-field>
-        </v-card-title>
 
         <!-- table -->
         <div>
@@ -280,7 +280,7 @@ onMounted(() => {
               </div>
             </template>
             <template v-slot:[`item.image`]="{ item }">
-              <v-img :src="'http://localhost:3000/images/users/' + item.image" width="100"></v-img>
+              <v-img :src="'http://localhost:3000/images/users/' + item.image" width="100" height="100"></v-img>
             </template>
             <!-- <template v-slot:item.actions="{ item }"> -->
             <template v-slot:[`item.actions`]="{ item }">
@@ -308,12 +308,12 @@ onMounted(() => {
   background-color: grey;
 }
 
-.v-btn {
+/* .v-btn {
   width: 235px;
   height: 90px;
   color: white;
   font-family: Verdana, sans-serif;
-}
+} */
 
 div {
   font-family: 'Kanit';

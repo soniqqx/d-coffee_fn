@@ -8,7 +8,27 @@ const userStore = useAuthStore()
 const isAdmin = computed(() => {
   const currentUser: User | null = userStore.getCurrentUser()
   if (currentUser !== null && currentUser !== undefined) {
-    return currentUser.roles.some((role) => role.name === 'Manager')
+    return currentUser.roles.some((role) => role.name === 'Manager' || role.name === 'Owner')
+  }
+  return false
+})
+
+const itemsToDisplay = computed(() => {
+  const currentUser = userStore.getCurrentUser()
+  if (isAdmin.value) {
+    // If current user is an admin, show data for all users
+    return items2.value
+  } else if (currentUser !== null && currentUser !== undefined) {
+    // If current user is not an admin, show data only for the current user
+    return items2.value.filter((item) => item.employeeId === currentUser.id)
+  }
+  return []
+})
+
+const isOwner = computed(() => {
+  const currentUser: User | null = userStore.getCurrentUser()
+  if (currentUser !== null && currentUser !== undefined) {
+    return currentUser.roles.some((role) => role.name === 'Owner')
   }
   return false
 })
@@ -36,11 +56,11 @@ const headers = [
     title: 'Name',
     key: 'name'
   },
-  {
-    title: 'Position',
-    key: 'role'
-    // key: (item: any | User) => item.roles.map((r: any) => r.name).join(',')
-  },
+  // {
+  //   title: 'Position',
+  //   // key: 'role'
+  //   value: (item: any | User) => item.roles.map((r: any) => r.name).join(',')
+  // },
   {
     title: 'Check In',
     key: 'checkIn'
@@ -54,6 +74,15 @@ const headers = [
     key: 'workHours'
   }
 ]
+// const headers = ['ID', 'Employee ID',
+
+//   'Name',
+//   'Position',
+//   'Check In',
+//   'Check Out',
+//   'Work Hours',
+
+// ]
 
 const pageCount = computed(() => {
   return Math.ceil(items.value.length / itemsPerPage.value)
@@ -183,68 +212,49 @@ function formatDate(dateString: string | number | Date) {
 <template>
   <div>
     <div class="text-center">
-      <h1 style="text-align: left">Working Attendance</h1>
+      <h1 style="text-align: left">
+        <v-icon icon="mdi mdi-clock" class="mr-2"></v-icon>Work Attendance
+      </h1>
     </div>
 
-    <v-btn large color="success" @click="checkIn" class="ma-5">
-      <v-icon>mdi-login</v-icon>
-      Check In
-    </v-btn>
-    <v-btn large color="error" @click="checkOut" class="ml-6">
-      Check Out
-      <v-icon>mdi-logout</v-icon>
-    </v-btn>
-
-    <v-data-table :headers="headers" :items="items2" class="ma-5">
-      <template v-slot:[`item.actions`]="{ index }">
-        <span>{{ index + 1 }}</span>
-      </template>
-      <tr>
-        <!-- Render table row based on item properties -->
-        <th>ID</th>
-        <th>Employee ID</th>
-        <th>Name</th>
-        <!-- <th>Position</th> -->
-        <th>Check In</th>
-        <th>Check Out</th>
-        <th>Work Hours</th>
-      </tr>
+    <div>
+      <v-btn v-if="!isOwner" large color="success" @click="checkIn" class="ma-5">
+        <v-icon>mdi-login</v-icon>
+        Check In
+      </v-btn>
+      <v-btn v-if="!isOwner" large color="error" @click="checkOut" class="ml-6">
+        Check Out
+        <v-icon>mdi-logout</v-icon>
+      </v-btn>
+    </div>
+    <br />
+    <v-row>
+      <v-col cols="6">
+        <v-text-field
+          prepend-inner-icon="mdi-magnify"
+          density="compact"
+          label="Search"
+          single-line
+          flat
+          hide-details
+          variant="solo-filled"
+        ></v-text-field>
+      </v-col>
       <br />
-      <template v-if="isAdmin">
-        <!-- Check if the user is an admin -->
-        <template v-for="item in items2" :key="item.id">
-          <tr>
-            <!-- Render table row based on item properties -->
-            <td class="center">{{ item.id }}</td>
-            <td class="center">{{ item.employeeId }}</td>
-            <td class="center">{{ item.name }}</td>
-            <td class="center">{{ item.role }}</td>
-            <!-- Assuming 'role' contains the position -->
-            <td class="center">{{ item.checkIn }}</td>
-            <td class="center">{{ item.checkOut }}</td>
-            <td class="center">{{ item.workHours }}</td>
-          </tr>
-          <br />
-        </template>
+      <br />
+    </v-row>
+
+    <v-data-table
+      v-model:page="page"
+      :headers="headers"
+      :items="itemsToDisplay"
+      :items-per-page="itemsPerPage"
+    >
+      <template v-slot:[`item.checkIn`]="{ item }">
+        <span>{{ formatDate(item.checkIn) }}</span>
       </template>
-      <template v-else>
-        <!-- Check if the user is not an admin -->
-        <template v-for="item in items2" :key="item.id">
-          <template v-if="item.employeeId === currentUserId">
-            <tr>
-              <!-- Render table row based on item properties -->
-              <td>{{ item.id }}</td>
-              <td>{{ item.employeeId }}</td>
-              <td>{{ item.name }}</td>
-              <!-- <td>{{ item.role }}</td> -->
-              <!-- Assuming 'role' contains the position -->
-              <td>{{ formatDate(item.checkIn) }}</td>
-              <td>{{ item.checkOut !== null ? formatDate(item.checkOut) : '' }}</td>
-              <td>{{ item.workHours }}</td>
-            </tr>
-            <br />
-          </template>
-        </template>
+      <template v-slot:[`item.checkOut`]="{ item }">
+        <span>{{ item.checkOut !== null ? formatDate(item.checkOut) : '' }}</span>
       </template>
       <template v-slot:bottom>
         <div class="text-center pt-2">

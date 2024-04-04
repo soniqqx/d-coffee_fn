@@ -1,13 +1,7 @@
 <script setup lang="ts">
 import { useReceiptStore } from '@/stores/receipt'
-import { computed, onMounted, ref } from 'vue'
-import ReceiptPaperHistory from './ReceiptPaperHistory.vue'
-import { useMemberStore } from '@/stores/member';
-import type { Member } from '@/types/Member';
 
 const receiptStore = useReceiptStore()
-const memberStore = useMemberStore()
-
 const formatDate = (dateString: any): string => {
   if (!dateString) return ''
 
@@ -22,85 +16,92 @@ const formatDate = (dateString: any): string => {
   const formattedDate = new Date(dateString).toLocaleString('en-US', options)
   return formattedDate
 }
-
-const showReceiptPaper = (receiptId: number) => {
-  console.log(receiptId)
-  receiptStore.getOrder(receiptId)
+function closeDialog() {
+  receiptStore.receiptPaperHistoryDialog = false
+  receiptStore.clear()
 }
-
-const search = ref<{ query: string, memberTel: string }>({ query: '', memberTel: '' })
-
-const filteredOrders = computed(() => {
-  const query = search.value.query.toLowerCase()
-  const memberTelQuery = search.value.memberTel.toLowerCase()
-
-  return receiptStore.Orders.filter(order => {
-    return (
-      order.userId.toString().toLowerCase().includes(query) ||
-      (order.member?.tel.toLowerCase().includes(memberTelQuery))
-    )
-  })
-})
-
-onMounted(async () => {
-  await receiptStore.getOrders()
-  console.log(receiptStore.Orders)
-})
 </script>
+
 <template>
-  <v-parallax height="auto" overflow-y="hidden">
-    <h1><v-icon icon="mdi mdi-book-clock" class="mr-5"></v-icon>
-      Backdated Receipt</h1>
-    <v-card>
-      <v-col cols="12" sm="6">
-        <v-text-field v-model="search.query" prepend-inner-icon="mdi-magnify" density="compact" label="Search"
-          single-line flat hide-details variant="solo-filled"></v-text-field>
-      </v-col>
+  <v-dialog v-model="receiptStore.receiptPaperHistoryDialog" persistent width="690" height="auto">
+    <v-card style="background-color: #ffffff; font-family: 'Kanit'">
       <v-card-text>
-        <v-form ref="refForm">
-          <v-table fixed-header height="550px" style="overflow: auto">
-            <thead>
-              <tr>
-                <th class="text-center">ID</th>
-                <th class="text-center">User</th>
-                <th class="text-center">Time</th>
-                <th class="text-center">Member</th>
-                <th class="text-center">Quantity</th>
-                <th class="text-center">Total</th>
-                <th class="text-center">paymentType</th>
-                <th class="text-center">receipt</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="item in filteredOrders" :key="item.id">
-                <td class="text-center">{{ item.id }}</td>
-                <td class="text-center">{{ item.user?.fullName }}</td>
-                <td class="text-center">{{ formatDate(item.created) }}</td>
-                <td class="text-center">
-                  {{ item.member?.tel ? item.member.tel : '-' }}
-                </td>
-                <td class="text-center">{{ item.qty }}</td>
-                <td class="text-center">{{ item.total }}</td>
-                <td class="text-center">{{ item.paymentType }}</td>
-                <td class="text-center">
-                  <v-icon size="small" class="me-2" @click="showReceiptPaper(item.id)">mdi-eye</v-icon>
-                </td>
-              </tr>
-            </tbody>
-          </v-table>
-        </v-form>
+        <v-container>
+          <v-row>
+            <v-col>
+              <h2 style="text-align: center">
+                D-Coffee
+                <v-img
+                  src="src\assets\latte.png"
+                  height="200"
+                  style="background-color: #ffffff"
+                ></v-img>
+              </h2>
+            </v-col>
+          </v-row>
+          <v-row no-gutters>
+            <v-divider style="margin-top: 4%"></v-divider>
+            <v-col cols="6">Employee</v-col
+            ><v-col cols="6">{{ receiptStore.Order?.user?.fullName }}</v-col>
+            <v-col cols="6">Date</v-col
+            ><v-col cols="6">{{ formatDate(receiptStore.Order?.created) }}</v-col>
+            <v-col cols="6">Member</v-col
+            ><v-col cols="6">{{
+              receiptStore.Order?.member?.name ? receiptStore.Order?.member?.name : '-'
+            }}</v-col>
+            <v-col cols="12">
+              <v-divider></v-divider>
+              <v-row>
+                <v-col cols="4"><strong>Name</strong></v-col>
+                <v-col cols="2"><strong>Category</strong></v-col>
+                <v-col cols="2"><strong>Sweet</strong></v-col>
+                <v-col cols="2"><strong>Qty</strong></v-col>
+                <v-col cols="2"><strong>Price</strong></v-col>
+              </v-row>
+              <v-row
+                v-for="item in receiptStore.Order!.receiptItems"
+                :key="item.productId"
+                class="mb-2"
+              >
+                <v-col cols="4">{{ item.name }} </v-col>
+                <v-col cols="2">{{ item.category }}</v-col>
+                <v-col cols="2">{{ item.sweet }}</v-col>
+                <v-col cols="2">{{ item.qty }}</v-col>
+                <v-col cols="2">{{ item.price }}</v-col>
+              </v-row>
+              <v-divider class="mb-2"></v-divider>
+            </v-col>
+            <v-col cols="6">Total Qty :</v-col
+            ><v-col cols="6">{{ receiptStore.Order?.qty + ' unit' }}</v-col>
+            <v-col cols="6">Total :</v-col
+            ><v-col cols="6">{{ receiptStore.Order?.total + ' ฿' }}</v-col>
+            <v-col cols="6">MemberDiscount :</v-col
+            ><v-col cols="6">{{ '- ' + receiptStore.Order?.memberDiscount + ' ฿' }}</v-col>
+            <v-col cols="6">PromotionDiscount :</v-col
+            ><v-col cols="6">{{ '- ' + receiptStore.Order?.promotionDiscount + ' ฿' }}</v-col>
+            <v-col cols="6">TotalNet :</v-col
+            ><v-col cols="6">{{ receiptStore.Order!.totalNet + ' ฿' }}</v-col>
+            <v-col cols="6">Cash :</v-col
+            ><v-col cols="6">{{ receiptStore.Order!.receivedAmount + ' ฿' }}</v-col>
+            <v-col cols="6">Change :</v-col
+            ><v-col cols="6">{{ receiptStore.Order!.change + ' ฿' }}</v-col>
+            <v-col cols="6">Payment :</v-col
+            ><v-col cols="6">{{ receiptStore.Order!.paymentType }}</v-col>
+            <v-divider></v-divider>
+          </v-row>
+        </v-container>
       </v-card-text>
       <v-card-actions>
         <v-spacer></v-spacer>
-        <v-spacer></v-spacer>
+        <v-btn
+          color="white-darken-1"
+          variant="text"
+          @click="closeDialog()"
+          style="background-color: #c9c9cc"
+        >
+          Close
+        </v-btn>
       </v-card-actions>
     </v-card>
-  </v-parallax>
-  <ReceiptPaperHistory></ReceiptPaperHistory>
+  </v-dialog>
 </template>
-
-<style scoped>
-* {
-  font-family: 'Kanit';
-}
-</style>

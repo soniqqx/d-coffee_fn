@@ -31,14 +31,14 @@ const showReceiptPaper = (receiptId: number) => {
 const search = ref<{ query: string, memberTel: string }>({ query: '', memberTel: '' })
 
 const filteredOrders = computed(() => {
-  const query = search.value.query.toLowerCase()
-  const memberTelQuery = search.value.memberTel.toLowerCase()
+  const query = search.value.query.toLowerCase() // Convert search query to lowercase
+  const memberTelQuery = search.value.memberTel.toLowerCase() // Convert member telephone query to lowercase
 
   return receiptStore.Orders.filter(order => {
-    return (
-      order.userId.toString().toLowerCase().includes(query) ||
-      (order.member?.tel.toLowerCase().includes(memberTelQuery))
-    )
+    const orderIdMatch = order.userId.toString().includes(query)
+    const memberTelMatch = order.member?.tel.toLowerCase().includes(memberTelQuery)
+
+    return orderIdMatch || memberTelMatch
   })
 })
 
@@ -52,13 +52,13 @@ onMounted(async () => {
     <h1><v-icon icon="mdi mdi-book-clock" class="mr-5"></v-icon>
       Backdated Receipt</h1>
     <v-card>
-      <v-col cols="12" sm="6">
+      <!-- <v-col cols="12" sm="6">
         <v-text-field v-model="search.query" prepend-inner-icon="mdi-magnify" density="compact" label="Search"
           single-line flat hide-details variant="solo-filled"></v-text-field>
-      </v-col>
+      </v-col> -->
       <v-card-text>
         <v-form ref="refForm">
-          <v-table fixed-header height="550px" style="overflow: auto">
+          <v-table fixed-header height="1200px" style="overflow: auto">
             <thead>
               <tr>
                 <th class="text-center">ID</th>

@@ -5,6 +5,7 @@ import authService from '@/service/auth'
 import { useMessageStore } from './massage'
 import { useRouter } from 'vue-router'
 import { useLoadingStore } from './loading'
+import type { Member } from '@/types/Member'
 
 export const useAuthStore = defineStore('auth', () => {
   const messageStore = useMessageStore()
@@ -25,6 +26,7 @@ export const useAuthStore = defineStore('auth', () => {
         console.log('member')
         localStorage.setItem('member', JSON.stringify(res.data.user))
         localStorage.setItem('access_token', res.data.access_token)
+        router.push('/')
       }
     } catch (e: any) {
       console.log(e.message)
@@ -45,10 +47,17 @@ export const useAuthStore = defineStore('auth', () => {
     return JSON.parse(strUser)
   }
 
+  function getCurrentMember(): Member | null {
+    const strMember = localStorage.getItem('member')
+    console.log(strMember);
+    if (strMember === null) return null
+    return JSON.parse(strMember)
+  }
+
   function getToken(): string | null {
     const strToken = localStorage.getItem('access_token')
     if (strToken === null) return null
     return JSON.parse(strToken)
   }
-  return { getCurrentUser, login, getToken, logout }
+  return { getCurrentMember,getCurrentUser, login, getToken, logout }
 })

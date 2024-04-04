@@ -134,14 +134,15 @@ const pageCount = computed(() => {
                         variant="outlined"></v-text-field>
                     </v-col>
                     <v-col cols="12" sm="6">
-                      <v-text-field v-model.number="memberStore.editedMember.tel" :readonly="loading"
-                        :rules="[(v) => !!v || 'Field is required']" class="mb-2" clearable label="Tel"
-                        variant="outlined"></v-text-field>
+                      <v-text-field v-model="memberStore.editedMember.tel" :readonly="loading" :rules="[
+          (v) => !!v || 'Field is Field is required',
+          (v) => (v && v.length === 10) || 'Tel. number must be 10 digits',
+          (v) => /^\d+$/.test(v) || 'Tel. number must contain only digits'
+        ]" class="mb-2" clearable label="Tel." placeholder="Enter your tel." variant="outlined"></v-text-field>
                     </v-col>
                     <v-col cols="12" sm="6">
-                      <v-text-field :readonly="loading"
-                        :rules="[(v) => !!v || 'Field is required']" class="mb-2" clearable label="Password"
-                        variant="outlined"></v-text-field>
+                      <v-text-field :readonly="loading" :rules="[(v) => !!v || 'Field is required']" class="mb-2"
+                        clearable label="Password" variant="outlined"></v-text-field>
                     </v-col>
                     <v-col cols="12" sm="6">
                       <v-text-field v-model.number="memberStore.editedMember.point" :readonly="loading"
