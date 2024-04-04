@@ -248,7 +248,7 @@ const filteredSalarys = computed(() => {
 })
 const sa = salaryStore.getSalarys()
 // const authStore = useAuthStore();
-const idUser = authStore.getCurrentUser()?.roles.name;
+// const idUser = authStore.getCurrentUser()?.roles.name;
 const isAdmin = computed(() => {
   const currentUser: User | null = userStore.getCurrentUser()
   if (currentUser !== null && currentUser !== undefined) {
@@ -257,21 +257,10 @@ const isAdmin = computed(() => {
   return false
 })
 const idUser = authStore.getCurrentUser()?.id
-const r = authStore.getCurrentUser()?.roles
-const rr = r[0].name
-const isAdmin = computed(() => {
-const currentUser: User | null = userStore.getCurrentUser()
-  if (currentUser !== null && currentUser !== undefined) {
-    return currentUser.roles.some((role) => role.name === 'Manager')
-  }
-  return false
-})
-let items = ref(0)
-function checkVisible(){
-  if(isAdmin){
-    items = salaryStore.getSalary(r)
-  }
-}
+// const r = authStore.getCurrentUser()?.roles
+// const rr = r[0].name
+// const rrr = await salaryreport.getSalaryByEmp(idUser);
+
 
 
 const salarys = filteredSalarys
@@ -280,7 +269,7 @@ const salarys = filteredSalarys
 <template>
   <div style="width: 95%">
     <!--dialog of new salary-->
-    <div>{{ items }}</div>
+    <div>{{ }}</div>
     <v-col cols="12" sm="12">
       <h style="font-size: 50px">Salary</h>
     </v-col>
