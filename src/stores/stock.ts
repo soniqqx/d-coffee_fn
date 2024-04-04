@@ -16,7 +16,14 @@ export const useStockStore = defineStore('stock', () => {
     quantity: 0,
     value: 0,
     stock: false,
-    userId: authStore.getCurrentUser()!.id!
+    userId: authStore.getCurrentUser()!.id!,
+    branch: {
+      name: '',
+      address: '',
+      email: '',
+      tel: '',
+      openDate: ''
+    }
   }
 
   const editedStock = ref<Stock>(JSON.parse(JSON.stringify(initialStock)))
