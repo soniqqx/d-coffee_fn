@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import ErrorLoginDialog from './ErrorLoginDialog.vue'
 
 </script>
 
@@ -50,7 +48,6 @@ import ErrorLoginDialog from './ErrorLoginDialog.vue'
       </v-carousel-item>
     </v-carousel>
   </v-card>
-  <ErrorLoginDialog></ErrorLoginDialog>
 </template>
 <style scoped>
 div {

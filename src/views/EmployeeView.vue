@@ -280,7 +280,7 @@ onMounted(() => {
               </div>
             </template>
             <template v-slot:[`item.image`]="{ item }">
-              <v-img :src="'http://localhost:3000/images/users/' + item.image" width="100"></v-img>
+              <v-img :src="'http://localhost:3000/images/users/' + item.image" width="100" height="100"></v-img>
             </template>
             <!-- <template v-slot:item.actions="{ item }"> -->
             <template v-slot:[`item.actions`]="{ item }">
