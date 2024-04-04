@@ -27,12 +27,12 @@ const monthlyExpenses = [
     key: 'name',
     value: 'name'
   },
-  {
-    title: 'Branch Name',
-    key: 'branchName',
-    value: 'branchName'
-    // value: (expense: any | Branch) => expense.branchName.address
-  },
+  // {
+  //   title: 'Branch Name',
+  //   key: 'branchName',
+  //   value: 'branchName'
+  //   // value: (expense: any | Branch) => expense.branchName.address
+  // },
   {
     title: 'Bill Type',
     key: 'billType',
@@ -161,13 +161,44 @@ function showMonthExp() {
   closeDialog()
 }
 
+function filterExpensesForMonth(expenses: any[], selectedMonth: string) {
+  return expenses.filter((expense) => {
+    const expenseMonth = new Date(expense.createDate).toLocaleDateString('en-GB', {
+      month: '2-digit',
+      year: 'numeric'
+    })
+    return expenseMonth === selectedMonth
+  })
+}
+
+const formattedExpenses = computed(() =>
+  expensesStore.expensesData.map((expense) => ({
+    ...expense
+  }))
+)
+
 const showTableBranch = (branch: any) => {
-  if (branch) {
+  if (branch !== null && branch.id !== undefined) {
     selectedBranchIndex.value = branch.id
+  } else {
+    selectedBranchIndex.value = null
   }
-  dialogSelectBranch.value = false
-  dialogDelete.value = false
-  console.log('Selected branch:', branch)
+}
+
+const filteredExpenses = computed(() => {
+  const selectedBranchId = selectedBranchIndex.value
+  if (selectedBranchId !== null) {
+    return formattedExpenses.value.filter(
+      (expense) => expense.branchName && expense.branchName.id === selectedBranchId
+    )
+  } else {
+    return formattedExpenses.value
+  }
+})
+
+function selectBranch(branch: any) {
+  // Assuming you have a method to filter expenses by branch in your store
+  expensesStore.filterExpensesByBranch(branch.id)
 }
 
 onMounted(async () => {
@@ -180,15 +211,6 @@ onMounted(async () => {
 function calculateMonthlyTotal(expenses: any[]) {
   return expenses.reduce((total, expense) => total + expense.totalAmount, 0)
 }
-function filterExpensesForMonth(expenses: any[], selectedMonth: string) {
-  return expenses.filter((expense) => {
-    const expenseMonth = new Date(expense.createDate).toLocaleDateString('en-GB', {
-      month: '2-digit',
-      year: 'numeric'
-    })
-    return expenseMonth === selectedMonth
-  })
-}
 
 const isAdmin = computed(() => {
   const currentUser: User | null = userStore.getCurrentUser()
@@ -197,223 +219,116 @@ const isAdmin = computed(() => {
   }
   return false
 })
+
+
 </script>
 <template>
-  <div class="text-right">
+  <div>
     <v-card-title class="d-flex align-center pe-2">
-      <h1 style="text-align: left" class="ml-5">EXPENSES</h1>
-
-      <v-spacer></v-spacer>
-      <v-menu id="menu-activator" v-if="isAdmin">
-        <template v-slot:activator="{ props }">
-          <v-btn color="rgb(139, 82, 38)" v-bind="props"> Select Branch </v-btn>
-        </template>
-        <v-list>
-          <v-list-item
-            v-for="(branch, index) in branchStore.branchs"
-            :key="index"
-            @click="showTableBranch(branch)"
-          >
-            <v-list-item-title style="text-align: center">{{ branch.address }}</v-list-item-title>
-          </v-list-item>
-        </v-list>
-      </v-menu>
-      <!-- dialog เพิ่มค่าใช้จ่าย -->
-      <v-dialog v-model="dialog" persistent width="600">
-        <template v-slot:activator="{ props }">
-          <v-btn class="ma-2" style="background-color: rgb(139, 82, 38)" v-bind="props">
-            <v-icon icon=" mdi-playlist-edit" size="25px" class="mr-2" color="#FFFFFF"></v-icon>
-            <div style="text-align: center; color: aliceblue">Add Expense</div>
-          </v-btn>
-        </template>
-        <v-card title="Expense" class="pt-6" style="text-align: center"
-          ><v-card-text>
-            <v-form ref="refForm" v-model="form" @submit.prevent="onSubmit">
-              <v-container>
-                <v-row justify="center">
-                  <v-col cols="12" sm="12">
-                    <v-text-field
-                      v-model="expensesStore.editedExpense.name"
-                      :readonly="loading"
-                      :rules="[(v) => !!v || 'required']"
-                      class="mb-2"
-                      clearable
-                      label=" Username"
-                      variant="outlined"
-                    ></v-text-field>
-                  </v-col>
-
-                  <v-col cols="12" sm="12">
-                    <v-combobox
-                      v-model="expensesStore.editedExpense.branchName"
-                      :items="branchStore.branchs"
-                      :readonly="loading"
-                      item-title="address"
-                      item-value="id"
-                      class="mb-2"
-                      label="Select Branch"
-                      variant="outlined"
-                      :return-object="true"
-                    ></v-combobox>
-                  </v-col>
-
-                  <v-col cols="12" sm="6">
-                    <v-combobox
-                      v-model="expensesStore.editedExpense.billType"
-                      class="mb-2"
-                      :items="['Water', 'Electricity', 'Others']"
-                      label="Select Type"
-                      variant="outlined"
-                      :return-object="true"
-                    ></v-combobox>
-                  </v-col>
-
-                  <v-col cols="12" sm="6">
-                    <v-text-field
-                      v-model="expensesStore.editedExpense.totalAmount"
-                      :readonly="loading"
-                      class="mb-2"
-                      clearable
-                      label="Total Amount"
-                      variant="outlined"
-                    ></v-text-field>
-                  </v-col>
-                  <v-col cols="12" sm="12">
-                    <v-text-field
-                      v-model="expensesStore.editedExpense.createDate"
-                      :readonly="loading"
-                      :rules="[(v) => !!v || 'required']"
-                      class="mb-2"
-                      label="Open Date"
-                      variant="outlined"
-                      type="Date"
-                    ></v-text-field>
-                  </v-col>
-                </v-row>
-              </v-container>
-            </v-form>
-            <small class="div">*indicates required field</small> </v-card-text
-          ><v-card-actions>
-            <v-spacer></v-spacer>
-            <v-btn
-              color="red"
-              style="width: 150px; height: 50px"
-              variant="flat"
-              @click="closeDialog()"
-              class="ms-2"
-              >Cancel</v-btn
-            >
-
-            <v-btn
-              style="width: 150px; height: 50px"
-              variant="flat"
-              @click="save()"
-              class="ms-3"
-              color="success"
-              >Save</v-btn
-            >
-          </v-card-actions></v-card
-        >
-      </v-dialog>
-      <!-- ช่องค้นหา -->
-      <v-text-field
-        class="ma-2"
-        v-model="search"
-        max-width="200px"
-        prepend-inner-icon="mdi-magnify"
-        density="compact"
-        label="Search"
-        single-line
-        flat
-        hide-details
-        variant="solo-filled"
-      ></v-text-field>
+      <h1 style="text-align: start">SUMMARY MONTHLY EXPENSE</h1>
     </v-card-title>
-  </div>
-  <v-tabs v-model="tab" align-tabs="start" color="brown">
-    <v-tab :to="{ name: 'expense' }">Expense</v-tab>
-    <v-tab :to="{ name: 'monthly-expense' }">Monthly Expenses</v-tab>
-    <v-tab :to="{ name: 'annual-expense' }">Annual Expenses</v-tab>
-    <v-spacer></v-spacer>
-  </v-tabs>
-  <h3 style="text-align: start">
-    Summary Monthly Expense
-    <v-dialog v-model="dialogMonthly" max-width="300">
-      <template v-slot:activator="{ props }">
-        <v-btn class="ma-2" style="background-color: rgb(139, 82, 38)" v-bind="props">
-          <v-icon icon=" mdi-calendar" size="25px" class="mr-2" color="#FFFFFF"></v-icon>
-          <div style="text-align: center; color: aliceblue">Select month</div>
-        </v-btn>
-      </template>
-      <v-card>
-        <v-card-title class="font ma-4 pt-6" style="text-align: center">Select month</v-card-title>
-        <!-- <v-col cols="12" sm="12">
-          <v-combobox
-            v-model="expensesStore.editedExpense.branchName"
-            :items="branchStore.branchs"
-            :readonly="loading"
-            item-title="address"
-            item-value="id"
-            class="mb-2"
-            label="Select Branch"
-            variant="outlined"
-            :return-object="true"
-          ></v-combobox>
-        </v-col> -->
-        <v-col cols="12" sm="12">
-          <v-text-field
-            v-model="expensesStore.editedExpense.createDate"
-            :readonly="loading"
-            class="mb-2"
-            label="Select month"
-            variant="outlined"
-            type="month"
-          ></v-text-field>
-        </v-col>
-        <v-card-actions>
-          <v-spacer></v-spacer>
-          <v-btn
-            color="red"
-            variant="flat"
-            style="width: 100px"
-            class="mb-3"
-            @click="dialogMonthly = false"
-            >Cancel</v-btn
+
+    <v-row
+      ><v-col cols="12" sm="6"
+        ><v-text-field
+          class="ma-2"
+          v-model="search"
+          max-width="200px"
+          prepend-inner-icon="mdi-magnify"
+          density="compact"
+          label="Search"
+          single-line
+          flat
+          hide-details
+          variant="solo-filled"
+        ></v-text-field
+      ></v-col>
+      <v-col
+        ><v-dialog v-model="dialogMonthly" max-width="300">
+          <template v-slot:activator="{ props }">
+            <v-btn class="ma-2" style="background-color: rgb(139, 82, 38)" v-bind="props">
+              <v-icon icon=" mdi-calendar" size="25px" class="mr-2" color="#FFFFFF"></v-icon>
+              <div style="text-align: center; color: aliceblue">Select month</div>
+            </v-btn>
+          </template>
+          <v-card>
+            <v-card-title class="font ma-4 pt-6" style="text-align: center"
+              >Select month</v-card-title
+            >
+            <v-col cols="12" sm="12">
+              <v-text-field
+                v-model="expensesStore.editedExpense.createDate"
+                :readonly="loading"
+                class="mb-2"
+                label="Select month"
+                variant="outlined"
+                type="month"
+              ></v-text-field>
+            </v-col>
+            <v-card-actions>
+              <v-spacer></v-spacer>
+              <v-btn
+                color="red"
+                variant="flat"
+                style="width: 100px"
+                class="mb-3"
+                @click="dialogMonthly = false"
+                >Cancel</v-btn
+              >
+              <v-btn
+                color="success"
+                variant="flat"
+                style="width: 100px"
+                class="mb-3"
+                @click="showMonthExp()"
+                >OK</v-btn
+              >
+              <v-spacer></v-spacer>
+            </v-card-actions>
+          </v-card> </v-dialog
+        ><v-menu id="menu-activator">
+          <template v-slot:activator="{ props }">
+            <v-btn class="ma-2" style="background-color: rgb(139, 82, 38)" v-bind="props">
+              <v-icon icon=" mdi-chart-bar" size="25px" class="mr-2" color="#FFFFFF"></v-icon>
+              <div style="text-align: center; color: aliceblue">report</div></v-btn
+            ></template
           >
-          <v-btn
-            color="success"
-            variant="flat"
-            style="width: 100px"
-            class="mb-3"
-            @click="showMonthExp()"
-            >OK</v-btn
-          >
-          <v-spacer></v-spacer>
-        </v-card-actions>
-      </v-card>
-    </v-dialog>
-    <v-menu id="menu-activator">
-      <template v-slot:activator="{ props }">
-        <v-btn class="ma-2" style="background-color: rgb(139, 82, 38)" v-bind="props">
-          <v-icon icon=" mdi-chart-bar" size="25px" class="mr-2" color="#FFFFFF"></v-icon>
-          <div style="text-align: center; color: aliceblue">report</div></v-btn
-        ></template
+          <v-list>
+            <v-list-item @click="showSumMonth()"
+              ><v-list-item-title style="text-align: center">Report</v-list-item-title></v-list-item
+            >
+            <v-list-item @click="showGraphMonth()">
+              <v-list-item-title style="text-align: center">Graph</v-list-item-title>
+            </v-list-item>
+          </v-list>
+        </v-menu></v-col
       >
+    </v-row>
+    <!-- <v-menu id="menu-activator">
+      <template v-slot:activator="{ props }">
+        <v-btn class="ma-2" color="rgb(139, 82, 38)" v-bind="props"> Select Branch </v-btn>
+      </template>
       <v-list>
-        <v-list-item @click="showSumMonth()"
-          ><v-list-item-title style="text-align: center">Report</v-list-item-title></v-list-item
+        <v-list-item
+          v-for="(branch, index) in branchStore.branchs"
+          :key="index"
+          @click="showTableBranch(branch)"
         >
-        <v-list-item @click="showGraphMonth()">
-          <v-list-item-title style="text-align: center">Graph</v-list-item-title>
+          <v-list-item-title style="text-align: center">{{ branch.address }}</v-list-item-title>
         </v-list-item>
       </v-list>
-    </v-menu>
-  </h3>
-  <v-spacer></v-spacer>
+    </v-menu> -->
+  </div>
+  <v-tabs v-model="tab" align-tabs="center" color="brown">
+    <v-tab :to="{ name: 'expense' }">Expense</v-tab>
+    <v-tab :to="{ name: 'monthly-expense' }" v-if="isAdmin">Monthly Expenses</v-tab>
+    <v-tab :to="{ name: 'annual-expense' }" v-if="isAdmin">Annual Expenses</v-tab>
+  </v-tabs>
+
   <v-data-table
     v-model:page="page"
     :headers="monthlyExpenses"
-    :items="expensesStore.expensesData"
+    :items="filteredExpenses"
     :items-per-page="itemsPerPage"
     ><template v-slot:bottom>
       <div class="text-center pt-2">
@@ -453,6 +368,9 @@ const isAdmin = computed(() => {
       <v-card-title class="font ma-4 pt-8" style="text-align: center"
         >Summary Monthly Expense
       </v-card-title>
+      <v-card-text style="font-size: larger"
+        >ToTal : {{ calculateMonthlyTotal(expensesStore.expensesData) }} ฿</v-card-text
+      >
       <v-data-table
         v-model:page="page"
         :headers="monthlyExpensesDialog"
@@ -464,9 +382,7 @@ const isAdmin = computed(() => {
           </div>
         </template>
       </v-data-table>
-      <v-card-text style="font-size: larger"
-        >ToTal : {{ calculateMonthlyTotal(expensesStore.expensesData) }} ฿</v-card-text
-      >
+
       <v-card-actions
         ><v-spacer></v-spacer>
         <v-btn color="red" variant="flat" class="mb-3" @click="dialogSumMonth = false">Close</v-btn>
@@ -483,6 +399,34 @@ const isAdmin = computed(() => {
       <v-card-actions
         ><v-spacer></v-spacer>
         <v-btn color="red" variant="flat" class="mb-3" @click="dialogGraph = false">Close</v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
+  <!-- dialog ลบ -->
+  <v-dialog v-model="dialogDelete" max-width="500px">
+    <v-card>
+      <v-card-title class="font ma-4 pt-6" style="text-align: center"
+        >you want to delete this info? 🗑️</v-card-title
+      >
+      <v-card-actions>
+        <v-spacer></v-spacer>
+        <v-btn
+          color="red"
+          variant="flat"
+          style="width: 150px; height: 50px"
+          class="mb-3"
+          @click="closeDelete"
+          >Cancel</v-btn
+        >
+        <v-btn
+          color="success"
+          variant="flat"
+          style="width: 150px; height: 50px"
+          class="mb-3"
+          @click="deleteItemConfirm"
+          >OK</v-btn
+        >
+        <v-spacer></v-spacer>
       </v-card-actions>
     </v-card>
   </v-dialog>
