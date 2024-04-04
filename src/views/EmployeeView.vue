@@ -8,7 +8,7 @@ import { useLoadingStore } from '@/stores/loading'
 import employeeService from '@/service/employee'
 import { useUserStore } from '@/stores/user'
 import { useRoleStore } from '@/stores/role'
-
+import { useBranchStore } from '@/stores/branch'
 const form = ref(false)
 const refForm = ref<VForm | null>(null)
 const dialog = ref(false)
@@ -20,6 +20,7 @@ const loadingStore = useLoadingStore()
 const page = ref(1)
 const itemsPerPage = ref<any>(5)
 const search = ref<string>('')
+const branchStore = useBranchStore()
 
 const headers = [
   {
@@ -46,6 +47,10 @@ const headers = [
     title: 'Role',
     key: 'roles',
     value: (item: any | User) => item.roles.map((r: any) => r.name).join(',')
+  },  {
+    title: 'Branch',
+    key: 'branch',
+    value: 'branch'
   },
   { title: '', key: 'actions', sortable: false }
 ]
@@ -87,6 +92,7 @@ onMounted(async () => {
   //ดึงข้อมูลจาก backend
   await userStore.getUsers()
   await roleStore.getRoles()
+  await branchStore.getBranchs()
 })
 
 function closeDialog() {
@@ -183,10 +189,12 @@ const filteredEmployees = computed(() => {
                         </v-col>
 
                         <v-col cols="12" sm="6">
-                          <v-combobox v-model="userStore.editedUser.roles" :items="roleStore.roles"
-                            label="Select your role" :return-object="true" item-title="name" item-value="id"
+                          <v-combobox v-model="userStore.editedUser.branch" :items="branchStore.branchs"
+                            label="Select your branch" :return-object="true" item-title="name" item-value="id"
                             variant="outlined"></v-combobox>
                         </v-col>
+
+
 
                         <v-col cols="12" sm="12" md="6">
                           <v-file-input v-model="userStore.editedUser.files" variant="outlined" :rules="[

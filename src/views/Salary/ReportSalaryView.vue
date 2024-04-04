@@ -14,8 +14,8 @@ const chartData1 = ref({
     labels: [],
     datasets: [
         {
-            label: 'Salarys Report per Day',
-            backgroundColor: '#f87979',
+            label: 'Salarys Report',
+            backgroundColor: '#0f87979',
             data: []
         }
     ]

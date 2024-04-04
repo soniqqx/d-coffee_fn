@@ -19,7 +19,14 @@ export const useUserStore = defineStore('user', () => {
     files: [],
     bankAcc: '',
     timework: 0,
-    tel: ''
+    tel: '',
+    branch: {
+      name: '',
+      address: '',
+      email: '',
+      tel: '',
+      openDate: ''
+    }
   }
   const editedUser = ref<User & { files: File[] }>(JSON.parse(JSON.stringify(initialUser)))
 
