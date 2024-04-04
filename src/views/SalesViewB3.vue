@@ -142,7 +142,7 @@ async function getReportTotalSaleMonth() {
   const res = await axios.get('http://localhost:3000/salereport/reportSaleTotalMonthB3')
   console.log(res)
   const labels = res.data.map((it: any) => {
-    return it.total_sale
+    return it.branchId
   })
   const data = res.data.map((it: any) => {
     return it.total_sum
@@ -248,7 +248,7 @@ async function getReportTotalSale() {
   const res = await axios.get('http://localhost:3000/salereport/reportSaleTotalB3')
   console.log(res)
   const labels = res.data.map((it: any) => {
-    return it.branchId
+    return it.total_sale
   })
   const data = res.data.map((it: any) => {
     return it.total_sum
@@ -338,7 +338,7 @@ const isOwner = computed(() => {
     </v-col>
     <v-col cols="4">
       <v-card elevation="10" rounded class="pa-5">
-        <h1 style="text-align: center;">Total Sales</h1>
+        <h1 style="text-align: center;">Total income</h1>
         <Line id="my-chart-id" :options="chartOptions" :data="chartData4" width="500" height="300" />
       </v-card>
     </v-col>
