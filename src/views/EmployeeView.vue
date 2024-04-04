@@ -68,7 +68,7 @@ const headers = [
 
 let editedIndex = -1
 
-function onSubmit() {}
+function onSubmit() { }
 
 function closeDelete() {
   dialogDelete.value = false
@@ -131,6 +131,11 @@ const filteredEmployees = computed(() => {
     Employee.fullName.toLowerCase().includes(searchLower)
   )
 })
+onMounted(() => {
+  userStore.getUsers()
+  console.log(userStore.users);
+
+})
 </script>
 
 <template>
@@ -154,159 +159,85 @@ const filteredEmployees = computed(() => {
               </div>
             </template>
             <v-card title="Employee Profile" class="pt-6" style="text-align: center">
-              <v-card-title color="blue"
-                ><v-card-text>
+              <v-card-title color="blue"><v-card-text>
                   <v-form ref="refForm" v-model="form" @submit.prevent="onSubmit">
                     <v-container>
                       <v-row>
                         <v-col cols="12" sm="12" md="4">
-                          <v-text-field
-                            v-model="userStore.editedUser.fullName"
-                            :readonly="loading"
-                            :rules="[(v) => !!v || 'Field is required']"
-                            class="mb-2"
-                            clearable
-                            label="Full Name"
-                            placeholder="Enter your name"
-                            variant="outlined"
-                          ></v-text-field>
+                          <v-text-field v-model="userStore.editedUser.fullName" :readonly="loading"
+                            :rules="[(v) => !!v || 'Field is required']" class="mb-2" clearable label="Full Name"
+                            placeholder="Enter your name" variant="outlined"></v-text-field>
                         </v-col>
 
                         <v-col cols="12" sm="12" md="4">
-                          <v-text-field
-                            v-model="userStore.editedUser.tel"
-                            :readonly="loading"
-                            :rules="[
-                              (v) => !!v || 'Field is Field is required',
-                              (v) => (v && v.length === 10) || 'Tel. number must be 10 digits',
-                              (v) => /^\d+$/.test(v) || 'Tel. number must contain only digits'
-                            ]"
-                            class="mb-2"
-                            clearable
-                            label="Tel."
-                            placeholder="Enter your tel."
-                            variant="outlined"
-                          ></v-text-field>
+                          <v-text-field v-model="userStore.editedUser.tel" :readonly="loading" :rules="[
+            (v) => !!v || 'Field is Field is required',
+            (v) => (v && v.length === 10) || 'Tel. number must be 10 digits',
+            (v) => /^\d+$/.test(v) || 'Tel. number must contain only digits'
+          ]" class="mb-2" clearable label="Tel." placeholder="Enter your tel." variant="outlined"></v-text-field>
                         </v-col>
 
                         <v-col cols="12" sm="12" md="4">
-                          <v-text-field
-                            v-model="userStore.editedUser.email"
-                            :readonly="loading"
-                            :rules="[(v) => !!v || 'Field is required']"
-                            clearable
-                            label="Username"
-                            placeholder="Enter your username"
-                            variant="outlined"
-                          ></v-text-field>
+                          <v-text-field v-model="userStore.editedUser.email" :readonly="loading"
+                            :rules="[(v) => !!v || 'Field is required']" clearable label="Username"
+                            placeholder="Enter your username" variant="outlined"></v-text-field>
                         </v-col>
 
                         <v-col cols="12" sm="12" md="4">
-                          <v-text-field
-                            v-model="userStore.editedUser.password"
-                            :readonly="loading"
-                            :rules="[(v) => !!v || 'Field is required']"
-                            clearable
-                            label="Password"
-                            placeholder="Enter your password"
-                            variant="outlined"
-                          ></v-text-field>
+                          <v-text-field v-model="userStore.editedUser.password" :readonly="loading"
+                            :rules="[(v) => !!v || 'Field is required']" clearable label="Password"
+                            placeholder="Enter your password" variant="outlined"></v-text-field>
                         </v-col>
 
                         <v-col cols="12" sm="12" md="4">
-                          <v-text-field
-                            v-model="userStore.editedUser.bankAcc"
-                            :readonly="loading"
-                            :rules="[
-                              (v) => !!v || 'Field is Field is required',
-                              (v) =>
-                                (v && v.length === 10) || 'Bank Account number must be 10 digits',
-                              (v) =>
-                                /^\d+$/.test(v) || 'Bank Account number must contain only digits'
-                            ]"
-                            class="mb-2"
-                            clearable
-                            label="Bank Account"
-                            placeholder="Enter your bank account"
-                            variant="outlined"
-                          ></v-text-field>
+                          <v-text-field v-model="userStore.editedUser.bankAcc" :readonly="loading" :rules="[
+            (v) => !!v || 'Field is Field is required',
+            (v) =>
+              (v && v.length === 10) || 'Bank Account number must be 10 digits',
+            (v) =>
+              /^\d+$/.test(v) || 'Bank Account number must contain only digits'
+          ]" class="mb-2" clearable label="Bank Account" placeholder="Enter your bank account"
+                            variant="outlined"></v-text-field>
                         </v-col>
 
                         <v-col cols="12" sm="6">
-                          <v-combobox
-                            v-model="userStore.editedUser.roles"
-                            :items="roleStore.roles"
-                            item-title="name"
-                            item-value="id"
-                            label="Select roles"
-                            multiple
-                            :return-object="true"
-                          ></v-combobox>
+                          <v-combobox v-model="userStore.editedUser.roles" :items="roleStore.roles" item-title="name"
+                            item-value="id" label="Select roles" multiple :return-object="true"></v-combobox>
                         </v-col>
 
                         <v-col cols="12" sm="6">
-                          <v-combobox
-                            label="Gender"
-                            :items="['Male', 'Female', 'Others']"
-                            v-model="userStore.editedUser.gender"
-                            variant="outlined"
-                          ></v-combobox>
+                          <v-combobox label="Gender" :items="['Male', 'Female', 'Others']"
+                            v-model="userStore.editedUser.gender" variant="outlined"></v-combobox>
                         </v-col>
 
                         <v-col cols="12" sm="6">
-                          <v-combobox
-                            v-model="userStore.editedUser.branch"
-                            :items="branchStore.branchs"
-                            label="Select your branch"
-                            :return-object="true"
-                            item-title="name"
-                            item-value="id"
-                            variant="outlined"
-                          ></v-combobox>
+                          <v-combobox v-model="userStore.editedUser.branch" :items="branchStore.branchs"
+                            label="Select your branch" :return-object="true" item-title="name" item-value="id"
+                            variant="outlined"></v-combobox>
                         </v-col>
 
                         <v-col cols="12" sm="12" md="6">
-                          <v-file-input
-                            v-model="userStore.editedUser.files"
-                            variant="outlined"
-                            :rules="[
-                              (value) => {
-                                return (
-                                  !value ||
-                                  !value.length ||
-                                  value[0].size < 2000000 ||
-                                  'Image size should be less than 2 MB!'
-                                )
-                              }
-                            ]"
-                            accept="image/png, image/jpeg, image/bmp"
-                            label="Image"
-                            placeholder="Pick an avatar"
-                            prepend-icon="mdi-camera"
-                          ></v-file-input>
+                          <v-file-input v-model="userStore.editedUser.files" variant="outlined" :rules="[
+            (value) => {
+              return (
+                !value ||
+                !value.length ||
+                value[0].size < 2000000 ||
+                'Image size should be less than 2 MB!'
+              )
+            }
+          ]" accept="image/png, image/jpeg, image/bmp" label="Image" placeholder="Pick an avatar"
+                            prepend-icon="mdi-camera"></v-file-input>
                         </v-col>
                       </v-row>
                     </v-container>
-                  </v-form> </v-card-text
-              ></v-card-title>
+                  </v-form> </v-card-text></v-card-title>
 
               <v-card-actions>
                 <v-spacer></v-spacer>
-                <v-btn
-                  style="width: 200px; height: 60px"
-                  variant="flat"
-                  @click="closeDialog()"
-                  class="ms-5"
-                  color="red"
-                  >Cancel</v-btn
-                >
-                <v-btn
-                  style="width: 200px; height: 60px"
-                  variant="flat"
-                  color="success"
-                  @click="save()"
-                  class="ms-10"
-                >
+                <v-btn style="width: 200px; height: 60px" variant="flat" @click="closeDialog()" class="ms-5"
+                  color="red">Cancel</v-btn>
+                <v-btn style="width: 200px; height: 60px" variant="flat" color="success" @click="save()" class="ms-10">
                   Save
                 </v-btn>
               </v-card-actions>
@@ -315,28 +246,15 @@ const filteredEmployees = computed(() => {
 
           <v-dialog v-model="dialogDelete" max-width="500px">
             <v-card>
-              <v-card-title class="font ma-4 pt-6" style="text-align: center"
-                >you want to delete this info? 🗑️</v-card-title
-              >
+              <v-card-title class="font ma-4 pt-6" style="text-align: center">you want to delete this info?
+                🗑️</v-card-title>
               <v-card-actions>
                 <v-spacer></v-spacer>
-                <v-btn
-                  color="red"
-                  variant="flat"
-                  style="width: 150px; height: 50px"
-                  class="mb-3"
-                  @click="closeDelete"
-                  >Cancel</v-btn
-                >
+                <v-btn color="red" variant="flat" style="width: 150px; height: 50px" class="mb-3"
+                  @click="closeDelete">Cancel</v-btn>
                 <v-spacer></v-spacer>
-                <v-btn
-                  color="success"
-                  variant="flat"
-                  style="width: 150px; height: 50px"
-                  class="mb-3"
-                  @click="deleteItemConfirm"
-                  >OK</v-btn
-                >
+                <v-btn color="success" variant="flat" style="width: 150px; height: 50px" class="mb-3"
+                  @click="deleteItemConfirm">OK</v-btn>
                 <v-spacer></v-spacer>
               </v-card-actions>
             </v-card>
@@ -349,36 +267,20 @@ const filteredEmployees = computed(() => {
           <v-spacer></v-spacer>
 
           <!-- search -->
-          <v-text-field
-            v-model="search"
-            prepend-inner-icon="mdi-magnify"
-            density="compact"
-            label="Search"
-            single-line
-            flat
-            hide-details
-            variant="solo-filled"
-          ></v-text-field>
+          <v-text-field v-model="search" prepend-inner-icon="mdi-magnify" density="compact" label="Search" single-line
+            flat hide-details variant="solo-filled"></v-text-field>
         </v-card-title>
 
         <!-- table -->
         <div>
-          <v-data-table
-            v-model:page="page"
-            :headers="headers"
-            :items="userStore.users"
-            :items-per-page="itemsPerPage"
-          >
+          <v-data-table v-model:page="page" :headers="headers" :items="userStore.users" :items-per-page="itemsPerPage">
             <template v-slot:bottom>
               <div class="text-center pt-2">
                 <v-pagination v-model="page" :length="pageCount"></v-pagination>
               </div>
             </template>
             <template v-slot:[`item.image`]="{ item }">
-              <v-img
-                :src="'http://localhost:3000/images/products/' + item.image"
-                width="100"
-              ></v-img>
+              <v-img :src="'http://localhost:3000/images/users/' + item.image" width="100"></v-img>
             </template>
             <!-- <template v-slot:item.actions="{ item }"> -->
             <template v-slot:[`item.actions`]="{ item }">

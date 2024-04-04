@@ -48,23 +48,25 @@ function decSweetProduct() {
   }
 }
 </script>
+
 <template>
-  <v-dialog v-model="posStore.productCard" persistent width="700" height="400">
-    <v-container style="background-color: #c1c1c1">
+  <v-dialog v-model="posStore.productCard" width="550" height="400">
+    <v-container style="background-color: #ffffff; font-family: 'Kanit'; padding: 5%;" class="rounded-dialog">
+      <h1>Product Detail</h1>
       <v-row col="12" style="padding-top: 5%">
-        <v-col cols="3"></v-col>
-        <v-col cols="3">{{ productStore.product?.name }}</v-col>
-        <v-col cols="3">{{ productStore.product?.category }}</v-col>
+        <v-col cols="5">name : {{ productStore.product?.name }}</v-col>
+        <v-col cols="3">type : {{ productStore.product?.category }}</v-col>
+        <v-col cols="1"></v-col>
       </v-row>
-      <v-row col="12" style="padding: 5%">
-        <v-col cols="3">category </v-col>
+      <v-row col="12">
+        <v-col cols="3">category :</v-col>
         <v-col cols="3">
           <v-btn
             rounded="xl"
             size="large"
             style="padding: 2"
             @click="changCategory(1)"
-            :color="categorycolor === 1 ? 'white-darken-1' : '#474747'"
+            :color="categorycolor === 1 ? '#474747' : 'white-darken-1'"
             >hot</v-btn
           >
         </v-col>
@@ -74,7 +76,7 @@ function decSweetProduct() {
             size="large"
             style="padding: 2"
             @click="changCategory(2)"
-            :color="categorycolor === 2 ? 'white-darken-1' : '#474747'"
+            :color="categorycolor === 2 ? '#474747' : 'white-darken-1'"
             >cool</v-btn
           ></v-col
         >
@@ -84,33 +86,38 @@ function decSweetProduct() {
             size="large"
             style="padding: 2"
             @click="changCategory(3)"
-            :color="categorycolor === 3 ? 'white-darken-1' : '#474747'"
+            :color="categorycolor === 3 ? '#474747' : 'white-darken-1'"
             >blended</v-btn
           ></v-col
         >
       </v-row>
-      <v-row col="12" style="padding: 5%">
-        <v-col cols="3">sweet</v-col>
+      <v-row col="12">
+        <v-col cols="3">sweet :</v-col>
         <v-col cols="3">
           <v-btn
             color="gray"
             rounded="xl"
-            size="large"
+            size="30"
             icon="mdi-minus"
             density="compact"
+            style="margin-right: 2px"
             @click="decSweetProduct()"
           ></v-btn>
           {{ productStore.product?.sweet }}
           <v-btn
             color="gray"
             rounded="xl"
-            size="large"
+            size="30"
             icon="mdi-plus"
             density="compact"
+            style="margin-left: 2px"
             @click="incSweetProduct()"
           ></v-btn>
         </v-col>
-        <v-col cols="3"
+        <v-col cols="6"></v-col>
+      </v-row>
+        <v-row>
+          <v-col cols="6"
           ><v-btn
             block
             rounded="xl"
@@ -121,7 +128,7 @@ function decSweetProduct() {
           >
           </v-btn
         ></v-col>
-        <v-col cols="3"
+        <v-col cols="6"
           ><v-btn
             block
             rounded="xl"
@@ -130,9 +137,15 @@ function decSweetProduct() {
             @click="checkCategory()"
             color="green"
           >
-          </v-btn
-        ></v-col>
-      </v-row>
+          </v-btn>
+        </v-col>
+        </v-row>
     </v-container>
   </v-dialog>
 </template>
+
+<style scoped>
+.rounded-dialog {
+  border-radius: 10px;
+}
+</style>

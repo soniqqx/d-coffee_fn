@@ -2,6 +2,8 @@ import type { Member } from '@/types/Member'
 import http from './http'
 
 function addMember(member: Member) {
+  console.log(member);
+  
   return http.post('/member', member)
 }
 

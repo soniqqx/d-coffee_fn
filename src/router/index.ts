@@ -413,7 +413,8 @@ const router = createRouter({
 
 function isLogin() {
   const user = localStorage.getItem('user')
-  if (user) {
+  const member = localStorage.getItem('member')
+  if (user || member) {
     return true
   }
   return false

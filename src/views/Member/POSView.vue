@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import { nextTick, onMounted, ref } from 'vue'
-
 import { type Product } from '@/types/Product'
-
 import { useProductStore } from '@/stores/product'
 import { useReceiptStore } from '@/stores/receipt'
 import { usePosStore } from '@/stores/pos'
-
+import PromotionDialog from '../Promotion/PromotionDialog.vue'
 import ProductList from '@/components/ProductList.vue'
 import ReceiptCard from './ReceiptCard.vue'
 import MemberCard from './MemberCard.vue'
@@ -15,9 +13,11 @@ import ProductDetailDialog from './ProductDetailDialog.vue'
 import ReceiptDialog from './ReceiptDialog.vue'
 import ReceiptPaper from './ReceiptPaper.vue'
 import ReceiptItemList from '@/components/ReceiptItemList.vue'
+import { usePromotionStore } from '@/stores/promotion'
 
 const productStore = useProductStore()
 const receiptStore = useReceiptStore()
+const PromotionStore = usePromotionStore()
 const posStore = usePosStore()
 
 const product = ref<Product>()
@@ -61,39 +61,31 @@ function selected(p: Product) {
 
 onMounted(async () => {
   await posStore.getProducts()
+  await PromotionStore.getPromotions()
 })
 
 const divReceiptItems = ref<HTMLElement | null>(null)
 </script>
 
 <template>
-  <v-container class="font">
+  <v-container class="font" style="max-width: 1400px;">
     <v-row>
       <v-col cols="12" md="6" class="bgc">
-        <v-sheet min-width="300" max-width="600" height="805">
+        <v-sheet min-width="300" max-width="700" height="805">
           <v-tabs v-model="tab" color="brown" align-tabs="center">
             <v-tab :value="1">Baverage</v-tab>
-            <v-tab :value="2">Snack</v-tab>
-            <v-tab :value="3">Cake</v-tab>
+            <v-tab :value="2">Cake</v-tab>
+            <v-tab :value="3">Food</v-tab>
           </v-tabs>
           <v-window v-model="tab">
             <v-window-item :value="1">
-              <ProductList
-                :products="posStore.products1 as any"
-                @selected-product="selected"
-              ></ProductList>
+              <ProductList :products="posStore.products1 as any" @selected-product="selected"></ProductList>
             </v-window-item>
             <v-window-item :value="2">
-              <ProductList
-                :products="posStore.products2 as any"
-                @selected-product="selected"
-              ></ProductList>
+              <ProductList :products="posStore.products2 as any" @selected-product="selected"></ProductList>
             </v-window-item>
             <v-window-item :value="3">
-              <ProductList
-                :products="posStore.products3 as any"
-                @selected-product="selected"
-              ></ProductList>
+              <ProductList :products="posStore.products3 as any" @selected-product="selected"></ProductList>
             </v-window-item>
           </v-window>
         </v-sheet>
@@ -105,8 +97,8 @@ const divReceiptItems = ref<HTMLElement | null>(null)
         <v-container style="padding: 0">
           <v-row>
             <v-col cols="12">
-              <div ref="divReceiptItems" height="300" class="overflow-auto">
-                <v-sheet min-width="300" max-width="600" height="300">
+              <div ref="divReceiptItems" height="350" class="overflow-auto">
+                <v-sheet min-width="300" max-width="600" height="350">
                   <ReceiptItemList></ReceiptItemList>
                 </v-sheet>
               </div>
@@ -118,28 +110,22 @@ const divReceiptItems = ref<HTMLElement | null>(null)
             </v-col>
             <v-col cols="12">
               <div ref="divReceiptItems" height="255">
-                <v-sheet min-width="300" max-width="600" height="270">
+                <v-sheet min-width="300" max-width="600" height="200">
                   <ReceiptCard></ReceiptCard>
                 </v-sheet>
               </div>
             </v-col>
             <v-col> </v-col>
             <v-col cols="12">
-              <v-sheet min-width="300" max-width="600" height="1">
+              <v-sheet min-width="300" max-width="700" height="1">
                 <v-container>
                   <v-row>
                     <v-col cols="12" sm="6">
-                      <v-btn block rounded="xl" size="x-large" color="red">Cancel</v-btn>
+                      <v-btn block rounded="xl" size="x-large" color="red" @click="receiptStore.initReceipt(), receiptStore.clear()">Cancel</v-btn>
                     </v-col>
                     <v-col cols="12" sm="6">
-                      <v-btn
-                        block
-                        rounded="xl"
-                        color="green"
-                        size="x-large"
-                        @click="receiptStore.showReceipt()"
-                        >Process</v-btn
-                      >
+                      <v-btn block rounded="xl" color="green" size="x-large"
+                        @click="receiptStore.showReceipt()">Process</v-btn>
                     </v-col>
                   </v-row>
                 </v-container>
@@ -150,12 +136,10 @@ const divReceiptItems = ref<HTMLElement | null>(null)
       </v-col>
     </v-row>
   </v-container>
-  <ErrorDialog></ErrorDialog>
-  <ErrorCashDialog></ErrorCashDialog>
-  <QrCodeDialog></QrCodeDialog>
   <ReceiptDialogVue></ReceiptDialogVue>
   <ReceiptDialog></ReceiptDialog>
   <ReceiptPaper></ReceiptPaper>
+  <PromotionDialog></PromotionDialog>
   <ProductDetailDialog v-if="posStore.productCard === true"></ProductDetailDialog>
 </template>
 
