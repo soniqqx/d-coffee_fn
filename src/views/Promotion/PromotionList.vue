@@ -28,7 +28,7 @@ const selected = async function (promotion: Promotion) {
   <div style="height: 600px; overflow-y: auto">
     <v-container>
       <v-row>
-        <v-col cols="6" md="" v-for="item of props.promotions" :key="item.id" >
+        <v-col cols="6" md="" v-for="item of props.promotions" :key="item.id">
           <PromotionCard :class="promotionStore.checkstate(item) === true ? 'enableCard' : 'disebleCard'"
             :promotion="item" @selectedPromotions="selected"></PromotionCard>
         </v-col>
@@ -39,7 +39,7 @@ const selected = async function (promotion: Promotion) {
 <style scoped>
 .disebleCard {
   background-color: rgb(159, 213, 238);
-  opacity: 0.5;
+  opacity: 0.1;
 }
 
 .enableCard {

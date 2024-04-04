@@ -94,7 +94,7 @@ const formattedMembers = computed(() =>
 
 const filteredMembers = computed(() => {
   const searchLower = search.value.toLowerCase()
-  return formattedMembers.value.filter((member) => member.name.toLowerCase().includes(searchLower))
+  return formattedMembers.value.filter((member) => member.tel.toLowerCase().includes(searchLower))
 })
 
 const page = ref(1)
