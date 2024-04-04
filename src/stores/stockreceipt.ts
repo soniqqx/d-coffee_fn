@@ -6,7 +6,7 @@ import StockReceiptService from '@/service/stockReceipt'
 import { useLoadingStore } from './loading'
 import type { Stock } from '@/types/Stock'
 import { useAuthStore } from './auth'
-
+import { type ExpenseReportPermonth } from '@/types/ReportStockGraph'
 export const useStockReceiptStore = defineStore('stock-receipt', () => {
   const loadingStore = useLoadingStore()
   const authStore = useAuthStore()
@@ -14,6 +14,7 @@ export const useStockReceiptStore = defineStore('stock-receipt', () => {
   const stockReceipts = ref<StockReceipt>()
   const stockReceiptsData = ref<StockReceipt[]>([])
   const stockReceiptsDa = ref<StockReceipt[]>([])
+  const stockReceiptsGraph = ref<ExpenseReportPermonth[]>([])
   const initialStockReceiptItems: StockReceiptItem = {
     id: -1,
     name: '',
@@ -87,6 +88,20 @@ export const useStockReceiptStore = defineStore('stock-receipt', () => {
       console.error(error)
     }
   }
+  async function showStockExpenseReportPermonth(stockReceipt: StockReceipt) {
+    try {
+      loadingStore.doLoad()
+      const res = await StockReceiptService.showStockExpenseReportPermonth(stockReceipt)
+      // stockReceipts.value = res.data
+      stockReceiptsGraph.value = res.data
+      console.log(stockReceiptsGraph.value)
+      loadingStore.finish()
+    } catch (error) {
+      loadingStore.finish()
+      console.error(error)
+    }
+  }
+
   async function ShowAvg() {
     try {
       loadingStore.doLoad()
@@ -174,6 +189,7 @@ export const useStockReceiptStore = defineStore('stock-receipt', () => {
     stockReceiptsData,
     editedStockReceipt,
     editedStockReceiptItem,
+    stockReceiptsGraph,
     clearStockReceipt,
     clearStockReceiptItems,
     addStockReceiptItems,
@@ -182,6 +198,7 @@ export const useStockReceiptStore = defineStore('stock-receipt', () => {
     getStockReceipts,
     removeStockReceiptItem,
     CheckAvg,
-    ShowAvg
+    ShowAvg,
+    showStockExpenseReportPermonth
   }
 })

@@ -203,11 +203,52 @@ onMounted(() => {
       </v-dialog>
     </v-btn>
   </div>
-
+  <br />
+  <br />
   <!-- ปุ่มSearch กับหัวข้อ   INVENTORY ITEM -->
   <v-card-title class="d-flex align-center pe-2">
     <v-icon icon="mdi-package-variant"></v-icon> &nbsp; STOCK ITEM
     <v-spacer></v-spacer>
+    <v-btn style="background-color: saddlebrown; width: 150px; height: 45px" class="mr-4">
+      Add Product
+      <v-dialog v-model="Addnewdialog" activator="parent" width="auto" persistent>
+        <v-sheet width="400" height="250" class="mx-auto">
+          <v-card-title style="text-align: center" class="mt-5">Product</v-card-title>
+          <v-form
+            fast-fail
+            @submit.prevent
+            ref="refForm"
+            style="margin-left: 10px; margin-right: 10px"
+          >
+            <v-text-field
+              clearable
+              v-model="stockStore.editedStock.name"
+              label="Product Name"
+              variant="outlined"
+              class="mb-3"
+              :readonly="loading"
+              :rules="[(v) => !!v || 'Field is required']"
+            ></v-text-field>
+            <v-btn
+              style="width: 150px; height: 50px"
+              variant="flat"
+              @click="closeDialog"
+              class="ms-5"
+              color="red"
+              >Cancel</v-btn
+            >
+            <v-btn
+              style="width: 150px; height: 50px"
+              variant="flat"
+              @click="save"
+              class="ms-10"
+              color="success"
+              >Save</v-btn
+            >
+          </v-form>
+        </v-sheet>
+      </v-dialog>
+    </v-btn>
     <!-- ปุ่ม search -->
     <v-text-field
       v-model="search"
@@ -261,56 +302,6 @@ onMounted(() => {
       <v-icon size="small" @click="deleteItem(item)" class="mr-2"> mdi-delete </v-icon>
     </template>
   </v-data-table>
-
-  <v-btn style="background-color: saddlebrown; width: 150px; height: 45px" class="mr-4">
-    Add Product
-    <v-dialog v-model="Addnewdialog" activator="parent" width="auto" persistent>
-      <v-sheet width="400" height="400" class="mx-auto">
-        <v-card-title style="text-align: center" class="mt-5">Product</v-card-title>
-        <v-form
-          fast-fail
-          @submit.prevent
-          ref="refForm"
-          style="margin-left: 10px; margin-right: 10px"
-        >
-          <v-text-field
-            clearable
-            v-model="stockStore.editedStock.name"
-            label="Product Name"
-            variant="outlined"
-            class="mb-3"
-            :readonly="loading"
-            :rules="[(v) => !!v || 'Field is required']"
-          ></v-text-field>
-          <v-text-field
-            type="number"
-            clearable
-            v-model.number="stockStore.editedStock.priceUnit"
-            label="Product Price"
-            variant="outlined"
-            :readonly="loading"
-            :rules="[(v) => v >= 0]"
-          ></v-text-field>
-          <v-btn
-            style="width: 150px; height: 50px"
-            variant="flat"
-            @click="closeDialog"
-            class="ms-5"
-            color="red"
-            >Cancel</v-btn
-          >
-          <v-btn
-            style="width: 150px; height: 50px"
-            variant="flat"
-            @click="save"
-            class="ms-10"
-            color="success"
-            >Save</v-btn
-          >
-        </v-form>
-      </v-sheet>
-    </v-dialog>
-  </v-btn>
 
   <!-- deleteDialog -->
   <v-dialog v-model="DeleteDialog" max-width="500px">

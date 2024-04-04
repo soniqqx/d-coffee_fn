@@ -36,6 +36,10 @@ function extractDayAndMonth(date: Date): { year: string; month: string } {
   const month = new Date(date).toLocaleDateString('en-GB', { month: '2-digit' })
   return { year, month }
 }
+function clearDate(checkDate: checkDate): void {
+  checkDate.month = ''
+  checkDate.year = ''
+}
 async function CheckAvg(stockReceipt: StockReceipt) {
   const checkDate: checkDate = {
     month: '',
@@ -49,4 +53,28 @@ async function CheckAvg(stockReceipt: StockReceipt) {
 function ShowAvg() {
   return http.get(`/stock-receipt/ShowAvg`)
 }
-export default { addStockReceipt, getStockReceipt, getStockReceipts, CheckAvg ,ShowAvg}
+
+async function showStockExpenseReportPermonth(stockReceipt: StockReceipt) {
+  const checkDate: checkDate = {
+    month: '',
+    year: ''
+  }
+  const extractedDate = extractDayAndMonth(stockReceipt.receiptDate)
+  checkDate.month = extractedDate.month
+  checkDate.year = extractedDate.year
+  console.log(checkDate.month)
+  console.log(checkDate.year)
+  const data = await http.get(
+    `/report-stock-receipt/show-stock-expense-report-per-month/${checkDate.month}/${checkDate.year}`
+  )
+  clearDate(checkDate)
+  return data
+}
+export default {
+  addStockReceipt,
+  getStockReceipt,
+  getStockReceipts,
+  CheckAvg,
+  ShowAvg,
+  showStockExpenseReportPermonth
+}

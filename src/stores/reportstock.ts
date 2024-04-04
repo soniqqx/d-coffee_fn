@@ -1,32 +1,21 @@
 import { defineStore } from 'pinia'
 import { useLoadingStore } from './loading'
-import { ref, watch } from 'vue'
-import { useAuthStore } from './auth'
-import type { Stock } from '@/types/Stock'
-import type { CheckStockItem } from '@/types/CheckStockItem'
-import type { CheckStock } from '@/types/CheckStock'
+import { ref } from 'vue'
 import ReportStockService from '@/service/reportstock'
+import type { StockReceipt } from '@/types/StockReceipt'
+import type { StockReceiptItem } from '@/types/StockReceiptItem'
 
 export const useReportStockStore = defineStore('report-check-stock', () => {
   const loadingStore = useLoadingStore()
-  const checkStockItems = ref<CheckStockItem[]>([])
-  const checkStocks = ref<CheckStock>()
-  const checkStocksData = ref<CheckStock[]>([])
+  const stockReceiptItems = ref<StockReceiptItem[]>([])
+  const stockReceipts = ref<StockReceipt>()
+  const stockReceiptsData = ref<StockReceipt[]>([])
+  const stockReceiptsDa = ref<StockReceipt[]>([])
 
-  async function CheeckStockPerMonth() {
-    try {
-      loadingStore.doLoad()
-
-      //   console.log(res)
-      loadingStore.finish()
-    } catch {
-      loadingStore.finish()
-    }
-  }
   return {
-    checkStockItems,
-    checkStocks,
-    checkStocksData,
-    CheeckStockPerMonth
+    stockReceiptItems,
+    stockReceiptsDa,
+    stockReceiptsData,
+    stockReceipts,
   }
 })
