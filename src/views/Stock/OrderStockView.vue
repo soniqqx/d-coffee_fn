@@ -166,7 +166,7 @@ onMounted(async () => {
     </template>
     <template v-slot:top>
       <!-- showOrderReceiptItems -->
-      <v-dialog v-model="dialogShowOrderReceiptItems" width="520" height="800" persistent>
+      <v-dialog v-model="dialogShowOrderReceiptItems" width="600" height="800" persistent>
         <v-card>
           <v-card-title class="text-h5">OrderReceipt Item</v-card-title>
           <div style="margin: 10px">

@@ -1,5 +1,10 @@
-export type ExpenseReportPermonth =  {
+ type ExpenseReportPermonth =  {
     MONTH: number ;
     name:String ;
-    total: number
+    total: number;
 }
+ type ExpenseReportPerYear =  {
+    MONTH: number ;
+    total: number;
+}
+export { type ExpenseReportPermonth,type ExpenseReportPerYear}

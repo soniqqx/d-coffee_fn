@@ -14,6 +14,7 @@ export const useStockReceiptStore = defineStore('stock-receipt', () => {
   const stockReceipts = ref<StockReceipt>()
   const stockReceiptsData = ref<StockReceipt[]>([])
   const stockReceiptsDa = ref<StockReceipt[]>([])
+  const stockReceiptsGraph1 =  ref<ExpenseReportPermonth[]>([])
   const stockReceiptsGraph = ref<ExpenseReportPermonth[]>([])
   const initialStockReceiptItems: StockReceiptItem = {
     id: -1,
@@ -94,7 +95,19 @@ export const useStockReceiptStore = defineStore('stock-receipt', () => {
       const res = await StockReceiptService.showStockExpenseReportPermonth(stockReceipt)
       // stockReceipts.value = res.data
       stockReceiptsGraph.value = res.data
-      console.log(stockReceiptsGraph.value)
+      loadingStore.finish()
+    } catch (error) {
+      loadingStore.finish()
+      console.error(error)
+    }
+  }
+  async function showStockExpenseReportPerYear(stockReceipt: StockReceipt) {
+    try {
+      loadingStore.doLoad()
+      const res = await StockReceiptService.showStockExpenseReportPerYear(stockReceipt)
+      // stockReceipts.value = res.data
+      stockReceiptsGraph1.value = res.data
+      console.log(stockReceiptsGraph1.value)
       loadingStore.finish()
     } catch (error) {
       loadingStore.finish()
@@ -189,6 +202,7 @@ export const useStockReceiptStore = defineStore('stock-receipt', () => {
     stockReceiptsData,
     editedStockReceipt,
     editedStockReceiptItem,
+    stockReceiptsGraph1,
     stockReceiptsGraph,
     clearStockReceipt,
     clearStockReceiptItems,
@@ -199,6 +213,7 @@ export const useStockReceiptStore = defineStore('stock-receipt', () => {
     removeStockReceiptItem,
     CheckAvg,
     ShowAvg,
-    showStockExpenseReportPermonth
+    showStockExpenseReportPermonth,
+    showStockExpenseReportPerYear
   }
 })

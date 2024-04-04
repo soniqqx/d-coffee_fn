@@ -10,15 +10,15 @@ import {
   CategoryScale,
   LinearScale
 } from 'chart.js'
-import axios from 'axios'
 import { useStockReceiptStore } from '@/stores/stockreceipt'
-import type { ExpenseReportPermonth } from '@/types/ReportStockGraph'
-
+import type { ExpenseReportPerYear, ExpenseReportPermonth } from '@/types/ReportStockGraph'
 
 ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale)
 const results = ref<ExpenseReportPermonth[]>([])
+const results1 = ref<ExpenseReportPerYear[]>([])
 const tab = ref('')
 const showStockExpenseReportPermonthDailog = ref(false)
+const showStockExpenseReportPeryearDailog = ref(false)
 const loading = ref(false)
 const StockReceiptStore = useStockReceiptStore()
 
@@ -26,7 +26,7 @@ const chartData1 = ref({
   labels: [''],
   datasets: [
     {
-      label: 'ราคาสั่งซื้อวัตถุดิบรายเดือน',
+      label: 'material cost by month',
       backgroundColor: '#f87979',
       data: [0]
     }
@@ -34,12 +34,12 @@ const chartData1 = ref({
 })
 
 const chartData2 = ref({
-  labels: [],
+  labels: [''],
   datasets: [
     {
-      label: 'Sales Report per Month by Year',
+      label: 'ราคาสั่งซื้อวัตถุดิบทั้งหมดในแต่ละเดือน',
       backgroundColor: '#f87979',
-      data: []
+      data: [0]
     }
   ]
 })
@@ -55,8 +55,8 @@ const chartData3 = ref({
   ]
 })
 
-async function getReportPerDayByMonthYear() {
-    showStockExpenseReportPermonthDailog.value = false
+async function getReportPerDayByMonth() {
+  showStockExpenseReportPermonthDailog.value = false
   await StockReceiptStore.showStockExpenseReportPermonth(StockReceiptStore.editedStockReceipt) // Ensure this function call is awaited
   results.value = StockReceiptStore.stockReceiptsGraph.map((it: ExpenseReportPermonth) => {
     return {
@@ -72,7 +72,7 @@ async function getReportPerDayByMonthYear() {
     }),
     datasets: [
       {
-        label: 'Sales Report per Day',
+        label: 'material cost by month',
         backgroundColor: '#f87979',
         data: results.value.map((it: any) => {
           return it.total
@@ -81,14 +81,39 @@ async function getReportPerDayByMonthYear() {
     ]
   }
 }
+async function getReportPerMonthByYear() {
+  showStockExpenseReportPeryearDailog.value = false
+  await StockReceiptStore.showStockExpenseReportPerYear(StockReceiptStore.editedStockReceipt)
+  results1.value = StockReceiptStore.stockReceiptsGraph1.map((it: ExpenseReportPerYear) => {
+    return {
+      MONTH: it.MONTH,
+      total: it.total
+    }
+  })
 
+  chartData2.value = {
+    labels: results1.value.map((it: any) => {
+      return it.MONTH
+    }),
+    datasets: [
+      {
+        label: 'Material cost By Year',
+        backgroundColor: '#1E88E5',
+        data: results1.value.map((it: any) => {
+          return it.total
+        })
+      }
+    ]
+  }
+}
 const chartOptions = reactive({
   responsive: false,
   maintainAspectRatio: true
 })
 
 onMounted(async () => {
-  await getReportPerDayByMonthYear() 
+  await getReportPerDayByMonth()
+  await getReportPerMonthByYear()
 })
 </script>
 
@@ -104,7 +129,7 @@ onMounted(async () => {
   </v-tabs>
   <h1 style="text-align: left" class="ml-5"><v-icon icon="mdi-finance"></v-icon>Graph</h1>
 
-  <h1 style="text-align: center">ราคาการสั่งซื้อวัตถุดิบ</h1>
+  <h1 style="text-align: center">Material cost By Month</h1>
   <v-row>
     <v-col cols="1">
       <v-btn style="background-color: sienna; width: 170px; height: 45px" class="mr-4">
@@ -143,7 +168,7 @@ onMounted(async () => {
               <v-btn
                 style="width: 150px; height: 50px"
                 variant="flat"
-                @click="getReportPerDayByMonthYear()"
+                @click="getReportPerDayByMonth(), getReportPerMonthByYear()"
                 class="ms-10"
                 color="success"
                 >Save</v-btn
@@ -158,6 +183,12 @@ onMounted(async () => {
       <Bar id="my-chart-id" :options="chartOptions" :data="chartData1" width="1600" height="300" />
     </v-col>
   </v-row>
+  <br />
+  <h1 style="text-align: center">Material cost By Year</h1>
+
+  <v-col>
+    <Bar id="my-chart-id" :options="chartOptions" :data="chartData2" width="1600" height="300" />
+  </v-col>
 </template>
 
 <style scoped>
