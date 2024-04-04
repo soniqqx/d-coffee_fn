@@ -51,7 +51,7 @@
 * {
   margin: 0;
   padding: 0;
-  font-family: 'Kanit';
+  font-family: 'Muli', sans-serif;
 }
 
 .container {

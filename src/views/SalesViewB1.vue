@@ -34,7 +34,7 @@ const chartData1 = ref({
   datasets: [
     {
       label: 'Sales Report per Day',
-      backgroundColor: '#f87979',
+      backgroundColor: '#8BC34A',
       data: []
     }
   ]
@@ -45,7 +45,7 @@ const chartData2 = ref({
   datasets: [
     {
       label: 'Sales Report per Month by Year',
-      backgroundColor: '#f87979',
+      backgroundColor: '#689F38',
       data: []
     }
   ]
@@ -163,7 +163,7 @@ async function getReportPerDayByMonthYear(month: string, year: string) {
     datasets: [
       {
         label: 'Sales Report per Day',
-        backgroundColor: '#f87979',
+        backgroundColor: '#8BC34A',
         data: data
       }
     ]
@@ -194,7 +194,7 @@ async function getReportPerMonthByYear(year: string) {
     datasets: [
       {
         label: 'Sales Report per Month by Year',
-        backgroundColor: '#f87979',
+        backgroundColor: '#689F38',
         data: data
       }
     ]

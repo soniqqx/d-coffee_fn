@@ -22,4 +22,5 @@ const route = useRoute()
   <MessageBox></MessageBox>
 </template>
 
-<style scoped></style>
+<style scoped>
+</style>
