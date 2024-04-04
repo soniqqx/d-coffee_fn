@@ -13,7 +13,16 @@ const memStore = useMemberStore()
 const point = ref()
 const dialogUseMemberPoint = ref(false)
 
-const required = (v: string | boolean) => !!v || 'Field is required'
+const required = (v: string | boolean | number) => {
+  if (typeof v === 'string') {
+    return /^\d+$/.test(v) || 'Field must be a non-negative integer';
+  } else if (typeof v === 'boolean') {
+    return v === true || 'Field is required';
+  } else if (typeof v === 'number') {
+    return v >= 0 || 'Value must be greater than or equal to 0';
+  }
+  return true;
+};
 
 function closeUseMemberPoint() {
   dialogUseMemberPoint.value = false
@@ -22,10 +31,10 @@ function closeUseMemberPoint() {
 async function useMemberPointConfirm(value: string) {
   const point = parseFloat(value)
   console.log(memberStore.editedMember.point);
-  if(point > memberStore.editedMember.point){
+  if (point > memberStore.editedMember.point) {
     alert("Point is not enough")
     dialogUseMemberPoint.value = false
-  }else{
+  } else {
     memberStore.editedMember.point -= point
     updatePointDiscount(value)
     receiptStore.calReceipt()
@@ -55,7 +64,7 @@ function openPromotionDialog() {
       <v-col cols="6" class="mb-3">{{ '- ' + receiptStore.receipt?.memberDiscount + ' ฿' }}</v-col>
 
       <v-col cols="6" class="mb-3">Promotion Discount :</v-col>
-      <v-col cols="6" class="mb-3">{{ '- ' + receiptStore.receipt?.promotionDiscount + ' ฿'}}</v-col>
+      <v-col cols="6" class="mb-3">{{ '- ' + receiptStore.receipt?.promotionDiscount + ' ฿' }}</v-col>
 
       <v-col cols="6" class="mb-5">Total Net :</v-col>
       <v-col cols="6" class="mb-5">{{ receiptStore.receipt?.totalNet + ' ฿' }}</v-col>
@@ -72,7 +81,8 @@ function openPromotionDialog() {
     <v-card>
       <v-card-title class="font ma-4" style="text-align: center">Use Point
       </v-card-title>
-      <v-text-field v-model="point" :rules="[required]" clearable label="Point" variant="outlined" class="mr-7 ml-7" type="number"></v-text-field>
+      <v-text-field v-model="point" :rules="[required]" clearable label="Point" variant="outlined" class="mr-7 ml-7"
+        type="number"></v-text-field>
       <v-card-actions>
         <v-btn color="red" variant="flat" style="width: 100px; height: 40px" class="ml-5 mr-9 mb-5" rounded="xl"
           @click="closeUseMemberPoint">Cancel</v-btn>

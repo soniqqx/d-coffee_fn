@@ -230,7 +230,7 @@ async function getReportTotalSale() {
     datasets: [
       {
         label: 'Total Sales',
-        backgroundColor: '#f87979',
+        backgroundColor: '#73fa6f',
         data: data
       }
     ]

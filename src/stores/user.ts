@@ -10,6 +10,7 @@ export const useUserStore = defineStore('user', () => {
   const messageStore = useMessageStore()
   const users = ref<User[]>([])
   const initialUser: User & { files: File[] } = {
+    id: 0,
     email: '',
     password: '',
     fullName: '',
@@ -21,6 +22,7 @@ export const useUserStore = defineStore('user', () => {
     timework: 0,
     tel: '',
     branch: {
+      id: 0,
       name: '',
       address: '',
       email: '',

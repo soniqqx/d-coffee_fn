@@ -16,7 +16,8 @@ export const useMemberStore = defineStore('member', () => {
     id: -1,
     name: '',
     tel: '',
-    point: 0
+    point: 0,
+    password: ''
   }
   const editedMember = ref<Member>(JSON.parse(JSON.stringify(initialMember)))
 
@@ -47,7 +48,8 @@ export const useMemberStore = defineStore('member', () => {
         id: -1,
         name: 'Not Found',
         tel: '',
-        point: 0
+        point: 0,
+        password: ''
       }
       messageStore.showMessage('Member Not Found')
     }
