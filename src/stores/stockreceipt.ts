@@ -6,7 +6,15 @@ import StockReceiptService from '@/service/stockReceipt'
 import { useLoadingStore } from './loading'
 import type { Stock } from '@/types/Stock'
 import { useAuthStore } from './auth'
-import { type ExpenseReportPermonth } from '@/types/ReportStockGraph'
+import {
+  type ExpenseReportPerYear,
+  type ExpenseReportPermonth,
+  type QtyReportPerMonth,
+  type RemainReportPerMonth,
+  type UsedReportPerMonth,
+  type showStockReceiptPerDay
+} from '@/types/ReportStockGraph'
+import type { CheckStock } from '@/types/CheckStock'
 export const useStockReceiptStore = defineStore('stock-receipt', () => {
   const loadingStore = useLoadingStore()
   const authStore = useAuthStore()
@@ -14,9 +22,13 @@ export const useStockReceiptStore = defineStore('stock-receipt', () => {
   const stockReceipts = ref<StockReceipt>()
   const stockReceiptsData = ref<StockReceipt[]>([])
   const stockReceiptsDa = ref<StockReceipt[]>([])
-  const stockReceiptsGraph1 =  ref<ExpenseReportPermonth[]>([])
-  const stockReceiptsGraph2 =  ref<ExpenseReportPermonth[]>([])
+
   const stockReceiptsGraph = ref<ExpenseReportPermonth[]>([])
+  const stockReceiptsGraph1 = ref<ExpenseReportPerYear[]>([])
+  const stockReceiptsGraph2 = ref<UsedReportPerMonth[]>([])
+  const stockReceiptsGraph3 = ref<RemainReportPerMonth[]>([])
+  const stockReceiptsGraph4 = ref<QtyReportPerMonth[]>([])
+  const stockReceiptsGraph5 = ref<showStockReceiptPerDay[]>([])
   const initialStockReceiptItems: StockReceiptItem = {
     id: -1,
     name: '',
@@ -84,44 +96,6 @@ export const useStockReceiptStore = defineStore('stock-receipt', () => {
       stockReceipts.value = res.data
       stockReceiptsData.value = res.data
       console.log(stockReceiptsData)
-      loadingStore.finish()
-    } catch (error) {
-      loadingStore.finish()
-      console.error(error)
-    }
-  }
-  async function showStockExpenseReportPermonth(stockReceipt: StockReceipt) {
-    try {
-      loadingStore.doLoad()
-      const res = await StockReceiptService.showStockExpenseReportPermonth(stockReceipt)
-      // stockReceipts.value = res.data
-      stockReceiptsGraph.value = res.data
-      loadingStore.finish()
-    } catch (error) {
-      loadingStore.finish()
-      console.error(error)
-    }
-  }
-  async function showStockExpenseReportPerYear(stockReceipt: StockReceipt) {
-    try {
-      loadingStore.doLoad()
-      const res = await StockReceiptService.showStockExpenseReportPerYear(stockReceipt)
-      // stockReceipts.value = res.data
-      stockReceiptsGraph1.value = res.data
-      console.log(stockReceiptsGraph1.value)
-      loadingStore.finish()
-    } catch (error) {
-      loadingStore.finish()
-      console.error(error)
-    }
-  }
-  async function showStockUsedReportPerMonth(stockReceipt: StockReceipt) {
-    try {
-      loadingStore.doLoad()
-      const res = await StockReceiptService.showStockUsedReportPerMonth(stockReceipt)
-      // stockReceipts.value = res.data
-      stockReceiptsGraph2.value = res.data
-      console.log(stockReceiptsGraph2.value)
       loadingStore.finish()
     } catch (error) {
       loadingStore.finish()
@@ -209,6 +183,84 @@ export const useStockReceiptStore = defineStore('stock-receipt', () => {
     const index = stockReceiptItems.value.findIndex((item) => item == stockReceiptItem)
     stockReceiptItems.value.splice(index, 1)
   }
+
+  async function showStockExpenseReportPermonth(stockReceipt: StockReceipt) {
+    try {
+     
+      const res = await StockReceiptService.showStockExpenseReportPermonth(stockReceipt)
+      // stockReceipts.value = res.data
+      stockReceiptsGraph.value = res.data
+    
+    } catch (error) {
+      
+      console.error(error)
+    }
+  }
+  async function showStockExpenseReportPerYear(stockReceipt: StockReceipt) {
+    try {
+      
+      const res = await StockReceiptService.showStockExpenseReportPerYear(stockReceipt)
+      // stockReceipts.value = res.data
+      stockReceiptsGraph1.value = res.data
+      console.log(stockReceiptsGraph1.value)
+    
+    } catch (error) {
+      
+      console.error(error)
+    }
+  }
+  async function showStockUsedReportPerMonth(checkStockDate: CheckStock) {
+    try {
+
+      const res = await StockReceiptService.showStockUsedReportPerMonth(checkStockDate)
+      // stockReceipts.value = res.data
+      stockReceiptsGraph2.value = res.data
+      console.log(stockReceiptsGraph2.value)
+    
+    } catch (error) {
+ 
+      console.error(error)
+    }
+  }
+  async function showStockRemainPerMonth(checkStockDate: CheckStock) {
+    try {
+      
+      const res = await StockReceiptService.showStockRemainPerMonth(checkStockDate)
+      // stockReceipts.value = res.data
+      stockReceiptsGraph3.value = res.data
+      console.log(stockReceiptsGraph3.value)
+      
+    } catch (error) {
+      
+      console.error(error)
+    }
+  }
+  async function showStockQtyPerMonth(stockReceipt: StockReceipt) {
+    try {
+     
+      const res = await StockReceiptService.showStockQtyPerMonth(stockReceipt)
+      // stockReceipts.value = res.data
+      stockReceiptsGraph4.value = res.data
+      console.log( stockReceiptsGraph4.value)
+      
+    } catch (error) {
+    
+      console.error(error)
+    }
+  }
+  async function showStockReportPerDay(stockReceipt: StockReceipt) {
+    try {
+    
+      const res = await StockReceiptService.showStockReportPerDay(stockReceipt)
+      // stockReceipts.value = res.data
+      stockReceiptsGraph5.value = res.data
+      console.log( stockReceiptsGraph5.value)
+     
+    } catch (error) {
+ 
+      console.error(error)
+    }
+  }
   return {
     stockReceiptsDa,
     stockReceipts,
@@ -216,9 +268,12 @@ export const useStockReceiptStore = defineStore('stock-receipt', () => {
     stockReceiptsData,
     editedStockReceipt,
     editedStockReceiptItem,
+    stockReceiptsGraph,
     stockReceiptsGraph1,
     stockReceiptsGraph2,
-    stockReceiptsGraph,
+    stockReceiptsGraph3,
+    stockReceiptsGraph4,
+    stockReceiptsGraph5,
     clearStockReceipt,
     clearStockReceiptItems,
     addStockReceiptItems,
@@ -231,5 +286,8 @@ export const useStockReceiptStore = defineStore('stock-receipt', () => {
     showStockExpenseReportPermonth,
     showStockExpenseReportPerYear,
     showStockUsedReportPerMonth,
+    showStockRemainPerMonth,
+    showStockQtyPerMonth,
+    showStockReportPerDay
   }
 })

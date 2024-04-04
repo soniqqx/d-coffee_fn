@@ -20,6 +20,12 @@ const refForm = ref<VForm | null>(null)
 const pageCount = computed(() => {
   return Math.ceil(stockStore.stocks.length / itemsPerPage.value)
 })
+const pageCount1 = computed(() => {
+  return Math.ceil(filteredStock.value.filter((stock) => stock.quantity > 0 && stock.quantity <= 10).length / itemsPerPage.value)
+})
+const pageCount2 = computed(() => {
+  return Math.ceil(filteredStock.value.filter((stock) => stock.quantity == 0 ).length / itemsPerPage.value)
+})
 const filteredStock = computed(() => {
   return stockStore.stocks.filter((stock) =>
     stock.name.toUpperCase().includes(search.value.toUpperCase())
@@ -139,7 +145,7 @@ onMounted(() => {
           >
             <template v-slot:bottom>
               <div class="text-center pt-2">
-                <v-pagination v-model="page"></v-pagination>
+                <v-pagination v-model="page" :length="pageCount1"></v-pagination>
               </div>
             </template>
             <template v-slot:[`item.stock`]="{}">
@@ -158,6 +164,7 @@ onMounted(() => {
               <v-icon size="small" @click="deleteItem(item)" class="mr-2">mdi-delete</v-icon>
             </template>
           </v-data-table>
+          
           <br />
         </v-card>
       </v-dialog>
@@ -179,7 +186,7 @@ onMounted(() => {
           >
             <template v-slot:bottom>
               <div class="text-center pt-2">
-                <v-pagination v-model="page"></v-pagination>
+                <v-pagination v-model="page" :length="pageCount2"></v-pagination>
               </div>
             </template>
             <template v-slot:[`item.stock`]="{}">
@@ -197,6 +204,7 @@ onMounted(() => {
               <v-icon size="small" class="me-2" @click="editItem(item)"> mdi-pencil</v-icon>
               <v-icon size="small" @click="deleteItem(item)" class="mr-2"> mdi-delete </v-icon>
             </template>
+            
           </v-data-table>
           <br />
         </v-card>
