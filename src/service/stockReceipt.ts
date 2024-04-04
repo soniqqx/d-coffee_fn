@@ -283,8 +283,9 @@ async function showStockRemainPerMonthForOwner1(Date:Date) {
   checkDate.month = extractedDate.month
   checkDate.year = extractedDate.year
   const data = await http.get(
-    ` /report-check-stock/show-remain-stock-per-month/${checkDate.month}/${checkDate.year}/${1}`
+    `/report-check-stock/show-remain-stock-per-month/${checkDate.month}/${checkDate.year}/${1}`
   )
+  console.log()
   clearDate(checkDate)
   return data
 }

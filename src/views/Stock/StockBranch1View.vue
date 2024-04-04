@@ -19,7 +19,7 @@ import type {
   UsedReportPerMonth,
   showStockReceiptPerDay
 } from '@/types/ReportStockGraph'
-import { useCheckStockStore } from '@/stores/checkstock'
+
 import StockReceiptService from '@/service/stockReceipt'
 
 ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale)
@@ -34,16 +34,9 @@ const tab = ref('')
 const tab1 = ref('')
 const date = new Date()
 const showStockExpenseReportPermonthDailog = ref(false)
-const showStockExpenseReportPeryearDailog = ref(false)
+
 const loading = ref(false)
 const StockReceiptStore = useStockReceiptStore()
-const stockReceiptsGraph = ref<ExpenseReportPermonth[]>([])
-const stockReceiptsGraph1 = ref<ExpenseReportPerYear[]>([])
-const stockReceiptsGraph2 = ref<UsedReportPerMonth[]>([])
-const stockReceiptsGraph3 = ref<RemainReportPerMonth[]>([])
-const stockReceiptsGraph4 = ref<QtyReportPerMonth[]>([])
-const stockReceiptsGraph5 = ref<showStockReceiptPerDay[]>([])
-
 const chartData1 = ref({
   labels: [''],
   datasets: [
@@ -105,180 +98,206 @@ const chartData6 = ref({
   ]
 })
 
-async function StockExpenseReportPermonth(date: Date) {
-    try {
-      const res = await StockReceiptService.showStockExpenseReportPermonthForOwnerB1(date)
-      // stockReceipts.value = res.data
-      results.value = res.data
-      console.log(results.value)
-      results.value = results.value.map((it: ExpenseReportPermonth) => {
-    return {
-      MONTH: it.MONTH,
-      name: it.name,
-      total: it.total
-    }
-  })
-  chartData1.value = {
-    labels: results.value.map((it: any) => {
-      return it.name
-    }),
-    datasets: [
-      {
-        label: 'material cost by month',
-        backgroundColor: '#f87979',
-        data: results.value.map((it: any) => {
-          return it.total
-        })
+async function showStockExpenseReportPermonthForOwnerB1(date: Date) {
+  try {
+    const res = await StockReceiptService.showStockExpenseReportPermonthForOwnerB1(date)
+    // stockReceipts.value = res.data
+    results.value = res.data
+    console.log(results.value)
+    results.value = results.value.map((it: ExpenseReportPermonth) => {
+      return {
+        MONTH: it.MONTH,
+        name: it.name,
+        total: it.total
       }
-    ]
-  }
-    } catch (error) {
-      console.error(error)
+    })
+    chartData1.value = {
+      labels: results.value.map((it: any) => {
+        return it.name
+      }),
+      datasets: [
+        {
+          label: 'material cost by month',
+          backgroundColor: '#f87979',
+          data: results.value.map((it: any) => {
+            return it.total
+          })
+        }
+      ]
     }
-  }
-
-async function showStockExpenseReportPerYear() {
-  showStockExpenseReportPeryearDailog.value = false
-  await StockReceiptService.showStockUsedReportPerMonthForOwner1(date)
-  results1.value = StockReceiptStore.stockReceiptsGraph1.map((it: ExpenseReportPerYear) => {
-    return {
-      MONTH: it.MONTH,
-      total: it.total
-    }
-  })
-
-  chartData2.value = {
-    labels: results1.value.map((it: any) => {
-      return it.MONTH
-    }),
-    datasets: [
-      {
-        label: 'Material cost By Year',
-        backgroundColor: '#1E88E5',
-        data: results1.value.map((it: any) => {
-          return it.total
-        })
-      }
-    ]
+  } catch (error) {
+    console.error(error)
   }
 }
-async function showStockUsedReportPerMonth() {
-  showStockExpenseReportPeryearDailog.value = false
-  await StockReceiptService.showStockRemainPerMonthForOwner1(date)
-  results2.value = StockReceiptStore.stockReceiptsGraph2.map((it: UsedReportPerMonth) => {
-    return {
-      MONTH: it.MONTH,
-      name: it.name,
-      TotalUsed: it.TotalUsed
-    }
-  })
-  chartData3.value = {
-    labels: results2.value.map((it: any) => {
-      return it.name
-    }),
-    datasets: [
-      {
-        label: 'Material Used Per Month',
-        backgroundColor: '#1E88E5',
-        data: results2.value.map((it: any) => {
-          return it.TotalUsed
-        })
+async function showStockExpenseReportPerYear1(date: Date) {
+  try {
+    const res = await StockReceiptService.showStockExpenseReportPerYear1(date)
+    // stockReceipts.value = res.data
+    results1.value = res.data
+    console.log(results.value)
+    results1.value = results1.value.map((it: ExpenseReportPerYear) => {
+      return {
+        MONTH: it.MONTH,
+        total: it.total
       }
-    ]
+    })
+    chartData2.value = {
+      labels: results1.value.map((it: any) => {
+        return it.MONTH
+      }),
+      datasets: [
+        {
+          label: 'Material cost By Year',
+          backgroundColor: '#1E88E5',
+          data: results1.value.map((it: any) => {
+            return it.total
+          })
+        }
+      ]
+    }
+  } catch (error) {
+    console.error(error)
   }
 }
-async function showStockRemainPerMonth() {
-  showStockExpenseReportPeryearDailog.value = false
-  await StockReceiptService.showStockQtyPerMonthForOwner1(date)
-  results3.value = StockReceiptStore.stockReceiptsGraph3.map((it: RemainReportPerMonth) => {
-    return {
-      checkStockDate: it.checkStockDate,
-      name: it.name,
-      remain: it.remain
+async function showStockUsedReportPerMonthForOwner1(date: Date) {
+  try {
+    const res = await StockReceiptService.showStockUsedReportPerMonthForOwner1(date)
+    // stockReceipts.value = res.data
+    results2.value = res.data
+    console.log(results.value)
+    results2.value = results2.value.map((it: UsedReportPerMonth) => {
+      return {
+        MONTH: it.MONTH,
+        name: it.name,
+        TotalUsed: it.TotalUsed
+      }
+    })
+    chartData3.value = {
+      labels: results2.value.map((it: any) => {
+        return it.name
+      }),
+      datasets: [
+        {
+          label: 'Material cost By Year',
+          backgroundColor: '#1E88E5',
+          data: results2.value.map((it: any) => {
+            return it.TotalUsed
+          })
+        }
+      ]
     }
-  })
+  } catch (error) {
+    console.error(error)
+  }
+}
+async function showStockRemainPerMonthForOwner1(date: Date) {
+  try {
+    const res = await StockReceiptService.showStockRemainPerMonthForOwner1(date)
+    // stockReceipts.value = res.data
+    results3.value = res.data
+    console.log(results3.value)
+    results3.value = results3.value.map((it: RemainReportPerMonth) => {
+      return {
+        checkStockDate: it.checkStockDate,
+        name: it.name,
+        remain: it.remain
+      }
+    })
+    chartData4.value = {
+      labels: results3.value.map((it: any) => {
+        return it.name
+      }),
+      datasets: [
+        {
+          label: 'Material cost By Year',
+          backgroundColor: '#1E88E5',
+          data: results3.value.map((it: any) => {
+            return it.remain
+          })
+        }
+      ]
+    }
+  } catch (error) {
+    console.error(error)
+  }
+}
+async function showStockQtyPerMonthForOwner1(date: Date) {
+  try {
+    const res = await StockReceiptService.showStockQtyPerMonthForOwner1(date)
+    // stockReceipts.value = res.data
+    results4.value = res.data
+    console.log(results.value)
+    results4.value = results4.value.map((it: QtyReportPerMonth) => {
+      return {
+        month: it.month,
+        name: it.name,
+        totalQuantity: it.totalQuantity
+      }
+    })
+    chartData5.value = {
+      labels: results4.value.map((it: any) => {
+        return it.name
+      }),
+      datasets: [
+        {
+          label: 'Material cost By Year',
+          backgroundColor: '#1E88E5',
+          data: results4.value.map((it: any) => {
+            return it.totalQuantity
+          })
+        }
+      ]
+    }
+  } catch (error) {
+    console.error(error)
+  }
+}
+async function showStockReportPerDay1(date: Date) {
+  try {
+    const res = await StockReceiptService.showStockReportPerDay1(date)
+    // stockReceipts.value = res.data
+    results5.value = res.data
+    console.log(results.value)
+    results5.value = results5.value.map((it: showStockReceiptPerDay) => {
+      return {
+        receiptDate: it.receiptDate,
+        name: it.name,
+        quantity: it.quantity,
+        price: it.price,
+        total_value: it.total_value
+      }
+    })
+    chartData6.value = {
+      labels: results5.value.map((it: any) => {
+        return it.name
+      }),
+      datasets: [
+        {
+          label: 'Material cost By Year',
+          backgroundColor: '#1E88E5',
+          data: results5.value.map((it: any) => {
+            return it.total_value
+          })
+        }
+      ]
+    }
+  } catch (error) {
+    console.error(error)
+  }
+}
 
-  chartData4.value = {
-    labels: results3.value.map((it: any) => {
-      return it.name
-    }),
-    datasets: [
-      {
-        label: 'Material Used Per Month',
-        backgroundColor: '#1E88E5',
-        data: results3.value.map((it: any) => {
-          return it.remain
-        })
-      }
-    ]
-  }
-}
-async function showStockQtyPerMonth() {
-  showStockExpenseReportPeryearDailog.value = false
-  await StockReceiptService.showStockExpenseReportPerYear1(date)
-  results4.value = StockReceiptStore.stockReceiptsGraph4.map((it: QtyReportPerMonth) => {
-    return {
-      month: it.month,
-      name: it.name,
-      totalQuantity: it.totalQuantity
-    }
-  })
-
-  chartData5.value = {
-    labels: results4.value.map((it: any) => {
-      return it.name
-    }),
-    datasets: [
-      {
-        label: 'Material Used Per Month',
-        backgroundColor: '#1E88E5',
-        data: results4.value.map((it: any) => {
-          return it.totalQuantity
-        })
-      }
-    ]
-  }
-}
-async function showStockReportPerDay() {
-  showStockExpenseReportPeryearDailog.value = false
-  await StockReceiptService.showStockReportPerDay1(date)
-  results5.value = StockReceiptStore.stockReceiptsGraph5.map((it: showStockReceiptPerDay) => {
-    return {
-      receiptDate: it.receiptDate,
-      name: it.name,
-      quantity: it.quantity,
-      price: it.price,
-      total_value: it.total_value
-    }
-  })
-
-  chartData6.value = {
-    labels: results5.value.map((it: any) => {
-      return it.name
-    }),
-    datasets: [
-      {
-        label: 'Material Used Per Month',
-        backgroundColor: '#1E88E5',
-        data: results5.value.map((it: any) => {
-          return it.total_value
-        })
-      }
-    ]
-  }
-}
 const chartOptions = reactive({
   responsive: false,
   maintainAspectRatio: true
 })
 
 onMounted(async () => {
-  await StockExpenseReportPermonth(date)
-  await showStockExpenseReportPerYear()
-  await showStockUsedReportPerMonth()
-  await showStockRemainPerMonth()
-  await showStockQtyPerMonth()
-  await showStockReportPerDay()
+  await showStockExpenseReportPermonthForOwnerB1(date)
+  await showStockExpenseReportPerYear1(date)
+  await showStockUsedReportPerMonthForOwner1(date)
+  await showStockRemainPerMonthForOwner1(date)
+  await showStockQtyPerMonthForOwner1(date)
+  await showStockReportPerDay1(date)
 })
 </script>
 
@@ -342,12 +361,12 @@ onMounted(async () => {
                 style="width: 150px; height: 50px"
                 variant="flat"
                 @click="
-                    StockExpenseReportPermonth(date),
-                    StockReceiptService.showStockUsedReportPerMonthForOwner1(date),
-                    StockReceiptService.showStockRemainPerMonthForOwner1(date),
-                    StockReceiptService.showStockQtyPerMonthForOwner1(date),
-                    StockReceiptService.showStockExpenseReportPerYear1(date),
-                    StockReceiptService.showStockReportPerDay1(date)
+                  showStockExpenseReportPermonthForOwnerB1(date),
+                    showStockExpenseReportPerYear1(date),
+                    showStockUsedReportPerMonthForOwner1(date),
+                    showStockRemainPerMonthForOwner1(date),
+                    showStockQtyPerMonthForOwner1(date),
+                    showStockReportPerDay1(date)
                 "
                 class="ms-10"
                 color="success"
