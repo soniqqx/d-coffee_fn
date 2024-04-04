@@ -20,7 +20,7 @@ const itemsToDisplay = computed(() => {
     return items2.value
   } else if (currentUser !== null && currentUser !== undefined) {
     // If current user is not an admin, show data only for the current user
-    return items2.value.filter(item => item.employeeId === currentUser.id)
+    return items2.value.filter((item) => item.employeeId === currentUser.id)
   }
   return []
 })
@@ -192,10 +192,6 @@ onMounted(() => {
 
 const items2 = ref<any[]>([])
 
-
-
-
-
 async function fetchData() {
   try {
     const response = await axios.get('http://localhost:3000/checktime')
@@ -216,10 +212,13 @@ function formatDate(dateString: string | number | Date) {
 <template>
   <div>
     <div class="text-center">
-      <h1 style="text-align: left"><v-icon icon="mdi mdi-clock" class="mr-2"></v-icon>Work Attendance</h1>
+      <h1 style="text-align: left">
+        <v-icon icon="mdi mdi-clock" class="mr-2"></v-icon>Work Attendance
+      </h1>
     </div>
 
-    <div><v-btn v-if="!isOwner" large color="success" @click="checkIn" class="ma-5">
+    <div>
+      <v-btn v-if="!isOwner" large color="success" @click="checkIn" class="ma-5">
         <v-icon>mdi-login</v-icon>
         Check In
       </v-btn>
@@ -228,30 +227,41 @@ function formatDate(dateString: string | number | Date) {
         <v-icon>mdi-logout</v-icon>
       </v-btn>
     </div>
-    <br>
+    <br />
     <v-row>
       <v-col cols="6">
-        <v-text-field prepend-inner-icon="mdi-magnify" density="compact" label="Search" single-line flat hide-details
-          variant="solo-filled"></v-text-field>
+        <v-text-field
+          prepend-inner-icon="mdi-magnify"
+          density="compact"
+          label="Search"
+          single-line
+          flat
+          hide-details
+          variant="solo-filled"
+        ></v-text-field>
       </v-col>
       <br />
       <br />
-
-
-
     </v-row>
 
-    <v-data-table v-model:page="page" :headers="headers" :items="itemsToDisplay" :items-per-page="itemsPerPage">
+    <v-data-table
+      v-model:page="page"
+      :headers="headers"
+      :items="itemsToDisplay"
+      :items-per-page="itemsPerPage"
+    >
+      <template v-slot:[`item.checkIn`]="{ item }">
+        <span>{{ formatDate(item.checkIn) }}</span>
+      </template>
+      <template v-slot:[`item.checkOut`]="{ item }">
+        <span>{{ item.checkOut !== null ? formatDate(item.checkOut) : '' }}</span>
+      </template>
       <template v-slot:bottom>
         <div class="text-center pt-2">
           <v-pagination v-model="page" :length="pageCount"></v-pagination>
         </div>
       </template>
-
-
     </v-data-table>
-
-
   </div>
 </template>
 
