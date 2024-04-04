@@ -169,7 +169,7 @@ const filteredUsers = computed(() => {
   // }
   const searchLower = search.value.toLowerCase()
 
-  if (isBranch.value !== false || isOwner.value == true) {
+  if (isBranch.value != 1 && isOwner.value !== true) {
     // Filter expenses based on the branchId of the logged-in user
     return formattedExpenses.value.filter(
       (expense) =>
@@ -185,6 +185,23 @@ const filteredUsers = computed(() => {
   }
 })
 
+// const filteredEX = computed(() => {
+//   const searchLower = search.value.toLowerCase()
+//   if (selectedBranchIndex.value !== null) {
+//     // Filter expenses based on the selected branch
+//     return formattedExpenses.value.filter(
+//       (expense) =>
+//         expense.name.toLowerCase().includes(searchLower) &&
+//         expense.branchName && // Make sure branchName is not null or undefined
+//         expense.branchName.id === selectedBranchIndex.value // Assuming branchName contains an object with an id property
+//     )
+//   } else {
+//     // Return all expenses if no branch is selected
+//     return formattedExpenses.value.filter((expense) =>
+//       expense.name.toLowerCase().includes(searchLower)
+//     )
+//   }
+// })
 const isAdmin = computed(() => {
   const currentUser: User | null = userStore.getCurrentUser()
   if (currentUser !== null && currentUser !== undefined) {
@@ -420,7 +437,6 @@ const isBranch = computed(() => {
   </v-tabs>
 
   <v-card-title>
-    <h4>Total Expenses</h4>
     <div>
       <v-data-table
         v-model:page="page"
