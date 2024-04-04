@@ -134,20 +134,18 @@ onMounted(async () => {
     <div class="ml-5">
       <!-- Data -->
       <div class="text-center">
-        <h1 style="text-align: left">Promotion</h1>
+        <h1 style="text-align: left"><v-icon icon="mdi mdi-account" class="mr-2"></v-icon>Promotion</h1>
       </div>
-
-      <div>
+      <v-row>
+          <v-col cols="6">
+            <v-text-field v-model="search" prepend-inner-icon="mdi-magnify" density="compact" label="Search" single-line
+              flat hide-details variant="solo-filled"></v-text-field>
+          </v-col>
+          <v-col cols="6">
         <!-- new employee -->
-        <div>
           <v-dialog v-model="dialog" persistent width="1024">
             <template v-slot:activator="{ props }">
-              <div>
-                <v-btn class="ma-2" style="background-color: rgb(139, 82, 38)" v-bind="props">
-                  <v-icon icon="mdi mdi-account-plus" size="25px" class="mr-2"></v-icon>
-                  <div style="text-align: left">New Promotion</div>
-                </v-btn>
-              </div>
+              <v-btn color="success" v-bind="props" style="font-family: 'Kanit';">New Product</v-btn>
             </template>
             <v-card title="Promotion Detail" class="pt-6" style="text-align: center">
               <v-card-title color="blue"><v-card-text>
@@ -235,7 +233,8 @@ onMounted(async () => {
               </v-card-actions>
             </v-card>
           </v-dialog>
-
+        </v-col>
+        </v-row>
           <v-dialog v-model="dialogDelete" max-width="500px">
             <v-card>
               <v-card-title class="font ma-4 pt-6" style="text-align: center">you want to delete this info?
@@ -251,18 +250,9 @@ onMounted(async () => {
               </v-card-actions>
             </v-card>
           </v-dialog>
-        </div>
 
         <!--title-->
-        <v-card-title class="d-flex align-center pe-2">
-          <v-icon icon="mdi-account"></v-icon> &nbsp; Promotion Info
-          <v-spacer></v-spacer>
-
-          <!-- search -->
-          <v-text-field v-model="search" prepend-inner-icon="mdi-magnify" density="compact" label="Search" single-line
-            flat hide-details variant="solo-filled"></v-text-field>
-        </v-card-title>
-
+        <!-- search -->
         <!-- table -->
         <div>
           <v-data-table v-model:page="page" :headers="headers" :items="filteredPromotion"
@@ -287,7 +277,6 @@ onMounted(async () => {
         </div>
       </div>
     </div>
-  </div>
   <promotion-dialog></promotion-dialog>
 </template>
 
@@ -302,14 +291,7 @@ onMounted(async () => {
   background-color: grey;
 }
 
-.v-btn {
-  width: 235px;
-  height: 90px;
-  color: white;
-  font-family: Verdana, sans-serif;
-}
-
-div {
+* {
   font-family: 'Kanit';
 }
 </style>
