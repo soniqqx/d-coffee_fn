@@ -42,11 +42,21 @@ async function showMonthExp(expense: Expense) {
   return await http.get(`/expenses/showMonthExp/${checkDate.month}/${checkDate.year}`)
 }
 
+async function showYearExp(expense: Expense) {
+  const checkDate: checkDate = {
+    year: ''
+  }
+
+  checkDate.year = extractDayAndMonth(expense.createDate).year
+  return await http.get(`/expenses/showYearExp/${checkDate.year}`)
+}
+
 export default {
   addExpense,
   updateExpense,
   delExpense,
   getExpense,
   getExpenses,
-  showMonthExp
+  showMonthExp,
+  showYearExp
 }

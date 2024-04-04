@@ -84,11 +84,8 @@ export const usePromotionStore = defineStore('promotion', () => {
     const hasMember = recieptStore.receipt.member
 
     if (startDate <= currentDate && currentDate <= endDate) {
-      if (promotion.minQty < recieptStore.receipt.qty) {
-        return false
-      }
       // กรณีอยู่ระหว่างช่วง promotion
-      else if (promotion.member && hasMember) {
+      if (promotion.member && hasMember) {
         // ถ้า promotion กำหนดให้มี member และ receipt มี member
         return true
       } else if (!promotion.member) {

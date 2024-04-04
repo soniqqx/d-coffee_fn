@@ -108,7 +108,7 @@ const pageCount = computed(() => {
   <div>
     <v-row>
       <v-col cols="12" sm="12">
-        <h style="font-size: 50px">Member</h>
+        <h style="font-size: 50px"><v-icon icon="mdi-account" class="mr-5"></v-icon>Member</h>
       </v-col>
       <v-col cols="12" sm="6">
         <v-text-field
@@ -126,7 +126,7 @@ const pageCount = computed(() => {
       <v-col cols="12" sm="6">
         <v-dialog v-model="dialog" persistent width="600">
           <template v-slot:activator="{ props }">
-            <v-btn color="success" v-bind="props"> New Member </v-btn>
+            <v-btn color="success" v-bind="props">New Member</v-btn>
           </template>
           <v-card>
             <v-card-title>
