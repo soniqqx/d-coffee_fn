@@ -8,9 +8,21 @@ const userStore = useAuthStore()
 const isAdmin = computed(() => {
   const currentUser: User | null = userStore.getCurrentUser()
   if (currentUser !== null && currentUser !== undefined) {
-    return currentUser.roles.some((role) => role.name === 'Manager')
+    return currentUser.roles.some((role) => role.name === 'Manager' || role.name === 'Owner')
   }
   return false
+})
+
+const itemsToDisplay = computed(() => {
+  const currentUser = userStore.getCurrentUser()
+  if (isAdmin.value) {
+    // If current user is an admin, show data for all users
+    return items2.value
+  } else if (currentUser !== null && currentUser !== undefined) {
+    // If current user is not an admin, show data only for the current user
+    return items2.value.filter(item => item.employeeId === currentUser.id)
+  }
+  return []
 })
 
 const isOwner = computed(() => {
@@ -206,6 +218,16 @@ function formatDate(dateString: string | number | Date) {
     <div class="text-center">
       <h1 style="text-align: left"><v-icon icon="mdi mdi-clock" class="mr-2"></v-icon>Work Attendance</h1>
     </div>
+
+    <div><v-btn v-if="!isOwner" large color="success" @click="checkIn" class="ma-5">
+        <v-icon>mdi-login</v-icon>
+        Check In
+      </v-btn>
+      <v-btn v-if="!isOwner" large color="error" @click="checkOut" class="ml-6">
+        Check Out
+        <v-icon>mdi-logout</v-icon>
+      </v-btn>
+    </div>
     <br>
     <v-row>
       <v-col cols="6">
@@ -216,17 +238,10 @@ function formatDate(dateString: string | number | Date) {
       <br />
 
 
-      <v-btn v-if="!isOwner" large color="success" @click="checkIn" class="ma-5">
-        <v-icon>mdi-login</v-icon>
-        Check In
-      </v-btn>
-      <v-btn v-if="!isOwner" large color="error" @click="checkOut" class="ml-6">
-        Check Out
-        <v-icon>mdi-logout</v-icon>
-      </v-btn>
+
     </v-row>
 
-    <v-data-table v-model:page="page" :headers="headers" :items="items2" :items-per-page="itemsPerPage">
+    <v-data-table v-model:page="page" :headers="headers" :items="itemsToDisplay" :items-per-page="itemsPerPage">
       <template v-slot:bottom>
         <div class="text-center pt-2">
           <v-pagination v-model="page" :length="pageCount"></v-pagination>
