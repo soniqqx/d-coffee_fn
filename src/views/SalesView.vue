@@ -231,7 +231,7 @@ onMounted(async () => {
         label="Year"
         variant="outlined"
         v-model="year"
-        :items="['2024', '2025']"
+        :items="['2023','2024', '2025']"
       ></v-combobox>
     </v-col>
     <v-col cols="1">
@@ -257,7 +257,7 @@ onMounted(async () => {
         label="Year"
         variant="outlined"
         v-model="year1"
-        :items="['2024', '2025']"
+        :items="['2023','2024', '2025']"
       ></v-combobox>
     </v-col>
     <v-col cols="1">

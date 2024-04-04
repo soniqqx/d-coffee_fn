@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { useReceiptStore } from '@/stores/receipt'
-
+import { useSavePDFStore} from '@/stores/savepdf'
 const receiptStore = useReceiptStore()
+const savePDFStore = useSavePDFStore()
 const formatDate = (dateString: any): string => {
   if (!dateString) return ''
 
@@ -20,6 +21,7 @@ function closeDialog() {
   receiptStore.receiptPaperDialog = false
   receiptStore.clear()
 }
+
 </script>
 
 <template>
@@ -61,9 +63,9 @@ function closeDialog() {
             </v-col>
             <v-col cols="6">Total Qty :</v-col><v-col cols="6">{{ receiptStore.receipt?.qty + ' unit' }}</v-col>
             <v-col cols="6">Total :</v-col><v-col cols="6">{{ receiptStore.receipt?.total + ' ฿' }}</v-col>
-            <v-col cols="6">MemberDiscount :</v-col><v-col cols="6">{{ '- ' + receiptStore.receipt?.memberDiscount + ' ฿'
+            <v-col cols="6">MemberDiscount :</v-col><v-col cols="6">{{ '- ' + receiptStore.receipt?.memberDiscount + '฿'
               }}</v-col>
-              <v-col cols="6">PromotionDiscount :</v-col><v-col cols="6">{{ '- ' + receiptStore.receipt?.promotionDiscount + ' ฿'
+            <v-col cols="6">PromotionDiscount :</v-col><v-col cols="6">{{ '- ' + receiptStore.receipt?.promotionDiscount+ ' ฿'
               }}</v-col>
             <v-col cols="6">TotalNet :</v-col><v-col cols="6">{{ receiptStore.receipt?.totalNet + ' ฿' }}</v-col>
             <v-col cols="6">Cash :</v-col><v-col cols="6">{{ receiptStore.receipt?.receivedAmount + ' ฿' }}</v-col>
@@ -78,6 +80,7 @@ function closeDialog() {
         <v-btn color="white-darken-1" variant="text" @click="closeDialog()" style="background-color: #c9c9cc">
           Close
         </v-btn>
+        <v-btn color="primary" @click="savePDFStore.saveRecriptAsPDF()">Save as PDF</v-btn>
       </v-card-actions>
     </v-card>
   </v-dialog>
