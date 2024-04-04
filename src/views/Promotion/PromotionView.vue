@@ -138,7 +138,8 @@ onMounted(async () => {
     <div class="ml-5">
       <!-- Data -->
       <div class="text-center">
-        <h1 style="text-align: left"><v-icon icon="mdi mdi-account" class="mr-2"></v-icon>Promotion</h1>
+        <h1 style="text-align: left; font-size: 50px;"><v-icon icon="mdi mdi-account" class="mr-2"></v-icon>Promotion
+        </h1>
       </div>
       <v-row>
         <v-col cols="6">
@@ -212,7 +213,7 @@ onMounted(async () => {
 
                         <v-col>
                           <v-checkbox v-model="PromotionStore.editedPromotion.member" color="success" label="member"
-                             hide-details></v-checkbox>
+                            hide-details></v-checkbox>
                         </v-col>
 
                         <v-col cols="12" sm="12" md="6">
