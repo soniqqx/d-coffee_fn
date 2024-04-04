@@ -21,4 +21,4 @@ function InsertStock(stock: Stock) {
   return http.post('/stocks/insert-stock', stock)
 }
 
-export default { addStock, updateStock, delStock, getStock, getStocks, InsertStock}
+export default { addStock, updateStock, delStock, getStock, getStocks, InsertStock }

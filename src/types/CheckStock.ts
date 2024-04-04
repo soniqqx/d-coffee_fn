@@ -7,7 +7,7 @@ type CheckStock = {
   checkStockAmount: number
   employeeId: number
   employeeName: string
-  employee?: User
+  employee: User
   checkStockItems?: CheckStockItem[]
 }
 

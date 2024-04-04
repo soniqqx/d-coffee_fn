@@ -310,7 +310,7 @@ onMounted(async () => {
       <v-tab style="color: black" :to="{ name: 'report-stock' }">Report</v-tab>
     </div>
   </v-tabs>
-  <h1 style="text-align: left" class="ml-5"><v-icon icon="mdi-finance"></v-icon>Graph </h1>
+  <h1 style="text-align: left" class="ml-5"><v-icon icon="mdi-finance"></v-icon>Graph</h1>
   <h1 style="text-align: center">Graph Branch1</h1>
   <br />
 

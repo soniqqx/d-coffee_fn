@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useMemberStore } from '@/stores/member'
-import { usePromotionStore } from '@/stores/promotion';
+import { usePromotionStore } from '@/stores/promotion'
 import { useReceiptStore } from '@/stores/receipt'
 import { ref } from 'vue'
 
@@ -13,14 +13,14 @@ const dialogUseMemberPoint = ref(false)
 
 const required = (v: string | boolean | number) => {
   if (typeof v === 'string') {
-    return /^\d+$/.test(v) || 'Field must be a non-negative integer';
+    return /^\d+$/.test(v) || 'Field must be a non-negative integer'
   } else if (typeof v === 'boolean') {
-    return v === true || 'Field is required';
+    return v === true || 'Field is required'
   } else if (typeof v === 'number') {
-    return v >= 0 || 'Value must be greater than or equal to 0';
+    return v >= 0 || 'Value must be greater than or equal to 0'
   }
-  return true;
-};
+  return true
+}
 
 function closeUseMemberPoint() {
   dialogUseMemberPoint.value = false
@@ -28,9 +28,9 @@ function closeUseMemberPoint() {
 
 async function useMemberPointConfirm(value: string) {
   const point = parseFloat(value)
-  console.log(memberStore.editedMember.point);
+  console.log(memberStore.editedMember.point)
   if (point > memberStore.editedMember.point) {
-    alert("Point is not enough")
+    alert('Point is not enough')
     dialogUseMemberPoint.value = false
   } else {
     memberStore.editedMember.point -= point
@@ -45,7 +45,7 @@ const updatePointDiscount = (value: string) => {
 }
 
 function openPromotionDialog() {
-  promotionStore.promotionDialog = true;
+  promotionStore.promotionDialog = true
 }
 </script>
 
@@ -62,30 +62,57 @@ function openPromotionDialog() {
       <v-col cols="6" class="mb-3">{{ '- ' + receiptStore.receipt?.memberDiscount + ' ฿' }}</v-col>
 
       <v-col cols="6" class="mb-3">Promotion Discount :</v-col>
-      <v-col cols="6" class="mb-3">{{ '- ' + receiptStore.receipt?.promotionDiscount + ' ฿' }}</v-col>
+      <v-col cols="6" class="mb-3">{{
+        '- ' + receiptStore.receipt?.promotionDiscount + ' ฿'
+      }}</v-col>
 
       <v-col cols="6" class="mb-5">Total Net :</v-col>
       <v-col cols="6" class="mb-5">{{ receiptStore.receipt?.totalNet + ' ฿' }}</v-col>
       <v-col cols="6" class="mb-2">
-        <v-btn :disabled="receiptStore.receipt.memberId == 0" rounded="xl" color="green"
-          @click="dialogUseMemberPoint = true">Use Member
-          Point</v-btn>
+        <v-btn
+          :disabled="receiptStore.receipt.memberId == 0"
+          rounded="xl"
+          color="green"
+          @click="dialogUseMemberPoint = true"
+          >Use Member Point</v-btn
+        >
       </v-col>
-      <v-col cols="6" class="mb-2"><v-btn rounded="xl" color="green" @click="openPromotionDialog">Use
-          Promotion</v-btn></v-col>
+      <v-col cols="6" class="mb-2"
+        ><v-btn rounded="xl" color="green" @click="openPromotionDialog">Use Promotion</v-btn></v-col
+      >
     </v-row>
   </v-container>
   <v-dialog v-model="dialogUseMemberPoint" max-width="300px">
     <v-card>
-      <v-card-title class="font ma-4" style="text-align: center">Use Point
-      </v-card-title>
-      <v-text-field v-model="point" :rules="[required]" clearable label="Point" variant="outlined" class="mr-7 ml-7"
-        type="number"></v-text-field>
+      <v-card-title class="font ma-4" style="text-align: center">Use Point </v-card-title>
+      <v-text-field
+        v-model="point"
+        :rules="[required]"
+        clearable
+        label="Point"
+        variant="outlined"
+        class="mr-7 ml-7"
+        type="number"
+      ></v-text-field>
       <v-card-actions>
-        <v-btn color="red" variant="flat" style="width: 100px; height: 40px" class="ml-5 mr-9 mb-5" rounded="xl"
-          @click="closeUseMemberPoint">Cancel</v-btn>
-        <v-btn color="success" variant="flat" style="width: 100px; height: 40px" rounded="xl" class="mb-5"
-          @click="useMemberPointConfirm(point)">OK</v-btn>
+        <v-btn
+          color="red"
+          variant="flat"
+          style="width: 100px; height: 40px"
+          class="ml-5 mr-9 mb-5"
+          rounded="xl"
+          @click="closeUseMemberPoint"
+          >Cancel</v-btn
+        >
+        <v-btn
+          color="success"
+          variant="flat"
+          style="width: 100px; height: 40px"
+          rounded="xl"
+          class="mb-5"
+          @click="useMemberPointConfirm(point)"
+          >OK</v-btn
+        >
         <v-spacer></v-spacer>
       </v-card-actions>
     </v-card>

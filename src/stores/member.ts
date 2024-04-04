@@ -101,14 +101,14 @@ export const useMemberStore = defineStore('member', () => {
 
   async function updateMemberPoint(id: number, newPoint: number) {
     try {
-      loadingStore.doLoad();
+      loadingStore.doLoad()
       const member = editedMember.value
-      member.point = newPoint;
-      await saveMember();
-      loadingStore.finish();
+      member.point = newPoint
+      await saveMember()
+      loadingStore.finish()
     } catch (e: any) {
-      loadingStore.finish();
-      messageStore.showMessage(e.message);
+      loadingStore.finish()
+      messageStore.showMessage(e.message)
     }
   }
 

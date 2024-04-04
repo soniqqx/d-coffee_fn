@@ -3,8 +3,8 @@ import { computed, nextTick, onMounted, ref } from 'vue'
 import { useStockStore } from '@/stores/stock'
 import type { Stock } from '@/types/Stock'
 import type { VForm } from 'vuetify/components'
-import { useAuthStore } from '@/stores/auth';
-import type { User } from '@/types/User';
+import { useAuthStore } from '@/stores/auth'
+import type { User } from '@/types/User'
 
 const search = ref<string>('')
 const page = ref(1)
@@ -21,34 +21,32 @@ const AlmostOutofStockCount = computed(() =>
 const OutofStockCount = computed(() => filteredStock.value.filter((stock) => stock.quantity == 0))
 const refForm = ref<VForm | null>(null)
 const pageCount = computed(() => {
-  return Math.ceil(stockStore.stocks.length / itemsPerPage.value)
+  return Math.ceil(filteredStock.value.length / itemsPerPage.value)
 })
 const pageCount1 = computed(() => {
   return Math.ceil(
-    filteredStock.value.filter((stock) => stock.quantity > 0 && stock.quantity <= 10).length /itemsPerPage.value
+    filteredStock.value.filter((stock) => stock.quantity > 0 && stock.quantity <= 10).length /
+    itemsPerPage.value
   )
 })
 const pageCount2 = computed(() => {
   return Math.ceil(
     filteredStock.value.filter((stock) => stock.quantity == 0).length / itemsPerPage.value
   )
-
 })
 const filteredStock = computed(() => {
-  const currentUser = authStore.getCurrentUser();
+  const currentUser = authStore.getCurrentUser()
   const currentUserRole: User | null = authStore.getCurrentUser()
-  const userId = currentUser ? currentUser.branch.id : null;
+  const userId = currentUser ? currentUser.branch.id : null
 
   return stockStore.stocks.filter((stock) => {
-    const nameMatch = stock.name.toUpperCase().includes(search.value.toUpperCase());
-    const branchMatch = stock.branch?.id === userId;
+    const nameMatch = stock.name.toUpperCase().includes(search.value.toUpperCase())
+    const branchMatch = stock.branch?.id === userId
 
-    if (currentUserRole!.roles.some((role) => role.name === 'Owner'))
-      return nameMatch;
-    else
-      return nameMatch && branchMatch
-  });
-});
+    if (currentUserRole!.roles.some((role) => role.name === 'Owner')) return nameMatch
+    else return nameMatch && branchMatch
+  })
+})
 
 const headers = [
   {
@@ -288,8 +286,8 @@ onMounted(() => {
   color: white;
   font-family: 'Kanit';
 }
-*{
 
+* {
   font-family: 'Kanit';
 }
 

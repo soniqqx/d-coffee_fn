@@ -244,7 +244,7 @@ onMounted(() => {
     :items-per-page="itemsPerPage"
   ></v-data-table>
   <label style="font-size: large" class="ml-4">ShowAVG</label>
-  <br>
+  <br />
   <v-data-table
     v-model:page="page"
     :headers="headersShowAVG"
@@ -260,7 +260,7 @@ onMounted(() => {
   color: white;
   font-family: 'Kanit';
 }
-*{
+* {
   font-family: 'Kanit';
 }
 .left-half {

@@ -98,7 +98,6 @@ const chartData6 = ref({
 })
 
 async function showStockExpenseReportPermonthForOwnerB3(date: Date) {
-    
   try {
     const res = await StockReceiptService.showStockExpenseReportPermonthForOwnerB3(date)
     // stockReceipts.value = res.data
@@ -117,7 +116,7 @@ async function showStockExpenseReportPermonthForOwnerB3(date: Date) {
       }),
       datasets: [
         {
-            label: 'Name Material',
+          label: 'Name Material',
           backgroundColor: '#f87979',
           data: results.value.map((it: any) => {
             return it.total
@@ -130,7 +129,6 @@ async function showStockExpenseReportPermonthForOwnerB3(date: Date) {
   }
 }
 async function showStockExpenseReportPerYear3(date: Date) {
-    
   try {
     const res = await StockReceiptService.showStockExpenseReportPerYear3(date)
     // stockReceipts.value = res.data
@@ -148,7 +146,7 @@ async function showStockExpenseReportPerYear3(date: Date) {
       }),
       datasets: [
         {
-            label: 'Month',
+          label: 'Month',
           backgroundColor: '#00ACC1',
           data: results1.value.map((it: any) => {
             return it.total
@@ -161,7 +159,6 @@ async function showStockExpenseReportPerYear3(date: Date) {
   }
 }
 async function showStockUsedReportPerMonthForOwner3(date: Date) {
-    
   try {
     const res = await StockReceiptService.showStockUsedReportPerMonthForOwner3(date)
     // stockReceipts.value = res.data
@@ -180,7 +177,7 @@ async function showStockUsedReportPerMonthForOwner3(date: Date) {
       }),
       datasets: [
         {
-            label: 'Name Material',
+          label: 'Name Material',
           backgroundColor: '#EF5350',
           data: results2.value.map((it: any) => {
             return it.TotalUsed
@@ -193,7 +190,6 @@ async function showStockUsedReportPerMonthForOwner3(date: Date) {
   }
 }
 async function showStockRemainPerMonthForOwner3(date: Date) {
-    
   try {
     const res = await StockReceiptService.showStockRemainPerMonthForOwner3(date)
     // stockReceipts.value = res.data
@@ -212,7 +208,7 @@ async function showStockRemainPerMonthForOwner3(date: Date) {
       }),
       datasets: [
         {
-            label: 'Name Material',
+          label: 'Name Material',
           backgroundColor: '#283593',
           data: results3.value.map((it: any) => {
             return it.remain
@@ -225,7 +221,6 @@ async function showStockRemainPerMonthForOwner3(date: Date) {
   }
 }
 async function showStockQtyPerMonthForOwner3(date: Date) {
-   
   try {
     const res = await StockReceiptService.showStockQtyPerMonthForOwner3(date)
     // stockReceipts.value = res.data
@@ -244,7 +239,7 @@ async function showStockQtyPerMonthForOwner3(date: Date) {
       }),
       datasets: [
         {
-            label: 'Name Material',
+          label: 'Name Material',
           backgroundColor: '#7B1FA2',
           data: results4.value.map((it: any) => {
             return it.totalQuantity
@@ -257,7 +252,6 @@ async function showStockQtyPerMonthForOwner3(date: Date) {
   }
 }
 async function showStockReportPerDay3(date: Date) {
-    
   try {
     const res = await StockReceiptService.showStockReportPerDay3(date)
     // stockReceipts.value = res.data
@@ -278,7 +272,7 @@ async function showStockReportPerDay3(date: Date) {
       }),
       datasets: [
         {
-            label: 'Name Material',
+          label: 'Name Material',
           backgroundColor: '#B388FF',
           data: results5.value.map((it: any) => {
             return it.total_value
@@ -295,8 +289,8 @@ const chartOptions = reactive({
   responsive: false,
   maintainAspectRatio: true
 })
-function closeDialog(){
-    showStockExpenseReportPermonthDailog.value=false
+function closeDialog() {
+  showStockExpenseReportPermonthDailog.value = false
 }
 onMounted(async () => {
   await showStockExpenseReportPermonthForOwnerB3(date)
@@ -378,9 +372,9 @@ onMounted(async () => {
         </v-dialog>
       </v-btn>
     </v-col>
-    </v-row>
-    <v-col cols="9"></v-col>
-    <v-row>
+  </v-row>
+  <v-col cols="9"></v-col>
+  <v-row>
     <v-col cols="4">
       <v-card elevation="10" rounded class="pa-5">
         <h1 style="text-align: center">Material Cost Per Month</h1>

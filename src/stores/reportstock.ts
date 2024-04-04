@@ -16,6 +16,6 @@ export const useReportStockStore = defineStore('report-check-stock', () => {
     stockReceiptItems,
     stockReceiptsDa,
     stockReceiptsData,
-    stockReceipts,
+    stockReceipts
   }
 })

@@ -3,11 +3,11 @@ import { type SalaryReport } from '@/types/SalaryReport'
 import salary from './salary'
 
 function getSalaryReportperMonth(sale: SalaryReport) {
-    return http.post(`/salary-report/reportSalaryPerMonth`, { year: sale.year })
+  return http.post(`/salary-report/reportSalaryPerMonth`, { year: sale.year })
 }
 
 function getRoleName(idemp: number) {
-    return http.post(`/salary-report/getRoleName`, { employee_Id: idemp })
+  return http.post(`/salary-report/getRoleName`, { employee_Id: idemp })
 }
 
 // function getSalaryByEmp(id: number) {

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useAuthStore } from '@/stores/auth'
 import { useStockStore } from '@/stores/stock'
 import { useStockReceiptStore } from '@/stores/stockreceipt'
 import type { Stock } from '@/types/Stock'
@@ -9,6 +10,7 @@ import type { VForm } from 'vuetify/components'
 
 const stockStore = useStockStore()
 const OrderReceiptStore = useStockReceiptStore()
+const authStore = useAuthStore()
 const headers = [
   {
     title: 'ID',
@@ -56,14 +58,25 @@ const loading = ref(false)
 const divStockReceiptItems = ref<HTMLElement | null>(null)
 const dialogShowOrderReceiptItems = ref(false)
 const filteredOrderStock = computed(() => {
-  const searchValue = search.value
-  return OrderReceiptStore.stockReceiptsData.filter((orderReceipt) => {
-    const formattedDate = formatDate(orderReceipt.receiptDate)
-    return formattedDate.includes(searchValue)
-  })
-})
+  const searchValue = search.value;
+  const currentUser = authStore.getCurrentUser();
+  const branchId = currentUser?.branch.id;
 
-function onSubmit() {}
+  return OrderReceiptStore.stockReceiptsData.filter((orderReceipt) => {
+    const formattedDate = formatDate(orderReceipt.receiptDate);
+    const isOwner = currentUser?.roles.some((role) => role.name === 'Owner');
+
+    if (isOwner) {
+      return formattedDate.includes(searchValue);
+    } else {
+      const employeeBranchId = orderReceipt.employee?.branch?.id;
+      const branchMatch = employeeBranchId === branchId;
+      return formattedDate.includes(searchValue) && branchMatch;
+    }
+  });
+});
+
+function onSubmit() { }
 
 function closeDialog() {
   dialog.value = false
@@ -132,30 +145,13 @@ onMounted(async () => {
   </div>
   <v-card-title class="d-flex align-center pe-2">
     <v-spacer></v-spacer>
-    <v-btn
-      style="background-color: saddlebrown; width: 200px; height: 45px"
-      class="mr-4"
-      @click="dialog = true"
-    >
+    <v-btn style="background-color: saddlebrown; width: 200px; height: 45px" class="mr-4" @click="dialog = true">
       New Stock Receipt
     </v-btn>
-    <v-text-field
-      v-model="search"
-      prepend-inner-icon="mdi-magnify"
-      density="compact"
-      label="Search"
-      single-line
-      flat
-      hide-details
-      variant="solo-filled"
-    ></v-text-field>
+    <v-text-field v-model="search" prepend-inner-icon="mdi-magnify" density="compact" label="Search" single-line flat
+      hide-details variant="solo-filled"></v-text-field>
   </v-card-title>
-  <v-data-table
-    v-model:page="page"
-    :headers="headers"
-    :items="filteredOrderStock"
-    :items-per-page="itemsPerPage"
-  >
+  <v-data-table v-model:page="page" :headers="headers" :items="filteredOrderStock" :items-per-page="itemsPerPage">
     <template v-slot:bottom>
       <div class="text-center pt-2">
         <v-pagination v-model="page" :length="pageCount"></v-pagination>
@@ -191,11 +187,8 @@ onMounted(async () => {
                     </tr>
                   </thead>
                   <tbody>
-                    <tr
-                      v-for="(item, index) of OrderReceiptStore.editedStockReceipt
-                        .stockReceiptItems!"
-                      :key="item.id"
-                    >
+                    <tr v-for="(item, index) of OrderReceiptStore.editedStockReceipt
+    .stockReceiptItems!" :key="item.id">
                       <td>{{ index + 1 }}</td>
                       <td>{{ item.name }}</td>
                       <td>{{ item.quantity }}</td>
@@ -217,12 +210,7 @@ onMounted(async () => {
           </div>
           <v-card-actions>
             <v-spacer></v-spacer>
-            <v-btn
-              color="red"
-              variant="flat"
-              style="width: 150px; height: 45px"
-              @click="closeDialog"
-            >
+            <v-btn color="red" variant="flat" style="width: 150px; height: 45px" @click="closeDialog">
               Close
             </v-btn>
           </v-card-actions>
@@ -231,69 +219,37 @@ onMounted(async () => {
     </template>
     <template v-slot:[`item.actions`]="{ item }">
       <v-icon size="small" class="me-2" @click="showOrderReceiptDialog(item)">
-        mdi-receipt-text</v-icon
-      >
+        mdi-receipt-text</v-icon>
     </template>
   </v-data-table>
 
   <v-dialog v-model="dialog" persistent width="1440" height="800">
     <v-card>
-      <v-form
-        fast-fail
-        ref="refForm"
-        v-model="form"
-        @submit.prevent="onSubmit"
-        class="ml-5 mr-5 mt-5"
-      >
+      <v-form fast-fail ref="refForm" v-model="form" @submit.prevent="onSubmit" class="ml-5 mr-5 mt-5">
         <v-container>
           <v-row>
             <v-col cols="12" sm="12" md="4">
-              <v-select
-                v-model="OrderReceiptStore.editedStockReceiptItem.stock"
-                label="Please Select Stock"
-                :items="stockStore.stocks"
-                item-title="name"
-                return-object
-              >
+              <v-select v-model="OrderReceiptStore.editedStockReceiptItem.stock" label="Please Select Stock"
+                :items="stockStore.stocks" item-title="name" return-object>
               </v-select>
             </v-col>
             <v-col cols="12" sm="12" md="4">
-              <v-text-field
-                type="number"
-                v-model.number="OrderReceiptStore.editedStockReceiptItem.quantity"
-                :readonly="loading"
-                :rules="[(v) => v >= 0]"
-                class="mb-2"
-                clearable
-                label="QTY"
-                placeholder="Enter your QTY"
-              ></v-text-field>
+              <v-text-field type="number" v-model.number="OrderReceiptStore.editedStockReceiptItem.quantity"
+                :readonly="loading" :rules="[(v) => v >= 0]" class="mb-2" clearable label="QTY"
+                placeholder="Enter your QTY"></v-text-field>
             </v-col>
             <v-col cols="12" sm="12" md="4">
-              <v-text-field
-                type="number"
-                v-model.number="OrderReceiptStore.editedStockReceiptItem.price"
-                :readonly="loading"
-                :rules="[(v) => v >= 0]"
-                class="mb-2"
-                clearable
-                label="Price"
-                placeholder="Enter your Price"
-              ></v-text-field>
+              <v-text-field type="number" v-model.number="OrderReceiptStore.editedStockReceiptItem.price"
+                :readonly="loading" :rules="[(v) => v >= 0]" class="mb-2" clearable label="Price"
+                placeholder="Enter your Price"></v-text-field>
             </v-col>
           </v-row>
         </v-container>
         <v-card-actions aria-label="right" class="ml-5">
-          <v-btn
-            style="background-color: green; width: 150px; height: 45px"
-            @click="addReceiptItems(OrderReceiptStore.editedStockReceiptItem.stock!)"
-            >ADD</v-btn
-          >
-          <v-btn
-            style="background-color: red; width: 150px; height: 45px"
-            @click="OrderReceiptStore.clearStockReceiptItems()"
-            >Cancel</v-btn
-          >
+          <v-btn style="background-color: green; width: 150px; height: 45px"
+            @click="addReceiptItems(OrderReceiptStore.editedStockReceiptItem.stock!)">ADD</v-btn>
+          <v-btn style="background-color: red; width: 150px; height: 45px"
+            @click="OrderReceiptStore.clearStockReceiptItems()">Cancel</v-btn>
         </v-card-actions>
       </v-form>
       <div ref="divStockReceiptItems" style="height: 400; overflow: auto">
@@ -318,15 +274,10 @@ onMounted(async () => {
                   <td>{{ item.price.toFixed(2) }}</td>
                   <td>{{ (item.price * item.quantity).toFixed(2) }}</td>
                   <td>
-                    <v-icon
-                      size="small"
-                      @click="
-                        () => {
-                          OrderReceiptStore.removeStockReceiptItem(item)
-                        }
-                      "
-                      >mdi-delete</v-icon
-                    >
+                    <v-icon size="small" @click="() => {
+    OrderReceiptStore.removeStockReceiptItem(item)
+  }
+    ">mdi-delete</v-icon>
                   </td>
                 </tr>
               </tbody>
@@ -353,15 +304,18 @@ onMounted(async () => {
   width: 235px;
   height: 90px;
   color: white;
-  font-family:  'Kanit';
-}
-*{
   font-family: 'Kanit';
 }
+
+* {
+  font-family: 'Kanit';
+}
+
 .left-half {
   height: 100%;
   background-color: #f0f0f0;
 }
+
 .right-half {
   height: 100%;
   background-color: grey;

@@ -2,8 +2,8 @@
 import { useReceiptStore } from '@/stores/receipt'
 import { computed, onMounted, ref } from 'vue'
 import ReceiptPaperHistory from './ReceiptPaperHistory.vue'
-import { useMemberStore } from '@/stores/member';
-import type { Member } from '@/types/Member';
+import { useMemberStore } from '@/stores/member'
+import type { Member } from '@/types/Member'
 
 const receiptStore = useReceiptStore()
 const memberStore = useMemberStore()
@@ -28,13 +28,13 @@ const showReceiptPaper = (receiptId: number) => {
   receiptStore.getOrder(receiptId)
 }
 
-const search = ref<{ query: string, memberTel: string }>({ query: '', memberTel: '' })
+const search = ref<{ query: string; memberTel: string }>({ query: '', memberTel: '' })
 
 const filteredOrders = computed(() => {
   const query = search.value.query.toLowerCase() // Convert search query to lowercase
   const memberTelQuery = search.value.memberTel.toLowerCase() // Convert member telephone query to lowercase
 
-  return receiptStore.Orders.filter(order => {
+  return receiptStore.Orders.filter((order) => {
     const orderIdMatch = order.userId.toString().includes(query)
     const memberTelMatch = order.member?.tel.toLowerCase().includes(memberTelQuery)
 
@@ -49,8 +49,7 @@ onMounted(async () => {
 </script>
 <template>
   <v-parallax height="auto" overflow-y="hidden">
-    <h1><v-icon icon="mdi mdi-book-clock" class="mr-5"></v-icon>
-      Backdated Receipt</h1>
+    <h1><v-icon icon="mdi mdi-book-clock" class="mr-5"></v-icon> Backdated Receipt</h1>
     <v-card>
       <!-- <v-col cols="12" sm="6">
         <v-text-field v-model="search.query" prepend-inner-icon="mdi-magnify" density="compact" label="Search"
@@ -83,7 +82,9 @@ onMounted(async () => {
                 <td class="text-center">{{ item.total }}</td>
                 <td class="text-center">{{ item.paymentType }}</td>
                 <td class="text-center">
-                  <v-icon size="small" class="me-2" @click="showReceiptPaper(item.id)">mdi-eye</v-icon>
+                  <v-icon size="small" class="me-2" @click="showReceiptPaper(item.id)"
+                    >mdi-eye</v-icon
+                  >
                 </td>
               </tr>
             </tbody>

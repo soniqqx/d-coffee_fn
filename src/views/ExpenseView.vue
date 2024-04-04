@@ -58,7 +58,7 @@ const form = ref(false)
 const dialogDelete = ref(false)
 const dialogView = ref(false)
 
-function onSubmit() { }
+function onSubmit() {}
 
 function closeDelete() {
   dialogDelete.value = false
@@ -142,26 +142,46 @@ const filteredUsers = computed(() => {
             <div style="text-align: center; color: aliceblue">Add Expense</div>
           </v-btn>
         </template>
-        <v-card title="Expense" class="pt-6" style="text-align: center"><v-card-text>
+        <v-card title="Expense" class="pt-6" style="text-align: center"
+          ><v-card-text>
             <v-form ref="refForm" v-model="form" @submit.prevent="onSubmit">
               <v-container>
                 <v-row justify="center">
                   <v-col cols="12" sm="12">
-                    <v-text-field v-model="expensesStore.editedExpense.name" :readonly="loading"
-                      :rules="[(v) => !!v || 'required']" class="mb-2" clearable label=" Username"
-                      variant="outlined"></v-text-field>
+                    <v-text-field
+                      v-model="expensesStore.editedExpense.name"
+                      :readonly="loading"
+                      :rules="[(v) => !!v || 'required']"
+                      class="mb-2"
+                      clearable
+                      label=" Username"
+                      variant="outlined"
+                    ></v-text-field>
                   </v-col>
 
                   <v-col cols="12" sm="12">
-                    <v-combobox v-model="expensesStore.editedExpense.branchName" :items="branchStore.branchs"
-                      :readonly="loading" item-title="name" item-value="id" class="mb-2" label="Select Branch"
-                      variant="outlined" :return-object="true"></v-combobox>
+                    <v-combobox
+                      v-model="expensesStore.editedExpense.branchName"
+                      :items="branchStore.branchs"
+                      :readonly="loading"
+                      item-title="name"
+                      item-value="id"
+                      class="mb-2"
+                      label="Select Branch"
+                      variant="outlined"
+                      :return-object="true"
+                    ></v-combobox>
                   </v-col>
 
                   <v-col cols="12" sm="6">
-                    <v-combobox v-model="expensesStore.editedExpense.billType" class="mb-2"
-                      :items="['Water', 'Electricity', 'Others']" label="Select Type" variant="outlined"
-                      :return-object="true"></v-combobox>
+                    <v-combobox
+                      v-model="expensesStore.editedExpense.billType"
+                      class="mb-2"
+                      :items="['Water', 'Electricity', 'Others']"
+                      label="Select Type"
+                      variant="outlined"
+                      :return-object="true"
+                    ></v-combobox>
                   </v-col>
                   <!-- <v-col cols="12" sm="6">
                     <v-text-field
@@ -173,39 +193,88 @@ const filteredUsers = computed(() => {
                   </v-col> -->
 
                   <v-col cols="12" sm="6">
-                    <v-text-field v-model="expensesStore.editedExpense.totalAmount" :readonly="loading" class="mb-2"
-                      clearable label="Total Amount" variant="outlined"></v-text-field>
+                    <v-text-field
+                      v-model="expensesStore.editedExpense.totalAmount"
+                      :readonly="loading"
+                      class="mb-2"
+                      clearable
+                      label="Total Amount"
+                      variant="outlined"
+                    ></v-text-field>
                   </v-col>
                   <v-col cols="12" sm="12">
-                    <v-text-field v-model="expensesStore.editedExpense.createDate" :readonly="loading"
-                      :rules="[(v) => !!v || 'required']" class="mb-2" label="Open Date" variant="outlined"
-                      type="date"></v-text-field>
+                    <v-text-field
+                      v-model="expensesStore.editedExpense.createDate"
+                      :readonly="loading"
+                      :rules="[(v) => !!v || 'required']"
+                      class="mb-2"
+                      label="Open Date"
+                      variant="outlined"
+                      type="date"
+                    ></v-text-field>
                   </v-col>
                 </v-row>
               </v-container>
             </v-form>
-            <small class="div">*indicates required field</small> </v-card-text><v-card-actions>
+            <small class="div">*indicates required field</small> </v-card-text
+          ><v-card-actions>
             <v-spacer></v-spacer>
-            <v-btn color="red" style="width: 150px; height: 50px" variant="flat" @click="closeDialog()"
-              class="ms-2">Cancel</v-btn>
+            <v-btn
+              color="red"
+              style="width: 150px; height: 50px"
+              variant="flat"
+              @click="closeDialog()"
+              class="ms-2"
+              >Cancel</v-btn
+            >
 
-            <v-btn style="width: 150px; height: 50px" variant="flat" @click="save()" class="ms-3"
-              color="success">Save</v-btn>
-          </v-card-actions></v-card> </v-dialog><v-text-field class="ma-2" v-model="search"
-        prepend-inner-icon="mdi-magnify" density="compact" label="Search" single-line flat hide-details
-        variant="solo-filled"></v-text-field>
+            <v-btn
+              style="width: 150px; height: 50px"
+              variant="flat"
+              @click="save()"
+              class="ms-3"
+              color="success"
+              >Save</v-btn
+            >
+          </v-card-actions></v-card
+        > </v-dialog
+      ><v-text-field
+        class="ma-2"
+        v-model="search"
+        prepend-inner-icon="mdi-magnify"
+        density="compact"
+        label="Search"
+        single-line
+        flat
+        hide-details
+        variant="solo-filled"
+      ></v-text-field>
     </v-card-title>
   </div>
 
   <v-dialog v-model="dialogDelete" max-width="500px">
     <v-card>
-      <v-card-title class="font ma-4 pt-6" style="text-align: center">you want to delete this info? 🗑️</v-card-title>
+      <v-card-title class="font ma-4 pt-6" style="text-align: center"
+        >you want to delete this info? 🗑️</v-card-title
+      >
       <v-card-actions>
         <v-spacer></v-spacer>
-        <v-btn color="red" variant="flat" style="width: 150px; height: 50px" class="mb-3"
-          @click="closeDelete">Cancel</v-btn>
-        <v-btn color="success" variant="flat" style="width: 150px; height: 50px" class="mb-3"
-          @click="deleteItemConfirm">OK</v-btn>
+        <v-btn
+          color="red"
+          variant="flat"
+          style="width: 150px; height: 50px"
+          class="mb-3"
+          @click="closeDelete"
+          >Cancel</v-btn
+        >
+        <v-btn
+          color="success"
+          variant="flat"
+          style="width: 150px; height: 50px"
+          class="mb-3"
+          @click="deleteItemConfirm"
+          >OK</v-btn
+        >
         <v-spacer></v-spacer>
       </v-card-actions>
     </v-card>
@@ -228,7 +297,8 @@ const filteredUsers = computed(() => {
     ></v-dialog -->
   <v-dialog v-model="dialogView" persistent width="400">
     <v-card>
-      <v-card-title class="font ma-4 pt-6" style="text-align: center">Expense Details
+      <v-card-title class="font ma-4 pt-6" style="text-align: center"
+        >Expense Details
       </v-card-title>
       <v-card-text>
         <div v-if="selectedExpense" style="text-align: start">
@@ -241,7 +311,8 @@ const filteredUsers = computed(() => {
           <p>Total Amount : {{ selectedExpense.totalAmount }}</p>
         </div>
       </v-card-text>
-      <v-card-actions><v-spacer></v-spacer>
+      <v-card-actions
+        ><v-spacer></v-spacer>
         <v-btn color="red" variant="flat" class="mb-3" @click="closeDialogView()">Close</v-btn>
       </v-card-actions>
     </v-card>
@@ -259,55 +330,75 @@ const filteredUsers = computed(() => {
       <v-window v-model="tab">
         <v-window-item :value="1">
           <div>
-            <v-data-table v-model:page="page" :headers="headers" :items="filteredUsers"
-              :items-per-page="itemsPerPage"><template v-slot:bottom>
+            <v-data-table
+              v-model:page="page"
+              :headers="headers"
+              :items="filteredUsers"
+              :items-per-page="itemsPerPage"
+              ><template v-slot:bottom>
                 <div class="text-center pt-2">
                   <v-pagination v-model="page" :length="pageCount"></v-pagination>
-                </div>
-              </template><template v-slot:[`item.actions`]="{ item }">
+                </div> </template
+              ><template v-slot:[`item.actions`]="{ item }">
                 <v-icon size="small" @click="deleteItem(item)"> mdi-delete </v-icon>
                 <v-icon size="small" @click="showExpense(item)"> mdi-eye </v-icon>
-              </template></v-data-table>
+              </template></v-data-table
+            >
           </div>
         </v-window-item>
         <v-window-item :value="2">
           <div>
-            <v-data-table v-model:page="page" :headers="headers" :items="filteredUsers"
-              :items-per-page="itemsPerPage"><template v-slot:bottom>
+            <v-data-table
+              v-model:page="page"
+              :headers="headers"
+              :items="filteredUsers"
+              :items-per-page="itemsPerPage"
+              ><template v-slot:bottom>
                 <div class="text-center pt-2">
                   <v-pagination v-model="page" :length="pageCount"></v-pagination>
-                </div>
-              </template><template v-slot:[`item.actions`]="{ item }">
+                </div> </template
+              ><template v-slot:[`item.actions`]="{ item }">
                 <v-icon size="small" @click="deleteItem(item)"> mdi-delete </v-icon>
                 <v-icon size="small" @click="showExpense(item)"> mdi-eye </v-icon>
-              </template></v-data-table>
+              </template></v-data-table
+            >
             <!-- <v-col style="text-align: end"><v-btn color="pink">สรุปค่าใช้จ่าย</v-btn></v-col> -->
           </div>
         </v-window-item>
         <v-window-item :value="3">
           <div>
-            <v-data-table v-model:page="page" :headers="headers" :items="filteredUsers"
-              :items-per-page="itemsPerPage"><template v-slot:bottom>
+            <v-data-table
+              v-model:page="page"
+              :headers="headers"
+              :items="filteredUsers"
+              :items-per-page="itemsPerPage"
+              ><template v-slot:bottom>
                 <div class="text-center pt-2">
                   <v-pagination v-model="page" :length="pageCount"></v-pagination>
-                </div>
-              </template><template v-slot:[`item.actions`]="{ item }">
+                </div> </template
+              ><template v-slot:[`item.actions`]="{ item }">
                 <v-icon size="small" @click="deleteItem(item)"> mdi-delete </v-icon>
                 <v-icon size="small" @click="showExpense(item)"> mdi-eye </v-icon>
-              </template></v-data-table>
+              </template></v-data-table
+            >
           </div>
         </v-window-item>
         <v-window-item :value="4">
           <div>
-            <v-data-table v-model:page="page" :headers="headers" :items="filteredUsers"
-              :items-per-page="itemsPerPage"><template v-slot:bottom>
+            <v-data-table
+              v-model:page="page"
+              :headers="headers"
+              :items="filteredUsers"
+              :items-per-page="itemsPerPage"
+              ><template v-slot:bottom>
                 <div class="text-center pt-2">
                   <v-pagination v-model="page" :length="pageCount"></v-pagination>
-                </div>
-              </template><template v-slot:[`item.actions`]="{ item }">
+                </div> </template
+              ><template v-slot:[`item.actions`]="{ item }">
                 <v-icon size="small" @click="deleteItem(item)"> mdi-delete </v-icon>
                 <v-icon size="small" @click="showExpense(item)"> mdi-eye </v-icon>
-              </template></v-data-table>
+              </template></v-data-table
+            >
           </div>
         </v-window-item>
       </v-window>

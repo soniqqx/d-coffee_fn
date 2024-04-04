@@ -173,7 +173,7 @@ async function showStockUsedReportPerMonthForOwner2(date: Date) {
       }),
       datasets: [
         {
-            label: 'Name Material',
+          label: 'Name Material',
           backgroundColor: '#f87979',
           data: results2.value.map((it: any) => {
             return it.TotalUsed
@@ -235,7 +235,7 @@ async function showStockQtyPerMonthForOwner2(date: Date) {
       }),
       datasets: [
         {
-            label: 'Name Material',
+          label: 'Name Material',
           backgroundColor: '#7B1FA2',
           data: results4.value.map((it: any) => {
             return it.totalQuantity
@@ -268,7 +268,7 @@ async function showStockReportPerDay2(date: Date) {
       }),
       datasets: [
         {
-            label: 'Name Material',
+          label: 'Name Material',
           backgroundColor: '#B388FF',
           data: results5.value.map((it: any) => {
             return it.total_value
@@ -285,8 +285,8 @@ const chartOptions = reactive({
   responsive: false,
   maintainAspectRatio: true
 })
-function closeDialog(){
-    showStockExpenseReportPermonthDailog.value=false
+function closeDialog() {
+  showStockExpenseReportPermonthDailog.value = false
 }
 onMounted(async () => {
   await showStockExpenseReportPermonthForOwnerB2(date)
@@ -368,9 +368,9 @@ onMounted(async () => {
         </v-dialog>
       </v-btn>
     </v-col>
-    </v-row>
-    <v-col cols="9"></v-col>
-    <v-row>
+  </v-row>
+  <v-col cols="9"></v-col>
+  <v-row>
     <v-col cols="4">
       <v-card elevation="10" rounded class="pa-5">
         <h1 style="text-align: center">Material Cost Per Month</h1>

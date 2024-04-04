@@ -51,7 +51,10 @@ function decSweetProduct() {
 
 <template>
   <v-dialog v-model="posStore.productCard" width="550" height="400">
-    <v-container style="background-color: #ffffff; font-family: 'Kanit'; padding: 5%;" class="rounded-dialog">
+    <v-container
+      style="background-color: #ffffff; font-family: 'Kanit'; padding: 5%"
+      class="rounded-dialog"
+    >
       <h1>Product Detail</h1>
       <v-row col="12" style="padding-top: 5%">
         <v-col cols="5">name : {{ productStore.product?.name }}</v-col>
@@ -116,8 +119,8 @@ function decSweetProduct() {
         </v-col>
         <v-col cols="6"></v-col>
       </v-row>
-        <v-row>
-          <v-col cols="6"
+      <v-row>
+        <v-col cols="6"
           ><v-btn
             block
             rounded="xl"
@@ -139,7 +142,7 @@ function decSweetProduct() {
           >
           </v-btn>
         </v-col>
-        </v-row>
+      </v-row>
     </v-container>
   </v-dialog>
 </template>

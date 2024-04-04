@@ -22,7 +22,11 @@ function selected(p: Product) {
     <v-container>
       <v-row>
         <v-col cols="12" md="4" v-for="item of products" :key="item.id">
-          <ProductCard :product="item" @selectedProduct="selected" class="product-card"></ProductCard>
+          <ProductCard
+            :product="item"
+            @selectedProduct="selected"
+            class="product-card"
+          ></ProductCard>
         </v-col>
       </v-row>
     </v-container>

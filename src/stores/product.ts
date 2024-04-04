@@ -101,21 +101,20 @@ export const useProductStore = defineStore('product', () => {
     }
   }
 
-
   function addSweet(sweet: number, product: Product) {
-    console.log(sweet);
+    console.log(sweet)
     if (sweet === 0) {
-      product.sweet = 0;
+      product.sweet = 0
     } else if (sweet === 50) {
-      product.sweet = 50;
+      product.sweet = 50
     } else if (sweet === 100) {
-      product.sweet = 100;
+      product.sweet = 100
     } else if (sweet === 150) {
-      product.sweet = 150;
+      product.sweet = 150
     }
-    console.log(product);
-    
-    updateProduct(product); // แก้ไขเป็นการส่งค่า product.value ที่เป็น Object ที่มีค่า sweet ที่ถูกแก้ไขแล้ว
+    console.log(product)
+
+    updateProduct(product) // แก้ไขเป็นการส่งค่า product.value ที่เป็น Object ที่มีค่า sweet ที่ถูกแก้ไขแล้ว
   }
 
   function clearForm() {

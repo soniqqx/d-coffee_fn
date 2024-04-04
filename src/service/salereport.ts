@@ -37,4 +37,14 @@ function getSaleReportperYearB3() {
   return http.post(`/salereport/reportSaleperYearB3`)
 }
 
-export default { getSaleReportperDayB1, getSaleReportperMonthB1, getSaleReportperYearB1, getSaleReportperDayB2, getSaleReportperMonthB2, getSaleReportperYearB2, getSaleReportperDayB3, getSaleReportperMonthB3, getSaleReportperYearB3 }
+export default {
+  getSaleReportperDayB1,
+  getSaleReportperMonthB1,
+  getSaleReportperYearB1,
+  getSaleReportperDayB2,
+  getSaleReportperMonthB2,
+  getSaleReportperYearB2,
+  getSaleReportperDayB3,
+  getSaleReportperMonthB3,
+  getSaleReportperYearB3
+}

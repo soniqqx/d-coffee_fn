@@ -17,11 +17,11 @@ export const useAuthStore = defineStore('auth', () => {
       const res = await authService.login(email, password)
       console.log(res.data)
       // if (res.data.user) {
-        console.log('user')
-        localStorage.setItem('user', JSON.stringify(res.data.user))
-        localStorage.setItem('access_token', res.data.access_token)
-        messageStore.showMessage('Login success')
-        router.push('/')
+      console.log('user')
+      localStorage.setItem('user', JSON.stringify(res.data.user))
+      localStorage.setItem('access_token', res.data.access_token)
+      messageStore.showMessage('Login success')
+      router.push('/')
       // } else {
       //   console.log('member')
       //   localStorage.setItem('member', JSON.stringify(res.data.user))
@@ -49,7 +49,7 @@ export const useAuthStore = defineStore('auth', () => {
 
   function getCurrentMember(): Member | null {
     const strMember = localStorage.getItem('member')
-    console.log(strMember);
+    console.log(strMember)
     if (strMember === null) return null
     return JSON.parse(strMember)
   }
@@ -59,5 +59,5 @@ export const useAuthStore = defineStore('auth', () => {
     if (strToken === null) return null
     return JSON.parse(strToken)
   }
-  return { getCurrentMember,getCurrentUser, login, getToken, logout }
+  return { getCurrentMember, getCurrentUser, login, getToken, logout }
 })

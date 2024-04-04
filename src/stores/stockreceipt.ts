@@ -22,7 +22,7 @@ export const useStockReceiptStore = defineStore('stock-receipt', () => {
   const stockReceipts = ref<StockReceipt>()
   const stockReceiptsData = ref<StockReceipt[]>([])
   const stockReceiptsDa = ref<StockReceipt[]>([])
-  
+
   const stockReceiptsGraph = ref<ExpenseReportPermonth[]>([])
   const stockReceiptsGraph1 = ref<ExpenseReportPerYear[]>([])
   const stockReceiptsGraph2 = ref<UsedReportPerMonth[]>([])
@@ -186,78 +186,60 @@ export const useStockReceiptStore = defineStore('stock-receipt', () => {
 
   async function showStockExpenseReportPermonth(stockReceipt: StockReceipt) {
     try {
-     
       const res = await StockReceiptService.showStockExpenseReportPermonth(stockReceipt)
       // stockReceipts.value = res.data
       stockReceiptsGraph.value = res.data
-    
     } catch (error) {
-      
       console.error(error)
     }
   }
   async function showStockExpenseReportPerYear(stockReceipt: StockReceipt) {
     try {
-      
       const res = await StockReceiptService.showStockExpenseReportPerYear(stockReceipt)
       // stockReceipts.value = res.data
       stockReceiptsGraph1.value = res.data
       console.log(stockReceiptsGraph1.value)
-    
     } catch (error) {
-      
       console.error(error)
     }
   }
   async function showStockUsedReportPerMonth(checkStockDate: CheckStock) {
     try {
-
       const res = await StockReceiptService.showStockUsedReportPerMonth(checkStockDate)
       // stockReceipts.value = res.data
       stockReceiptsGraph2.value = res.data
       console.log(stockReceiptsGraph2.value)
-    
     } catch (error) {
- 
       console.error(error)
     }
   }
   async function showStockRemainPerMonth(checkStockDate: CheckStock) {
     try {
-      
       const res = await StockReceiptService.showStockRemainPerMonth(checkStockDate)
       // stockReceipts.value = res.data
       stockReceiptsGraph3.value = res.data
       console.log(stockReceiptsGraph3.value)
-      
     } catch (error) {
-      
       console.error(error)
     }
   }
   async function showStockQtyPerMonth(stockReceipt: StockReceipt) {
     try {
-     
       const res = await StockReceiptService.showStockQtyPerMonth(stockReceipt)
       // stockReceipts.value = res.data
       stockReceiptsGraph4.value = res.data
-      console.log( stockReceiptsGraph4.value)
-      
+      console.log(stockReceiptsGraph4.value)
     } catch (error) {
-    
       console.error(error)
     }
   }
   async function showStockReportPerDay(stockReceipt: StockReceipt) {
     try {
-    
       const res = await StockReceiptService.showStockReportPerDay(stockReceipt)
       // stockReceipts.value = res.data
       stockReceiptsGraph5.value = res.data
-      console.log( stockReceiptsGraph5.value)
-     
+      console.log(stockReceiptsGraph5.value)
     } catch (error) {
- 
       console.error(error)
     }
   }

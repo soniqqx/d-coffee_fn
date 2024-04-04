@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useStockStore } from '@/stores/stock'
 import { useCheckStockStore } from '@/stores/checkstock'
+import { useAuthStore } from '@/stores/auth'
 import { computed, nextTick, onMounted, ref } from 'vue'
 import type { VForm } from 'vuetify/components'
 import type { Stock } from '@/types/Stock'
@@ -8,6 +9,7 @@ import type { CheckStock } from '@/types/CheckStock'
 
 const stockStore = useStockStore()
 const CheckStockStore = useCheckStockStore()
+const authStore = useAuthStore()
 const headers = [
   {
     title: 'ID',
@@ -51,14 +53,26 @@ const divCheckStockItems = ref<HTMLElement | null>(null)
 const dialogShowCheckStockItems = ref(false)
 
 const filteredCheckStock = computed(() => {
-  const searchValue = search.value
-  return CheckStockStore.checkStocksData.filter((CheckStockStore) => {
-    const formattedDate = formatDate(CheckStockStore.checkStockDate)
-    return formattedDate.includes(searchValue)
-  })
-})
+  const searchValue = search.value;
+  const currentUser = authStore.getCurrentUser();
+  const branchId = currentUser ? currentUser.branch?.id : null;
 
-function onSubmit() {}
+  return CheckStockStore.checkStocksData.filter((checkstock) => {
+    const formattedDate = formatDate(checkstock.checkStockDate);
+    const isOwner = currentUser?.roles.some((role) => role.name === 'Owner');
+
+    if (isOwner) {
+      return formattedDate.includes(searchValue);
+    } else {
+      const employeeBranchId = checkstock.employee?.branch?.id;
+      const branchMatch = employeeBranchId === branchId;
+      return formattedDate.includes(searchValue) && branchMatch;
+    }
+  });
+});
+
+
+function onSubmit() { }
 
 function closeDialog() {
   dialog.value = false
@@ -126,30 +140,13 @@ onMounted(async () => {
   </div>
   <v-card-title class="d-flex align-center pe-2">
     <v-spacer></v-spacer>
-    <v-btn
-      style="background-color: saddlebrown; width: 200px; height: 45px"
-      class="mr-4"
-      @click="dialog = true"
-    >
+    <v-btn style="background-color: saddlebrown; width: 200px; height: 45px" class="mr-4" @click="dialog = true">
       New Check Stock
     </v-btn>
-    <v-text-field
-      v-model="search"
-      prepend-inner-icon="mdi-magnify"
-      density="compact"
-      label="Search"
-      single-line
-      flat
-      hide-details
-      variant="solo-filled"
-    ></v-text-field>
+    <v-text-field v-model="search" prepend-inner-icon="mdi-magnify" density="compact" label="Search" single-line flat
+      hide-details variant="solo-filled"></v-text-field>
   </v-card-title>
-  <v-data-table
-    v-model:page="page"
-    :headers="headers"
-    :items="filteredCheckStock"
-    :items-per-page="itemsPerPage"
-  >
+  <v-data-table v-model:page="page" :headers="headers" :items="filteredCheckStock" :items-per-page="itemsPerPage">
     <template v-slot:bottom>
       <div class="text-center pt-2">
         <v-pagination v-model="page" :length="pageCount"></v-pagination>
@@ -164,50 +161,26 @@ onMounted(async () => {
         <v-card>
           <v-card-title class="text-h5">CheckStock Item</v-card-title>
 
-          <v-form
-            ref="refForm"
-            v-model="form"
-            @submit.prevent="onSubmit"
-            fast-fail
-            class="ml-5 mr-5 mt-5"
-          >
+          <v-form ref="refForm" v-model="form" @submit.prevent="onSubmit" fast-fail class="ml-5 mr-5 mt-5">
             <v-container>
               <v-row>
                 <v-col cols="12" sm="12" md="4">
-                  <v-select
-                    v-model="CheckStockStore.editedCheckStockItem.stock"
-                    label="Please Select Stock"
-                    :items="stockStore.stocks"
-                    item-title="name"
-                    return-object
-                  >
+                  <v-select v-model="CheckStockStore.editedCheckStockItem.stock" label="Please Select Stock"
+                    :items="stockStore.stocks" item-title="name" return-object>
                   </v-select>
                 </v-col>
                 <v-col cols="12" sm="12" md="4">
-                  <v-text-field
-                    type="number"
-                    v-model.number="CheckStockStore.editedCheckStockItem.remain"
-                    :readonly="loading"
-                    :rules="[(v) => v >= 0]"
-                    class="mb-2"
-                    clearable
-                    label="remain"
-                    placeholder="Enter your remain"
-                  ></v-text-field>
+                  <v-text-field type="number" v-model.number="CheckStockStore.editedCheckStockItem.remain"
+                    :readonly="loading" :rules="[(v) => v >= 0]" class="mb-2" clearable label="remain"
+                    placeholder="Enter your remain"></v-text-field>
                 </v-col>
               </v-row>
             </v-container>
             <v-card-actions aria-label="right">
-              <v-btn
-                style="background-color: green; width: 150px; height: 45px"
-                @click="addCheckStockItems(CheckStockStore.editedCheckStockItem.stock!)"
-                >ADD</v-btn
-              >
-              <v-btn
-                style="background-color: red; width: 150px; height: 45px"
-                @click="CheckStockStore.clearCheckStockItems()"
-                >Cancel</v-btn
-              >
+              <v-btn style="background-color: green; width: 150px; height: 45px"
+                @click="addCheckStockItems(CheckStockStore.editedCheckStockItem.stock!)">ADD</v-btn>
+              <v-btn style="background-color: red; width: 150px; height: 45px"
+                @click="CheckStockStore.clearCheckStockItems()">Cancel</v-btn>
             </v-card-actions>
           </v-form>
 
@@ -233,15 +206,10 @@ onMounted(async () => {
                       <td>{{ item.used }}</td>
                       <td>{{ item.remain }}</td>
                       <td>
-                        <v-icon
-                          size="small"
-                          @click="
-                            () => {
-                              CheckStockStore.removeCheckStockItems(item)
-                            }
-                          "
-                          >mdi-delete</v-icon
-                        >
+                        <v-icon size="small" @click="() => {
+    CheckStockStore.removeCheckStockItems(item)
+  }
+    ">mdi-delete</v-icon>
                       </td>
                     </tr>
                   </tbody>
@@ -286,10 +254,7 @@ onMounted(async () => {
                     </tr>
                   </thead>
                   <tbody>
-                    <tr
-                      v-for="(item, index) of CheckStockStore.editedCheckStock.checkStockItems!"
-                      :key="item.id"
-                    >
+                    <tr v-for="(item, index) of CheckStockStore.editedCheckStock.checkStockItems!" :key="item.id">
                       <td>{{ index + 1 }}</td>
                       <td>{{ item.name }}</td>
                       <td>{{ item.lastCheckQty }}</td>
@@ -308,12 +273,7 @@ onMounted(async () => {
           </div>
           <v-card-actions>
             <v-spacer></v-spacer>
-            <v-btn
-              style="width: 150px; height: 50px"
-              color="red"
-              variant="flat"
-              @click="closeDialog"
-            >
+            <v-btn style="width: 150px; height: 50px" color="red" variant="flat" @click="closeDialog">
               Close
             </v-btn>
           </v-card-actions>
@@ -322,8 +282,7 @@ onMounted(async () => {
     </template>
     <template v-slot:[`item.actions`]="{ item }">
       <v-icon size="small" class="me-2" @click="showCheckStockDialog(item)">
-        mdi-receipt-text</v-icon
-      >
+        mdi-receipt-text</v-icon>
     </template>
   </v-data-table>
 </template>
@@ -335,13 +294,16 @@ onMounted(async () => {
   color: white;
   font-family: 'Kanit';
 }
-*{
+
+* {
   font-family: 'Kanit';
 }
+
 .left-half {
   height: 100%;
   background-color: #f0f0f0;
 }
+
 .right-half {
   height: 100%;
   background-color: grey;

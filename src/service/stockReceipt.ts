@@ -77,7 +77,7 @@ async function showStockExpenseReportPermonth(stockReceipt: StockReceipt) {
   clearDate(checkDate)
   return data
 }
-async function showStockExpenseReportPermonthForOwnerB1(Date:Date) {
+async function showStockExpenseReportPermonthForOwnerB1(Date: Date) {
   const checkDate: checkDate = {
     month: '',
     year: ''
@@ -93,7 +93,7 @@ async function showStockExpenseReportPermonthForOwnerB1(Date:Date) {
   clearDate(checkDate)
   return data
 }
-async function showStockExpenseReportPermonthForOwnerB2(Date:Date) {
+async function showStockExpenseReportPermonthForOwnerB2(Date: Date) {
   const checkDate: checkDate = {
     month: '',
     year: ''
@@ -109,7 +109,7 @@ async function showStockExpenseReportPermonthForOwnerB2(Date:Date) {
   clearDate(checkDate)
   return data
 }
-async function showStockExpenseReportPermonthForOwnerB3(Date:Date) {
+async function showStockExpenseReportPermonthForOwnerB3(Date: Date) {
   const checkDate: checkDate = {
     month: '',
     year: ''
@@ -143,7 +143,7 @@ async function showStockExpenseReportPerYear(stockReceipt: StockReceipt) {
   clearDate(checkDate)
   return data
 }
-async function showStockExpenseReportPerYear1(Date:Date) {
+async function showStockExpenseReportPerYear1(Date: Date) {
   const currentUser = authStore.getCurrentUser!()
   const bId = currentUser ? currentUser.branch.id : null
   const checkDate: checkDate = {
@@ -161,7 +161,7 @@ async function showStockExpenseReportPerYear1(Date:Date) {
   clearDate(checkDate)
   return data
 }
-async function showStockExpenseReportPerYear2(Date:Date) {
+async function showStockExpenseReportPerYear2(Date: Date) {
   const currentUser = authStore.getCurrentUser!()
   const bId = currentUser ? currentUser.branch.id : null
   const checkDate: checkDate = {
@@ -179,7 +179,7 @@ async function showStockExpenseReportPerYear2(Date:Date) {
   clearDate(checkDate)
   return data
 }
-async function showStockExpenseReportPerYear3(Date:Date) {
+async function showStockExpenseReportPerYear3(Date: Date) {
   const currentUser = authStore.getCurrentUser!()
   const bId = currentUser ? currentUser.branch.id : null
   const checkDate: checkDate = {
@@ -213,51 +213,51 @@ async function showStockUsedReportPerMonth(checkStockDate: CheckStock) {
   clearDate(checkDate)
   return data
 }
-async function showStockUsedReportPerMonthForOwner1(Date:Date) {
+async function showStockUsedReportPerMonthForOwner1(Date: Date) {
   const checkDate: checkDate = {
-      month: '',
-      year: ''
-    }
-  
-    const extractedDate = extractDayAndMonth(Date)
-    checkDate.month = extractedDate.month
-    checkDate.year = extractedDate.year
-    const data = await http.get(
-      `/report-check-stock/show-used-stock-per-month/${checkDate.month}/${checkDate.year}/${1}`
-    )
-    clearDate(checkDate)
-    return data
+    month: '',
+    year: ''
   }
-  async function showStockUsedReportPerMonthForOwner2(Date: Date) {
-    const checkDate: checkDate = {
-      month: '',
-      year: ''
-    }
-  
-    const extractedDate = extractDayAndMonth(Date)
-    checkDate.month = extractedDate.month
-    checkDate.year = extractedDate.year
-    const data = await http.get(
-      `/report-check-stock/show-used-stock-per-month/${checkDate.month}/${checkDate.year}/${2}`
-    )
-    clearDate(checkDate)
-    return data
+
+  const extractedDate = extractDayAndMonth(Date)
+  checkDate.month = extractedDate.month
+  checkDate.year = extractedDate.year
+  const data = await http.get(
+    `/report-check-stock/show-used-stock-per-month/${checkDate.month}/${checkDate.year}/${1}`
+  )
+  clearDate(checkDate)
+  return data
+}
+async function showStockUsedReportPerMonthForOwner2(Date: Date) {
+  const checkDate: checkDate = {
+    month: '',
+    year: ''
   }
-  async function showStockUsedReportPerMonthForOwner3(Date:Date) {
-    const checkDate: checkDate = {
-      month: '',
-      year: ''
-    }
-  
-    const extractedDate = extractDayAndMonth(Date)
-    checkDate.month = extractedDate.month
-    checkDate.year = extractedDate.year
-    const data = await http.get(
-      `/report-check-stock/show-used-stock-per-month/${checkDate.month}/${checkDate.year}/${3}`
-    )
-    clearDate(checkDate)
-    return data
+
+  const extractedDate = extractDayAndMonth(Date)
+  checkDate.month = extractedDate.month
+  checkDate.year = extractedDate.year
+  const data = await http.get(
+    `/report-check-stock/show-used-stock-per-month/${checkDate.month}/${checkDate.year}/${2}`
+  )
+  clearDate(checkDate)
+  return data
+}
+async function showStockUsedReportPerMonthForOwner3(Date: Date) {
+  const checkDate: checkDate = {
+    month: '',
+    year: ''
   }
+
+  const extractedDate = extractDayAndMonth(Date)
+  checkDate.month = extractedDate.month
+  checkDate.year = extractedDate.year
+  const data = await http.get(
+    `/report-check-stock/show-used-stock-per-month/${checkDate.month}/${checkDate.year}/${3}`
+  )
+  clearDate(checkDate)
+  return data
+}
 async function showStockRemainPerMonth(checkStockDate: CheckStock) {
   const currentUser = authStore.getCurrentUser!()
   const bId = currentUser ? currentUser.branch.id : null
@@ -274,7 +274,7 @@ async function showStockRemainPerMonth(checkStockDate: CheckStock) {
   clearDate(checkDate)
   return data
 }
-async function showStockRemainPerMonthForOwner1(Date:Date) {
+async function showStockRemainPerMonthForOwner1(Date: Date) {
   const checkDate: checkDate = {
     month: '',
     year: ''
@@ -289,7 +289,7 @@ async function showStockRemainPerMonthForOwner1(Date:Date) {
   clearDate(checkDate)
   return data
 }
-async function showStockRemainPerMonthForOwner2(Date:Date) {
+async function showStockRemainPerMonthForOwner2(Date: Date) {
   const checkDate: checkDate = {
     month: '',
     year: ''
@@ -303,7 +303,7 @@ async function showStockRemainPerMonthForOwner2(Date:Date) {
   clearDate(checkDate)
   return data
 }
-async function showStockRemainPerMonthForOwner3(Date:Date) {
+async function showStockRemainPerMonthForOwner3(Date: Date) {
   const checkDate: checkDate = {
     month: '',
     year: ''
@@ -334,7 +334,7 @@ async function showStockQtyPerMonth(stockReceipt: StockReceipt) {
   clearDate(checkDate)
   return data
 }
-async function showStockQtyPerMonthForOwner1(Date:Date) {
+async function showStockQtyPerMonthForOwner1(Date: Date) {
   const checkDate: checkDate = {
     month: '',
     year: ''
@@ -348,7 +348,7 @@ async function showStockQtyPerMonthForOwner1(Date:Date) {
   clearDate(checkDate)
   return data
 }
-async function showStockQtyPerMonthForOwner2(Date:Date) {
+async function showStockQtyPerMonthForOwner2(Date: Date) {
   const checkDate: checkDate = {
     month: '',
     year: ''
@@ -362,7 +362,7 @@ async function showStockQtyPerMonthForOwner2(Date:Date) {
   clearDate(checkDate)
   return data
 }
-async function showStockQtyPerMonthForOwner3(Date:Date) {
+async function showStockQtyPerMonthForOwner3(Date: Date) {
   const checkDate: checkDate = {
     month: '',
     year: ''
@@ -395,7 +395,7 @@ async function showStockReportPerDay(stockReceipt: StockReceipt) {
   clearDate(checkDate)
   return data
 }
-async function showStockReportPerDay1(Date:Date) {
+async function showStockReportPerDay1(Date: Date) {
   const currentUser = authStore.getCurrentUser!()
   const bId = currentUser ? currentUser.branch.id : null
   const checkDate: checkDate = {
@@ -414,7 +414,7 @@ async function showStockReportPerDay1(Date:Date) {
   clearDate(checkDate)
   return data
 }
-async function showStockReportPerDay2(Date:Date) {
+async function showStockReportPerDay2(Date: Date) {
   const currentUser = authStore.getCurrentUser!()
   const bId = currentUser ? currentUser.branch.id : null
   const checkDate: checkDate = {
@@ -433,7 +433,7 @@ async function showStockReportPerDay2(Date:Date) {
   clearDate(checkDate)
   return data
 }
-async function showStockReportPerDay3(Date:Date) {
+async function showStockReportPerDay3(Date: Date) {
   const currentUser = authStore.getCurrentUser!()
   const bId = currentUser ? currentUser.branch.id : null
   const checkDate: checkDate = {
@@ -465,10 +465,22 @@ export default {
   showStockRemainPerMonth,
   showStockQtyPerMonth,
   showStockReportPerDay,
-  showStockExpenseReportPermonthForOwnerB1,showStockExpenseReportPermonthForOwnerB2,showStockExpenseReportPermonthForOwnerB3,
-  showStockUsedReportPerMonthForOwner1,showStockUsedReportPerMonthForOwner2,showStockUsedReportPerMonthForOwner3,
-  showStockRemainPerMonthForOwner1,showStockRemainPerMonthForOwner2,showStockRemainPerMonthForOwner3,
-  showStockQtyPerMonthForOwner1,showStockQtyPerMonthForOwner2,showStockQtyPerMonthForOwner3,
-  showStockExpenseReportPerYear1,showStockExpenseReportPerYear2,showStockExpenseReportPerYear3,
-  showStockReportPerDay1,showStockReportPerDay2,showStockReportPerDay3
+  showStockExpenseReportPermonthForOwnerB1,
+  showStockExpenseReportPermonthForOwnerB2,
+  showStockExpenseReportPermonthForOwnerB3,
+  showStockUsedReportPerMonthForOwner1,
+  showStockUsedReportPerMonthForOwner2,
+  showStockUsedReportPerMonthForOwner3,
+  showStockRemainPerMonthForOwner1,
+  showStockRemainPerMonthForOwner2,
+  showStockRemainPerMonthForOwner3,
+  showStockQtyPerMonthForOwner1,
+  showStockQtyPerMonthForOwner2,
+  showStockQtyPerMonthForOwner3,
+  showStockExpenseReportPerYear1,
+  showStockExpenseReportPerYear2,
+  showStockExpenseReportPerYear3,
+  showStockReportPerDay1,
+  showStockReportPerDay2,
+  showStockReportPerDay3
 }
