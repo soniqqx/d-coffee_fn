@@ -5,5 +5,6 @@ type Stock = {
   quantity: number
   value: number
   stock: boolean
+  userId: number
 }
 export { type Stock }

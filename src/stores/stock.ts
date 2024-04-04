@@ -3,9 +3,11 @@ import { defineStore } from 'pinia'
 import { useLoadingStore } from './loading'
 import StockService from '@/service/stock'
 import type { Stock } from '@/types/Stock'
+import { useAuthStore } from './auth'
 
 export const useStockStore = defineStore('stock', () => {
   const stocks = ref<Stock[]>([])
+  const authStore = useAuthStore()
   const loadingStore = useLoadingStore()
 
   const initialStock: Stock = {
@@ -13,7 +15,8 @@ export const useStockStore = defineStore('stock', () => {
     priceUnit: 0,
     quantity: 0,
     value: 0,
-    stock: false
+    stock: false,
+    userId: authStore.getCurrentUser()!.id!
   }
 
   const editedStock = ref<Stock>(JSON.parse(JSON.stringify(initialStock)))
@@ -35,7 +38,7 @@ export const useStockStore = defineStore('stock', () => {
       loadingStore.doLoad()
       const stock = editedStock.value
       if (!stock.id) {
-        const res = await StockService.InsertStock(stock)
+        const res = await StockService.addStock(stock)
       } else {
         const res = await StockService.updateStock(stock)
       }
