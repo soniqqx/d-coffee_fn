@@ -6,12 +6,12 @@ import { useAuthStore } from '@/stores/auth'
 const userStore = useAuthStore()
 
 const isAdmin = computed(() => {
-  const currentUser: User | null = userStore.getCurrentUser();
+  const currentUser: User | null = userStore.getCurrentUser()
   if (currentUser !== null && currentUser !== undefined) {
-    return currentUser.roles.some(role => role.name === 'Manager');
+    return currentUser.roles.some((role) => role.name === 'Manager')
   }
-  return false;
-});
+  return false
+})
 
 console.log(
   //   userStore.getCurrentUser()?.fullName,
@@ -38,7 +38,7 @@ const headers = [
   },
   {
     title: 'Position',
-    key: 'role',
+    key: 'role'
     // key: (item: any | User) => item.roles.map((r: any) => r.name).join(',')
   },
   {
@@ -59,6 +59,8 @@ const pageCount = computed(() => {
   return Math.ceil(items.value.length / itemsPerPage.value)
 })
 
+const userCheckInOutData = ref<any>({})
+
 async function checkIn() {
   const user: any = userStore.getCurrentUser()
   if (user) {
@@ -71,17 +73,21 @@ async function checkIn() {
     } else {
       if (!user.timein) {
         user.timein = currentTime
-
+        console.log('user.timein@IN', user.timein)
         try {
           await axios.post('http://localhost:3000/checktime/checkin', {
             employeeId: user.id,
             name: user.fullName,
             role: user.roles,
             checkIn: currentTime,
-            status: 'timein'
+            status: 'intime'
           })
 
-          console.log('Check-in data saved successfully', user.timein)
+          console.log('Check-in data saved successfully')
+          userCheckInOutData.value = {
+            ...userCheckInOutData.value,
+            [user.id]: { checkIn: currentTime }
+          }
           fetchData()
         } catch (error) {
           console.error('Error while saving check-in data:', error)
@@ -98,19 +104,29 @@ async function checkOut() {
   if (user) {
     await fetchData()
     const currentTime = new Date()
-    console.log('Time', user.timein)
+    console.log('TimeINonOUT', user.timein)
     try {
+      // คำนวณหาช่วงเวลาการทำงาน
+      const checkInTime = new Date(userCheckInOutData.value[user.id].checkIn)
+      const workHours = (currentTime.getTime() - checkInTime.getTime()) / (1000 * 60 * 60) // แปลงเป็นชั่วโมง
+
       await axios.put(`http://localhost:3000/checktime/checkout/${user.id}`, {
         checkOut: currentTime,
-        status: 'timeout'
+        status: 'timeout',
+        workHours: workHours.toFixed(2)
       })
-
-      console.log('Check-out data saved successfully')
 
       // Update local user object
       user.timeout = currentTime
-
+      userCheckInOutData.value = {
+        ...userCheckInOutData.value,
+        [user.id]: { ...userCheckInOutData.value[user.id], checkOut: currentTime }
+      }
       fetchData() // Refresh data after checkout
+      console.log('Check-out data saved successfully', user.timeout)
+      console.log('Check-in time:', userCheckInOutData.value[user.id].checkIn)
+      console.log('Check-out time:', userCheckInOutData.value[user.id].checkOut)
+      console.log('Work hours:', workHours.toFixed(2)) // แสดงเวลาการทำงานในรูปแบบทศนิยม 2 ตำแหน่ง
     } catch (error) {
       console.error('Error while saving check-out data:', error)
     }
@@ -126,17 +142,6 @@ onMounted(() => {
   }
 })
 
-
-// const items2 = ref<[]>([])
-// async function fetchData() {
-//   try {
-//     const response = await axios.get('http://localhost:3000/checktime')
-//     items2.value = response.data
-//   } catch (error) {
-//     console.error('Error fetching data:', error)
-//   }
-// }
-
 const items2 = ref<any[]>([]) // กำหนดให้ items2 เป็น Array ของประเภทของข้อมูลที่คุณคาดหวัง
 
 async function fetchData() {
@@ -147,7 +152,6 @@ async function fetchData() {
     console.error('Error fetching data:', error)
   }
 }
-
 
 onMounted(() => {
   fetchData()
@@ -169,17 +173,6 @@ onMounted(() => {
       <v-icon>mdi-logout</v-icon>
     </v-btn>
 
-    <!-- <v-data-table :headers="headers" :items="items2">
-      <template v-slot:[`item.actions`]="{ index }">
-        <span>{{ index + 1 }}</span>
-      </template>
-<template v-slot:bottom>
-        <div class="text-center pt-2">
-          <v-pagination v-model="page" :length="pageCount"></v-pagination>
-        </div>
-      </template>
-</v-data-table> -->
-
     <v-data-table :headers="headers" :items="items2" class="ma-5">
       <template v-slot:[`item.actions`]="{ index }">
         <span>{{ index + 1 }}</span>
@@ -193,7 +186,8 @@ onMounted(() => {
         <th>Check In</th>
         <th>Check Out</th>
         <th>Work Hours</th>
-      </tr><br>
+      </tr>
+      <br />
       <template v-if="isAdmin">
         <!-- Check if the user is an admin -->
         <template v-for="item in items2" :key="item.id">
@@ -202,11 +196,13 @@ onMounted(() => {
             <td class="center">{{ item.id }}</td>
             <td class="center">{{ item.employeeId }}</td>
             <td class="center">{{ item.name }}</td>
-            <td class="center">{{ item.role }}</td> <!-- Assuming 'role' contains the position -->
+            <td class="center">{{ item.role }}</td>
+            <!-- Assuming 'role' contains the position -->
             <td class="center">{{ item.checkIn }}</td>
             <td class="center">{{ item.checkOut }}</td>
             <td class="center">{{ item.workHours }}</td>
-          </tr><br>
+          </tr>
+          <br />
         </template>
       </template>
       <template v-else>
@@ -218,11 +214,13 @@ onMounted(() => {
               <td>{{ item.id }}</td>
               <td>{{ item.employeeId }}</td>
               <td>{{ item.name }}</td>
-              <td>{{ item.role }}</td> <!-- Assuming 'role' contains the position -->
+              <td>{{ item.role }}</td>
+              <!-- Assuming 'role' contains the position -->
               <td>{{ item.checkIn }}</td>
               <td>{{ item.checkOut }}</td>
               <td>{{ item.workHours }}</td>
-            </tr><br>
+            </tr>
+            <br />
           </template>
         </template>
       </template>
@@ -232,8 +230,6 @@ onMounted(() => {
         </div>
       </template>
     </v-data-table>
-
-
   </div>
 </template>
 
