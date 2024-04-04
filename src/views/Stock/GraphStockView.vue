@@ -11,11 +11,12 @@ import {
   LinearScale
 } from 'chart.js'
 import { useStockReceiptStore } from '@/stores/stockreceipt'
-import type { ExpenseReportPerYear, ExpenseReportPermonth } from '@/types/ReportStockGraph'
+import type { ExpenseReportPerYear, ExpenseReportPermonth, UsedReportPerMonth } from '@/types/ReportStockGraph'
 
 ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale)
 const results = ref<ExpenseReportPermonth[]>([])
 const results1 = ref<ExpenseReportPerYear[]>([])
+const results2 = ref<UsedReportPerMonth[]>([])
 const tab = ref('')
 const showStockExpenseReportPermonthDailog = ref(false)
 const showStockExpenseReportPeryearDailog = ref(false)
@@ -45,12 +46,12 @@ const chartData2 = ref({
 })
 
 const chartData3 = ref({
-  labels: [],
+  labels: [1],
   datasets: [
     {
       label: 'Sales Report per Year',
       backgroundColor: '#f87979',
-      data: []
+      data: [0]
     }
   ]
 })
@@ -81,6 +82,9 @@ async function getReportPerDayByMonth() {
     ]
   }
 }
+
+
+
 async function getReportPerMonthByYear() {
   showStockExpenseReportPeryearDailog.value = false
   await StockReceiptStore.showStockExpenseReportPerYear(StockReceiptStore.editedStockReceipt)
@@ -106,6 +110,32 @@ async function getReportPerMonthByYear() {
     ]
   }
 }
+async function getUsedReportPerMonth() {
+  showStockExpenseReportPeryearDailog.value = false
+  await StockReceiptStore.showStockUsedReportPerMonth(StockReceiptStore.editedStockReceipt)
+  results2.value = StockReceiptStore.stockReceiptsGraph2.map((it: UsedReportPerMonth) => {
+    return {
+      MONTH: it.MONTH,
+      TotalUsed: it.TotalUsed,
+      name:it.name
+    }
+  })
+
+  chartData3.value = {
+    labels: results2.value.map((it: any) => {
+      return it.name
+    }),
+    datasets: [
+      {
+        label: 'Material Used Per Month',
+        backgroundColor: '#1E88E5',
+        data: results2.value.map((it: any) => {
+          return it.TotalUsed
+        })
+      }
+    ]
+  }
+}
 const chartOptions = reactive({
   responsive: false,
   maintainAspectRatio: true
@@ -114,6 +144,7 @@ const chartOptions = reactive({
 onMounted(async () => {
   await getReportPerDayByMonth()
   await getReportPerMonthByYear()
+  await getUsedReportPerMonth()
 })
 </script>
 
@@ -168,7 +199,7 @@ onMounted(async () => {
               <v-btn
                 style="width: 150px; height: 50px"
                 variant="flat"
-                @click="getReportPerDayByMonth(), getReportPerMonthByYear()"
+                @click="getReportPerDayByMonth(), getReportPerMonthByYear(),getUsedReportPerMonth()"
                 class="ms-10"
                 color="success"
                 >Save</v-btn
@@ -188,6 +219,9 @@ onMounted(async () => {
 
   <v-col>
     <Bar id="my-chart-id" :options="chartOptions" :data="chartData2" width="1600" height="300" />
+  </v-col>
+  <v-col>
+    <Bar id="my-chart-id" :options="chartOptions" :data="chartData3" width="1600" height="300" />
   </v-col>
 </template>
 

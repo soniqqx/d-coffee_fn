@@ -7,4 +7,9 @@
     MONTH: number ;
     total: number;
 }
-export { type ExpenseReportPermonth,type ExpenseReportPerYear}
+type UsedReportPerMonth =  {
+    MONTH: number ;
+    name:string;
+    TotalUsed: string;
+}
+export { type ExpenseReportPermonth,type ExpenseReportPerYear,type UsedReportPerMonth}

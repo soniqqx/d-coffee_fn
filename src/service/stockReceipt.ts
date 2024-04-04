@@ -86,6 +86,23 @@ async function showStockExpenseReportPerYear(stockReceipt: StockReceipt) {
   clearDate(checkDate)
   return data
 }
+async function showStockUsedReportPerMonth(stockReceipt: StockReceipt) {
+  const checkDate: checkDate = {
+    month: '',
+    year: ''
+  }
+  const extractedDate = extractDayAndMonth(stockReceipt.receiptDate)
+  checkDate.month = extractedDate.month
+  checkDate.year = extractedDate.year
+  console.log(checkDate.month)
+  console.log(checkDate.year)
+  const data = await http.get(
+    `/report-check-stock/show-used-stock-per-month/${checkDate.month}/${checkDate.year}`
+  )
+  clearDate(checkDate)
+  return data
+}
+
 export default {
   addStockReceipt,
   getStockReceipt,
@@ -93,5 +110,6 @@ export default {
   CheckAvg,
   ShowAvg,
   showStockExpenseReportPermonth,
-  showStockExpenseReportPerYear
+  showStockExpenseReportPerYear,
+  showStockUsedReportPerMonth
 }
