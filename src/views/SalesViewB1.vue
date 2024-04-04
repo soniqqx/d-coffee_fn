@@ -269,8 +269,23 @@ const tab = ref(null)
     <v-tab :value="2" style="margin-right: 100px;" class="custom-tab" :to="{ name: 'sales2' }">Branch-2</v-tab>
     <v-tab :value="3" class="custom-tab" :to="{ name: 'sales3' }">Branch-3</v-tab>
   </v-tabs>
-  <h1 style="text-align: center;">Daily Sales</h1>
   <v-row>
+      <v-col cols="6">
+        <v-card elevation="10" rounded class="pa-5">
+          <h1 style="text-align: center;">Yearly Sales</h1>
+          <Bar id="my-chart-id" :options="chartOptions" :data="chartData3" width="750" height="300" />
+        </v-card>
+      </v-col>
+    <v-col cols="6">
+      <v-card elevation="10" rounded class="pa-5">
+        <h1 style="text-align: center;">Total Sales</h1>
+        <Line id="my-chart-id" :options="chartOptions" :data="chartData4" width="750" height="300" />
+      </v-card>
+    </v-col>
+  </v-row>
+  <v-card elevation="10" rounded class="mt-10 pa-5">
+  <h1 style="text-align: center;">Daily Sales</h1>
+  <v-row elevation="10" rounded>
     <v-col cols="1">
       <v-combobox label="Month" variant="outlined" v-model="month"
         :items="['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12']"></v-combobox>
@@ -288,6 +303,8 @@ const tab = ref(null)
       <Bar id="my-chart-id" :options="chartOptions" :data="chartData1" width="1600" height="300" />
     </v-col>
   </v-row>
+  </v-card>
+  <v-card elevation="10" rounded class="mt-10 pa-5">
   <h1 style="text-align: center;">Monthly Sales</h1>
   <v-row>
     <v-col cols="1">
@@ -303,16 +320,7 @@ const tab = ref(null)
       <Bar id="my-chart-id" :options="chartOptions" :data="chartData2" width="1600" height="300" />
     </v-col>
   </v-row>
-  <h1 style="text-align: center;">Yearly Sales</h1>
-  <v-col cols="9"></v-col>
-  <v-col>
-    <Bar id="my-chart-id" :options="chartOptions" :data="chartData3" width="1600" height="300" />
-  </v-col>
-  <h1 style="text-align: center;">Total Sales</h1>
-  <v-col cols="9"></v-col>
-  <v-col>
-    <Line id="my-chart-id" :options="chartOptions" :data="chartData4" width="1600" height="300" />
-  </v-col>
+</v-card>
 </template>
 
 <style scoped>
