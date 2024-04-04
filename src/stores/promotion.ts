@@ -24,6 +24,7 @@ export const usePromotionStore = defineStore('promotion', () => {
     start_date: '',
     end_date: '',
     image: 'noimage.png',
+    member: false,
     files: []
   }
   const editedPromotion = ref<Promotion & { files: File[] }>(
@@ -80,12 +81,21 @@ export const usePromotionStore = defineStore('promotion', () => {
     const currentDate = new Date()
     const startDate = new Date(promotion.start_date)
     const endDate = new Date(promotion.end_date)
+    const hasMember = recieptStore.receipt.member
+
     if (startDate <= currentDate && currentDate <= endDate) {
-      return true
-    } else {
-      return false
+        // กรณีอยู่ระหว่างช่วง promotion
+        if (promotion.member && hasMember) {
+            // ถ้า promotion กำหนดให้มี member และ receipt มี member
+            return true
+        } else if (!promotion.member) {
+            // ถ้า promotion ไม่กำหนดให้มี member
+            return true
+        }
     }
-  }
+
+    return false
+}
 
   function usePromotoin(id: number) {
     getPromotion(id)

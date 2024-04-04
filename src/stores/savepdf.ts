@@ -1,8 +1,10 @@
 import { defineStore } from 'pinia'
 import jsPDF from 'jspdf'
 import html2canvas from 'html2canvas'
+import { useReceiptStore } from './receipt'
 
 export const useSavePDFStore = defineStore('savepdf', () => {
+  const recieptStore = useReceiptStore()
   function saveRecriptAsPDF() {
     const dialog = document.querySelector('.v-card') as HTMLElement
     if (!dialog) return
@@ -20,7 +22,7 @@ export const useSavePDFStore = defineStore('savepdf', () => {
       const imgHeight = (canvas.height * imgWidth) / canvas.width
 
       pdf.addImage(imgData, 'JPEG', 0, 0, imgWidth, imgHeight)
-      pdf.save('receipt.pdf')
+      pdf.save(`receipt${recieptStore.receipt.created}.pdf`)
     })
   }
   return { saveRecriptAsPDF }

@@ -315,7 +315,7 @@ export const useReceiptStore = defineStore('receipt', () => {
       (receipt.value!.paymentType = ''),
       (receipt.value!.memberId = 0),
       (receipt.value!.promotionId = 0),
-      (receipt.value!.member = memberStore.initialMember),
+      (receipt.value!.member = undefined),
       (receipt.value!.user = authStore.getCurrentUser()!)
     receiptItems.value = []
     console.log(receipt.value)

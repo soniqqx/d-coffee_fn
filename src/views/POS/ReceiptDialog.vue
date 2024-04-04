@@ -117,7 +117,7 @@ const handleQRCodeClick = () => {
                   <v-divider></v-divider>
                   <v-row>
                     <v-col cols="6">Total :</v-col>
-                    <v-col cols="6">{{ receiptStore.receipt?.total }}</v-col>
+                    <v-col cols="6">{{ receiptStore.receipt?.totalNet }}</v-col>
                     <v-img v-bind:src="receiptStore.ppQrCode" id="pp_url" width="150" height="146"> </v-img>
                   </v-row>
                 </v-col>
