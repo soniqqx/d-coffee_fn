@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
-import { Bar } from 'vue-chartjs'
+import { Bar, Line } from 'vue-chartjs'
 import {
   Chart as ChartJS,
   Title,
@@ -8,13 +8,15 @@ import {
   Legend,
   BarElement,
   CategoryScale,
-  LinearScale
+  LinearScale,
+  LineElement,
+  PointElement
 } from 'chart.js'
 import axios from 'axios'
 import type { SaleReportResult } from '@/types/SaleReport'
 import saleReportService from '@/service/salereport'
 
-ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale)
+ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale, LineElement, PointElement)
 const results = ref<SaleReportResult[]>([])
 
 const chartData1 = ref({
@@ -44,6 +46,17 @@ const chartData3 = ref({
   datasets: [
     {
       label: 'Sales Report per Year',
+      backgroundColor: '#f87979',
+      data: []
+    }
+  ]
+})
+
+const chartData4 = ref({
+  labels: [],
+  datasets: [
+    {
+      label: 'Total Sales',
       backgroundColor: '#f87979',
       data: []
     }
@@ -189,6 +202,28 @@ async function getReportPerYear() {
   }
 }
 
+async function getReportTotalSale() {
+  const res = await axios.get('http://localhost:3000/salereport/reportSaleTotalB2')
+  console.log(res)
+  const labels = res.data.map((it: any) => {
+    return it.total_sale
+  })
+  const data = res.data.map((it: any) => {
+    return it.total_sum
+  })
+  console.log(labels, data)
+  chartData4.value = {
+    labels: labels,
+    datasets: [
+      {
+        label: 'Total Sales',
+        backgroundColor: '#f87979',
+        data: data
+      }
+    ]
+  }
+}
+
 const chartOptions = reactive({
   responsive: false,
   maintainAspectRatio: true
@@ -210,6 +245,7 @@ function confirmSearchMonth(year: string) {
 
 onMounted(async () => {
   await getReportPerYear()
+  await getReportTotalSale()
   // await getSaleReport2();
   // await getReportPerDayByMonthYear('04', '2024');
 })
@@ -271,6 +307,12 @@ const tab = ref(null)
   <v-col cols="9"></v-col>
   <v-col>
     <Bar id="my-chart-id" :options="chartOptions" :data="chartData3" width="1600" height="300" />
+  </v-col>
+
+  <h1 style="text-align: center;">Total Sales</h1>
+  <v-col cols="9"></v-col>
+  <v-col>
+    <Line id="my-chart-id" :options="chartOptions" :data="chartData4" width="1600" height="300" />
   </v-col>
 </template>
 
