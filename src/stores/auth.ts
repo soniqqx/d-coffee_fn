@@ -16,18 +16,18 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       const res = await authService.login(email, password)
       console.log(res.data)
-      if (res.data.user) {
+      // if (res.data.user) {
         console.log('user')
         localStorage.setItem('user', JSON.stringify(res.data.user))
         localStorage.setItem('access_token', res.data.access_token)
         messageStore.showMessage('Login success')
         router.push('/')
-      } else {
-        console.log('member')
-        localStorage.setItem('member', JSON.stringify(res.data.user))
-        localStorage.setItem('access_token', res.data.access_token)
-        router.push('/')
-      }
+      // } else {
+      //   console.log('member')
+      //   localStorage.setItem('member', JSON.stringify(res.data.user))
+      //   localStorage.setItem('access_token', res.data.access_token)
+      //   router.push('/')
+      // }
     } catch (e: any) {
       console.log(e.message)
       messageStore.showMessage(e.message)
