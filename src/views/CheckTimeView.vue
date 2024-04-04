@@ -109,7 +109,7 @@ async function checkOut() {
   if (user) {
     await fetchData()
     const currentTime = new Date()
-    console.log('TimeINonOUT', user.timein)
+    console.log('idDB', idDB)
     try {
       if (userCheckInOutData.value[user.id] && userCheckInOutData.value[user.id].checkIn) {
         // ตรวจสอบว่ามีข้อมูลการลงเวลาเข้าของผู้ใช้นี้ใน userCheckInOutData และมีข้อมูล checkIn
@@ -174,9 +174,10 @@ async function fetchData() {
   }
 }
 
-onMounted(() => {
-  fetchData()
-})
+function formatDate(dateString: string | number | Date) {
+  const date = new Date(dateString)
+  return date.toLocaleString()
+}
 </script>
 
 <template>
@@ -203,7 +204,7 @@ onMounted(() => {
         <th>ID</th>
         <th>Employee ID</th>
         <th>Name</th>
-        <th>Position</th>
+        <!-- <th>Position</th> -->
         <th>Check In</th>
         <th>Check Out</th>
         <th>Work Hours</th>
@@ -235,10 +236,10 @@ onMounted(() => {
               <td>{{ item.id }}</td>
               <td>{{ item.employeeId }}</td>
               <td>{{ item.name }}</td>
-              <td>{{ item.role }}</td>
+              <!-- <td>{{ item.role }}</td> -->
               <!-- Assuming 'role' contains the position -->
-              <td>{{ item.checkIn }}</td>
-              <td>{{ item.checkOut }}</td>
+              <td>{{ formatDate(item.checkIn) }}</td>
+              <td>{{ item.checkOut !== null ? formatDate(item.checkOut) : '' }}</td>
               <td>{{ item.workHours }}</td>
             </tr>
             <br />
