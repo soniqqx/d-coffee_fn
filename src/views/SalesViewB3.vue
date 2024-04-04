@@ -10,13 +10,16 @@ import {
   CategoryScale,
   LinearScale,
   LineElement,
-  PointElement
+  PointElement,
+  RadialLinearScale,
+  ArcElement
 } from 'chart.js'
+import { PolarArea } from 'vue-chartjs'
 import axios from 'axios'
 import type { SaleReportResult } from '@/types/SaleReport'
 import saleReportService from '@/service/salereport'
 
-ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale, LineElement, PointElement)
+ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale, LineElement, PointElement, RadialLinearScale, ArcElement)
 const results = ref<SaleReportResult[]>([])
 
 const chartData1 = ref({
@@ -63,6 +66,16 @@ const chartData4 = ref({
   ]
 })
 
+const chartData5 = ref({
+  labels: [],
+  datasets: [
+    {
+      label: 'Total Sale Per Month',
+      backgroundColor: '#f87979',
+      data: []
+    }
+  ]
+})
 // const chartData2 = ref({
 //     labels: [],
 //     datasets: [
@@ -117,6 +130,28 @@ const chartData4 = ref({
 //     ]
 // }
 // }
+
+async function getReportTotalSaleMonth() {
+  const res = await axios.get('http://localhost:3000/salereport/reportSaleTotalMonthB3')
+  console.log(res)
+  const labels = res.data.map((it: any) => {
+    return it.total_sale
+  })
+  const data = res.data.map((it: any) => {
+    return it.total_sum
+  })
+  console.log(labels, data)
+  chartData5.value = {
+    labels: labels,
+    datasets: [
+      {
+        label: 'Total Sale Per Month',
+        backgroundColor: 'rgba(72,101,247,0.7)',
+        data: data
+      }
+    ]
+  }
+}
 
 async function getReportPerDayByMonthYear(month: string, year: string) {
   const res = await saleReportService.getSaleReportperDayB3({ month: month, year: year })
@@ -246,6 +281,7 @@ function confirmSearchMonth(year: string) {
 onMounted(async () => {
   await getReportPerYear()
   await getReportTotalSale()
+  await getReportTotalSaleMonth()
   // await getSaleReport2();
   // await getReportPerDayByMonthYear('04', '2024');
 })
@@ -270,16 +306,22 @@ const tab = ref(null)
     <v-tab :value="3" class="custom-tab" :to="{ name: 'sales3' }">Branch-3</v-tab>
   </v-tabs>
   <v-row>
-      <v-col cols="6">
-        <v-card elevation="10" rounded class="pa-5">
-          <h1 style="text-align: center;">Yearly Sales</h1>
-          <Bar id="my-chart-id" :options="chartOptions" :data="chartData3" width="750" height="300" />
-        </v-card>
-      </v-col>
-    <v-col cols="6">
+    <v-col cols="4">
+      <v-card elevation="10" rounded class="pa-5">
+        <h1 style="text-align: center;">Yearly Sales</h1>
+        <Bar id="my-chart-id" :options="chartOptions" :data="chartData3" width="500" height="300" />
+      </v-card>
+    </v-col>
+    <v-col cols="4">
       <v-card elevation="10" rounded class="pa-5">
         <h1 style="text-align: center;">Total Sales</h1>
-        <Line id="my-chart-id" :options="chartOptions" :data="chartData4" width="750" height="300" />
+        <Line id="my-chart-id" :options="chartOptions" :data="chartData4" width="500" height="300" />
+      </v-card>
+    </v-col>
+    <v-col cols="4">
+      <v-card elevation="10" rounded class="pa-5">
+        <h1 style="text-align: center;">Total Sale Per Month</h1>
+        <PolarArea id="my-chart-id" :options="chartOptions" :data="chartData5" width="500" height="300" />
       </v-card>
     </v-col>
   </v-row>
