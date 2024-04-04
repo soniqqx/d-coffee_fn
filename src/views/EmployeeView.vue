@@ -234,6 +234,18 @@ const filteredEmployees = computed(() => {
 
                         <v-col cols="12" sm="6">
                           <v-combobox
+                            v-model="userStore.editedUser.roles"
+                            :items="roleStore.roles"
+                            item-title="name"
+                            item-value="id"
+                            label="Select roles"
+                            multiple
+                            :return-object="true"
+                          ></v-combobox>
+                        </v-col>
+
+                        <v-col cols="12" sm="6">
+                          <v-combobox
                             label="Gender"
                             :items="['Male', 'Female', 'Others']"
                             v-model="userStore.editedUser.gender"
