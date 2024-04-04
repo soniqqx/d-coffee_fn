@@ -13,7 +13,7 @@ onMounted(() => {
 
 <template>
   <div>
-    <v-app-bar color="teal-darken-4" image="./img/bg/rustic.jpg">
+    <v-app-bar color="teal-darken-4" image="src/assets/1.jpg">
       <template v-slot:image>
         <v-img gradient="to top right, rgba(101, 43, 14, .8), rgba(139, 69, 19, .8)"></v-img>
       </template>
@@ -29,10 +29,7 @@ onMounted(() => {
       <v-list-item :to="{ name: 'login' }">
         <!-- <v-icon size="50px">mdi-account-circle</v-icon> -->
         <!-- <p>User: {{ userStore.getCurrentUser()?.image }}</p> -->
-        <v-img
-          :src="'http://localhost:3000/images/users/' + userStore.getCurrentUser()?.image"
-          width="50"
-        ></v-img>
+        <v-img :src="'http://localhost:3000/images/users/' + userStore.getCurrentUser()?.image" width="50"></v-img>
       </v-list-item>
       <div style="padding-right: 3%; padding-left: 5px">
         <p>User: {{ userStore.getCurrentUser()?.fullName }}</p>
