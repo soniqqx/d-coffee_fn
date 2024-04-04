@@ -106,7 +106,7 @@ const chartData3 = ref({
 // }
 
 async function getReportPerDayByMonthYear(month: string, year: string) {
-  const res = await saleReportService.getSaleReportperDay({ month: month, year: year })
+  const res = await saleReportService.getSaleReportperDayB2({ month: month, year: year })
   console.log(res)
 
   if (res.data) {
@@ -137,7 +137,7 @@ async function getReportPerDayByMonthYear(month: string, year: string) {
 }
 
 async function getReportPerMonthByYear(year: string) {
-  const res = await saleReportService.getSaleReportperMonth({ year: year })
+  const res = await saleReportService.getSaleReportperMonthB2({ year: year })
   console.log(res)
 
   if (res.data) {
@@ -168,7 +168,7 @@ async function getReportPerMonthByYear(year: string) {
 }
 
 async function getReportPerYear() {
-  const res = await axios.get('http://localhost:3000/salereport/reportSaleperYear')
+  const res = await axios.get('http://localhost:3000/salereport/reportSaleperYearB2')
   console.log(res)
   const labels = res.data.map((it: any) => {
     return it.order_year
