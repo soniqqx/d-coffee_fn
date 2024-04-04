@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
-import { Bar } from 'vue-chartjs'
+import { Bar, Line } from 'vue-chartjs'
 import {
   Chart as ChartJS,
   Title,
@@ -8,13 +8,18 @@ import {
   Legend,
   BarElement,
   CategoryScale,
-  LinearScale
+  LinearScale,
+  LineElement,
+  PointElement,
+  RadialLinearScale,
+  ArcElement
 } from 'chart.js'
+import { PolarArea } from 'vue-chartjs'
 import axios from 'axios'
 import type { SaleReportResult } from '@/types/SaleReport'
 import saleReportService from '@/service/salereport'
 
-ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale)
+ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale, LineElement, PointElement, RadialLinearScale, ArcElement)
 const results = ref<SaleReportResult[]>([])
 
 const chartData1 = ref({
@@ -50,6 +55,27 @@ const chartData3 = ref({
   ]
 })
 
+const chartData4 = ref({
+  labels: [],
+  datasets: [
+    {
+      label: 'Total Sales',
+      backgroundColor: '#f87979',
+      data: []
+    }
+  ]
+})
+
+const chartData5 = ref({
+  labels: [],
+  datasets: [
+    {
+      label: 'Total Sale Per Month',
+      backgroundColor: '#f87979',
+      data: []
+    }
+  ]
+})
 // const chartData2 = ref({
 //     labels: [],
 //     datasets: [
@@ -106,7 +132,7 @@ const chartData3 = ref({
 // }
 
 async function getReportPerDayByMonthYear(month: string, year: string) {
-  const res = await saleReportService.getSaleReportperDay({ month: month, year: year })
+  const res = await saleReportService.getSaleReportperDayB2({ month: month, year: year })
   console.log(res)
 
   if (res.data) {
@@ -137,7 +163,7 @@ async function getReportPerDayByMonthYear(month: string, year: string) {
 }
 
 async function getReportPerMonthByYear(year: string) {
-  const res = await saleReportService.getSaleReportperMonth({ year: year })
+  const res = await saleReportService.getSaleReportperMonthB2({ year: year })
   console.log(res)
 
   if (res.data) {
@@ -168,7 +194,7 @@ async function getReportPerMonthByYear(year: string) {
 }
 
 async function getReportPerYear() {
-  const res = await axios.get('http://localhost:3000/salereport/reportSaleperYear')
+  const res = await axios.get('http://localhost:3000/salereport/reportSaleperYearB2')
   console.log(res)
   const labels = res.data.map((it: any) => {
     return it.order_year
@@ -183,6 +209,51 @@ async function getReportPerYear() {
       {
         label: 'Sales Report per Year',
         backgroundColor: '#f87979',
+        data: data
+      }
+    ]
+  }
+}
+
+async function getReportTotalSale() {
+  const res = await axios.get('http://localhost:3000/salereport/reportSaleTotalB2')
+  console.log(res)
+  const labels = res.data.map((it: any) => {
+    return it.total_sale
+  })
+  const data = res.data.map((it: any) => {
+    return it.total_sum
+  })
+  console.log(labels, data)
+  chartData4.value = {
+    labels: labels,
+    datasets: [
+      {
+        label: 'Total Sales',
+        backgroundColor: '#f87979',
+        data: data
+      }
+    ]
+  }
+}
+
+
+async function getReportTotalSaleMonth() {
+  const res = await axios.get('http://localhost:3000/salereport/reportSaleTotalMonthB2')
+  console.log(res)
+  const labels = res.data.map((it: any) => {
+    return it.total_sale
+  })
+  const data = res.data.map((it: any) => {
+    return it.total_sum
+  })
+  console.log(labels, data)
+  chartData5.value = {
+    labels: labels,
+    datasets: [
+      {
+        label: 'Total Sale Per Month',
+        backgroundColor: 'rgba(72,101,247,0.7)',
         data: data
       }
     ]
@@ -210,6 +281,8 @@ function confirmSearchMonth(year: string) {
 
 onMounted(async () => {
   await getReportPerYear()
+  await getReportTotalSale()
+  await getReportTotalSaleMonth
   // await getSaleReport2();
   // await getReportPerDayByMonthYear('04', '2024');
 })
@@ -229,49 +302,68 @@ const tab = ref(null)
 
 <template>
   <v-tabs v-model="tab" color="brown" align-tabs="center" style="height: 60px;">
-    <v-tab :value="1" style="margin-right: 100px;" class="custom-tab">Branch-1</v-tab>
-    <v-tab :value="2" style="margin-right: 100px;" class="custom-tab">Branch-2</v-tab>
-    <v-tab :value="3" class="custom-tab">Branch-3</v-tab>
+    <v-tab :value="1" style="margin-right: 100px;" class="custom-tab" :to="{ name: 'sales1' }">Branch-1</v-tab>
+    <v-tab :value="2" style="margin-right: 100px;" class="custom-tab" :to="{ name: 'sales2' }">Branch-2</v-tab>
+    <v-tab :value="3" class="custom-tab" :to="{ name: 'sales3' }">Branch-3</v-tab>
   </v-tabs>
-  <h1 style="text-align: center;">Daily Sales</h1>
   <v-row>
-    <v-col cols="1">
-      <v-combobox label="Month" variant="outlined" v-model="month"
-        :items="['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12']"></v-combobox>
+    <v-col cols="4">
+      <v-card elevation="10" rounded class="pa-5">
+        <h1 style="text-align: center;">Yearly Sales</h1>
+        <Bar id="my-chart-id" :options="chartOptions" :data="chartData3" width="500" height="300" />
+      </v-card>
     </v-col>
-    <v-col cols="1">
-      <v-combobox label="Year" variant="outlined" v-model="year" :items="['2023', '2024', '2025']"></v-combobox>
+    <v-col cols="4">
+      <v-card elevation="10" rounded class="pa-5">
+        <h1 style="text-align: center;">Total Sales</h1>
+        <Line id="my-chart-id" :options="chartOptions" :data="chartData4" width="500" height="300" />
+      </v-card>
     </v-col>
-    <v-col cols="1">
-      <v-btn prepend-icon="mdi-check-circle" height="50" elevated color="success" @click="confirmSearch(month, year)">
-        Confirm
-      </v-btn>
-    </v-col>
-    <v-col cols="9"></v-col>
-    <v-col>
-      <Bar id="my-chart-id" :options="chartOptions" :data="chartData1" width="1600" height="300" />
+    <v-col cols="4">
+      <v-card elevation="10" rounded class="pa-5">
+        <h1 style="text-align: center;">Total Sale Per Month</h1>
+        <PolarArea id="my-chart-id" :options="chartOptions" :data="chartData5" width="500" height="300" />
+      </v-card>
     </v-col>
   </v-row>
-  <h1 style="text-align: center;">Monthly Sales</h1>
-  <v-row>
-    <v-col cols="1">
-      <v-combobox label="Year" variant="outlined" v-model="year1" :items="['2023', '2024', '2025']"></v-combobox>
-    </v-col>
-    <v-col cols="1">
-      <v-btn prepend-icon="mdi-check-circle" height="50" elevated color="success" @click="confirmSearchMonth(year1)">
-        Confirm
-      </v-btn>
-    </v-col>
-    <v-col cols="9"></v-col>
-    <v-col>
-      <Bar id="my-chart-id" :options="chartOptions" :data="chartData2" width="1600" height="300" />
-    </v-col>
-  </v-row>
-  <h1 style="text-align: center;">Yearly Sales</h1>
-  <v-col cols="9"></v-col>
-  <v-col>
-    <Bar id="my-chart-id" :options="chartOptions" :data="chartData3" width="1600" height="300" />
-  </v-col>
+  <v-card elevation="10" rounded class="mt-10 pa-5">
+    <h1 style="text-align: center;">Daily Sales</h1>
+    <v-row elevation="10" rounded>
+      <v-col cols="1">
+        <v-combobox label="Month" variant="outlined" v-model="month"
+          :items="['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12']"></v-combobox>
+      </v-col>
+      <v-col cols="1">
+        <v-combobox label="Year" variant="outlined" v-model="year" :items="['2023', '2024', '2025']"></v-combobox>
+      </v-col>
+      <v-col cols="1">
+        <v-btn prepend-icon="mdi-check-circle" height="50" elevated color="success" @click="confirmSearch(month, year)">
+          Confirm
+        </v-btn>
+      </v-col>
+      <v-col cols="9"></v-col>
+      <v-col>
+        <Bar id="my-chart-id" :options="chartOptions" :data="chartData1" width="1600" height="300" />
+      </v-col>
+    </v-row>
+  </v-card>
+  <v-card elevation="10" rounded class="mt-10 pa-5">
+    <h1 style="text-align: center;">Monthly Sales</h1>
+    <v-row>
+      <v-col cols="1">
+        <v-combobox label="Year" variant="outlined" v-model="year1" :items="['2023', '2024', '2025']"></v-combobox>
+      </v-col>
+      <v-col cols="1">
+        <v-btn prepend-icon="mdi-check-circle" height="50" elevated color="success" @click="confirmSearchMonth(year1)">
+          Confirm
+        </v-btn>
+      </v-col>
+      <v-col cols="9"></v-col>
+      <v-col>
+        <Bar id="my-chart-id" :options="chartOptions" :data="chartData2" width="1600" height="300" />
+      </v-col>
+    </v-row>
+  </v-card>
 </template>
 
 <style scoped>

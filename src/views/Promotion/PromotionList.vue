@@ -15,7 +15,11 @@ const emit = defineEmits<{
 
 const selected = async function (promotion: Promotion) {
   console.log('ProductList: ' + promotion.id)
-  emit('selectedPromotions', promotion)
+  if (promotionStore.checkstate(promotion)) {
+    emit('selectedPromotions', promotion)
+  } else {
+    console.log('Promotion not eligible')
+  }
 }
 
 </script>
@@ -24,7 +28,7 @@ const selected = async function (promotion: Promotion) {
   <div style="height: 600px; overflow-y: auto">
     <v-container>
       <v-row>
-        <v-col cols="12" md="4" v-for="item of props.promotions" :key="item.id">
+        <v-col cols="12" md="4" v-for="item of props.promotions" :key="item.id" >
           <PromotionCard :class="promotionStore.checkstate(item) === true ? 'enableCard' : 'disebleCard'"
             :promotion="item" @selectedPromotions="selected"></PromotionCard>
         </v-col>

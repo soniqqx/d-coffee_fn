@@ -157,7 +157,8 @@ const router = createRouter({
         layout: 'MainLayout',
         requireAuth: true
       }
-    }, {
+    },
+    {
       path: '/pending',
       name: 'pending',
       // route level code-splitting
@@ -172,7 +173,8 @@ const router = createRouter({
         layout: 'MainLayout',
         requireAuth: true
       }
-    }, {
+    },
+    {
       path: '/paid',
       name: 'paid',
       // route level code-splitting
@@ -343,8 +345,8 @@ const router = createRouter({
       }
     },
     {
-      path: '/sales',
-      name: 'sales',
+      path: '/sales1',
+      name: 'sales1',
       // route level code-splitting
       // this generates a separate chunk (About.[hash].js) for this route
       // which is lazy-loaded when the route is visited.
@@ -375,13 +377,29 @@ const router = createRouter({
       }
     },
     {
-      path: '/sales2',
-      name: 'sales2',
+      path: '/sales3',
+      name: 'sales3',
       // route level code-splitting
       // this generates a separate chunk (About.[hash].js) for this route
       // which is lazy-loaded when the route is visited.
       components: {
         default: () => import('../views/SalesViewB3.vue'),
+        menu: () => import('../components/MainMenu.vue'),
+        header: () => import('../components/MainAppBar.vue')
+      },
+      meta: {
+        layout: 'MainLayout',
+        requireAuth: true
+      }
+    },
+    {
+      path: '/sales',
+      name: 'sales',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      components: {
+        default: () => import('../views/SalesView.vue'),
         menu: () => import('../components/MainMenu.vue'),
         header: () => import('../components/MainAppBar.vue')
       },

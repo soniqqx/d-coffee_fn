@@ -8,6 +8,7 @@ type Promotion = {
   minPrice: number
   start_date: string
   image: string
+  member: boolean
   end_date: string
 }
 function getImageUrl(promotion: Promotion) {
