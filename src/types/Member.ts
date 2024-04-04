@@ -3,6 +3,7 @@ type Member = {
   name: string
   tel: string
   point: number
+  password: string
 }
 
 export type { Member }
