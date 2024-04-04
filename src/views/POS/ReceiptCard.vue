@@ -93,7 +93,7 @@ function openPromotionDialog() {
       <v-card-actions>
         <v-btn color="red" variant="flat" style="width: 100px; height: 40px" class="ml-5 mr-9 mb-5" rounded="xl"
           @click="closeUseMemberPoint">Cancel</v-btn>
-        <v-btn color="success" variant="flat" style="width: 100px; height: 40px" rounded="xl" class="mb-5"
+        <v-btn color="success" variant="flat" style="width: 100px; height: 40px" rounded="xl" class="mb-5" :disabled="point < 0"
           @click="useMemberPointConfirm(point)">OK</v-btn>
         <v-spacer></v-spacer>
       </v-card-actions>
