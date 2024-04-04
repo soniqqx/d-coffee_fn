@@ -229,9 +229,9 @@ const tab = ref(null)
 
 <template>
   <v-tabs v-model="tab" color="brown" align-tabs="center" style="height: 60px;">
-    <v-tab :value="1" style="margin-right: 100px;" class="custom-tab">Branch-1</v-tab>
-    <v-tab :value="2" style="margin-right: 100px;" class="custom-tab">Branch-2</v-tab>
-    <v-tab :value="3" class="custom-tab">Branch-3</v-tab>
+    <v-tab :value="1" style="margin-right: 100px;" class="custom-tab" :to="{ name: 'sales1' }">Branch-1</v-tab>
+    <v-tab :value="2" style="margin-right: 100px;" class="custom-tab" :to="{ name: 'sales2' }">Branch-2</v-tab>
+    <v-tab :value="3" class="custom-tab" :to="{ name: 'sales3' }">Branch-3</v-tab>
   </v-tabs>
   <h1 style="text-align: center;">Daily Sales</h1>
   <v-row>
