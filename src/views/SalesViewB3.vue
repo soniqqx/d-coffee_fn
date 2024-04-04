@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue'
+import { onMounted, reactive, ref, computed } from 'vue'
 import { Bar, Line } from 'vue-chartjs'
 import {
   Chart as ChartJS,
@@ -21,6 +21,13 @@ import saleReportService from '@/service/salereport'
 
 ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale, LineElement, PointElement, RadialLinearScale, ArcElement)
 const results = ref<SaleReportResult[]>([])
+import type { User } from '@/types/User'
+import { useAuthStore } from '@/stores/auth'
+const userStore = useAuthStore()
+
+onMounted(() => {
+  userStore.getCurrentUser()
+})
 
 const chartData1 = ref({
   labels: [],
@@ -297,13 +304,30 @@ const tab = ref(null)
 //       (tab.value === 3 && Salary.status === 'Paid')
 //   )
 // })
+const isBranch = computed(() => {
+  const currentUser: User | null = userStore.getCurrentUser()
+  if (currentUser !== null && currentUser !== undefined) {
+    return currentUser.branch.id
+  }
+  return false
+})
+const isOwner = computed(() => {
+  const currentUser: User | null = userStore.getCurrentUser()
+  if (currentUser !== null && currentUser !== undefined) {
+    return currentUser.roles.some((role) => role.name === 'Owner')
+  }
+  return false
+})
 </script>
 
 <template>
-    <v-tabs v-model="tab" color="brown" align-tabs="center" style="height: 60px;">
-    <v-tab :value="1" style="margin-right: 100px;" class="custom-tab" :to="{ name: 'sales1' }">Branch-1</v-tab>
-    <v-tab :value="2" style="margin-right: 100px;" class="custom-tab" :to="{ name: 'sales2' }">Branch-2</v-tab>
-    <v-tab :value="3" class="custom-tab" :to="{ name: 'sales3' }">Branch-3</v-tab>
+  <v-tabs v-model="tab" color="brown" align-tabs="center" style="height: 60px;">
+    <v-tab :value="1" style="margin-right: 100px;" class="custom-tab" :to="{ name: 'sales1' }"
+      :disabled="isBranch != 1 && isOwner !== true">Branch-1</v-tab>
+    <v-tab :value="2" style="margin-right: 100px;" class="custom-tab" :to="{ name: 'sales2' }"
+      :disabled="isBranch != 2 && isOwner !== true">Branch-2</v-tab>
+    <v-tab :value="3" class="custom-tab" :to="{ name: 'sales3' }"
+      :disabled="isBranch != 3 && isOwner !== true">Branch-3</v-tab>
   </v-tabs>
   <v-row>
     <v-col cols="4">
@@ -326,43 +350,43 @@ const tab = ref(null)
     </v-col>
   </v-row>
   <v-card elevation="10" rounded class="mt-10 pa-5">
-  <h1 style="text-align: center;">Daily Sales</h1>
-  <v-row elevation="10" rounded>
-    <v-col cols="1">
-      <v-combobox label="Month" variant="outlined" v-model="month"
-        :items="['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12']"></v-combobox>
-    </v-col>
-    <v-col cols="1">
-      <v-combobox label="Year" variant="outlined" v-model="year" :items="['2023', '2024', '2025']"></v-combobox>
-    </v-col>
-    <v-col cols="1">
-      <v-btn prepend-icon="mdi-check-circle" height="50" elevated color="success" @click="confirmSearch(month, year)">
-        Confirm
-      </v-btn>
-    </v-col>
-    <v-col cols="9"></v-col>
-    <v-col>
-      <Bar id="my-chart-id" :options="chartOptions" :data="chartData1" width="1600" height="300" />
-    </v-col>
-  </v-row>
+    <h1 style="text-align: center;">Daily Sales</h1>
+    <v-row elevation="10" rounded>
+      <v-col cols="1">
+        <v-combobox label="Month" variant="outlined" v-model="month"
+          :items="['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12']"></v-combobox>
+      </v-col>
+      <v-col cols="1">
+        <v-combobox label="Year" variant="outlined" v-model="year" :items="['2023', '2024', '2025']"></v-combobox>
+      </v-col>
+      <v-col cols="1">
+        <v-btn prepend-icon="mdi-check-circle" height="50" elevated color="success" @click="confirmSearch(month, year)">
+          Confirm
+        </v-btn>
+      </v-col>
+      <v-col cols="9"></v-col>
+      <v-col>
+        <Bar id="my-chart-id" :options="chartOptions" :data="chartData1" width="1600" height="300" />
+      </v-col>
+    </v-row>
   </v-card>
   <v-card elevation="10" rounded class="mt-10 pa-5">
-  <h1 style="text-align: center;">Monthly Sales</h1>
-  <v-row>
-    <v-col cols="1">
-      <v-combobox label="Year" variant="outlined" v-model="year1" :items="['2023', '2024', '2025']"></v-combobox>
-    </v-col>
-    <v-col cols="1">
-      <v-btn prepend-icon="mdi-check-circle" height="50" elevated color="success" @click="confirmSearchMonth(year1)">
-        Confirm
-      </v-btn>
-    </v-col>
-    <v-col cols="9"></v-col>
-    <v-col>
-      <Bar id="my-chart-id" :options="chartOptions" :data="chartData2" width="1600" height="300" />
-    </v-col>
-  </v-row>
-</v-card>
+    <h1 style="text-align: center;">Monthly Sales</h1>
+    <v-row>
+      <v-col cols="1">
+        <v-combobox label="Year" variant="outlined" v-model="year1" :items="['2023', '2024', '2025']"></v-combobox>
+      </v-col>
+      <v-col cols="1">
+        <v-btn prepend-icon="mdi-check-circle" height="50" elevated color="success" @click="confirmSearchMonth(year1)">
+          Confirm
+        </v-btn>
+      </v-col>
+      <v-col cols="9"></v-col>
+      <v-col>
+        <Bar id="my-chart-id" :options="chartOptions" :data="chartData2" width="1600" height="300" />
+      </v-col>
+    </v-row>
+  </v-card>
 </template>
 
 <style scoped>
