@@ -125,7 +125,7 @@ const isAdmin = computed(() => {
           prepend-icon="mdi-finance"
           title="Sales"
           value="sales"
-          :to="{ name: 'sales' }"
+          :to="{ name: 'sales1' }"
         ></v-list-item>
       </v-list>
 

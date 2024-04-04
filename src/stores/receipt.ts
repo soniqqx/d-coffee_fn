@@ -291,6 +291,7 @@ export const useReceiptStore = defineStore('receipt', () => {
   }
 
   const order = async () => {
+    cleanUp()
     try {
       loadingStore.doLoad()
       await orderService.addOrder(receipt.value!, receiptItems.value)
@@ -319,7 +320,8 @@ export const useReceiptStore = defineStore('receipt', () => {
     receiptItems.value = []
     console.log(receipt.value)
   }
-  let element
+
+  let element: any
   const ppQrCode = ref('')
   function generatePromptPay() {
     const ppUrl = 'https://promptpay.io/'
@@ -336,9 +338,14 @@ export const useReceiptStore = defineStore('receipt', () => {
       document.body.appendChild(img)
       element = img
     }
-    console.log(ppQrCode)
     element.setAttribute('src', ppQrCode.value)
-    console.log(element)
+  }
+  function cleanUp() {
+    // ลบรหัส QR และอิลิเมนต์รูปภาพ
+    ppQrCode.value = ''
+    if (element) {
+      element.parentNode.removeChild(element)
+    }
   }
 
   return {
