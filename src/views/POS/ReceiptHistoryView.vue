@@ -49,7 +49,7 @@ onMounted(async () => {
 </script>
 <template>
   <v-parallax height="auto" overflow-y="hidden">
-    <h1><v-icon icon="mdi mdi-book-clock" class="mr-5"></v-icon> Backdated Receipt</h1>
+    <h1><v-icon icon="mdi mdi-book-clock" class="mr-5"></v-icon>Receipt History</h1>
     <v-card>
       <!-- <v-col cols="12" sm="6">
         <v-text-field v-model="search.query" prepend-inner-icon="mdi-magnify" density="compact" label="Search"
@@ -61,9 +61,9 @@ onMounted(async () => {
             <thead>
               <tr>
                 <th class="text-center">ID</th>
-                <th class="text-center">User</th>
+                <th class="text-center">Employee</th>
                 <th class="text-center">Time</th>
-                <th class="text-center">Member</th>
+                <th class="text-center">Member Tel</th>
                 <th class="text-center">Quantity</th>
                 <th class="text-center">Total</th>
                 <th class="text-center">paymentType</th>
@@ -82,9 +82,7 @@ onMounted(async () => {
                 <td class="text-center">{{ item.total }}</td>
                 <td class="text-center">{{ item.paymentType }}</td>
                 <td class="text-center">
-                  <v-icon size="small" class="me-2" @click="showReceiptPaper(item.id)"
-                    >mdi-eye</v-icon
-                  >
+                  <v-icon size="small" class="me-2" @click="showReceiptPaper(item.id)">mdi-eye</v-icon>
                 </td>
               </tr>
             </tbody>

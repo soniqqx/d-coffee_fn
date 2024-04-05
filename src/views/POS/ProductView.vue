@@ -113,7 +113,7 @@ const required = (v: string | boolean | number) => {
 };
 
 const page = ref(1)
-const itemsPerPage = ref<any>(10)
+const itemsPerPage = ref<any>(5)
 const pageCount = computed(() => {
   return Math.ceil(productStore.products.length / itemsPerPage.value)
 })
@@ -159,15 +159,15 @@ const pageCount = computed(() => {
                     </v-col>
                     <v-col cols="12" sm="12" md="6">
                       <v-file-input v-model="productStore.editedProduct.files" variant="outlined" :rules="[
-          (value) => {
-            return (
-              !value ||
-              !value.length ||
-              value[0].size < 2000000 ||
-              'Image size should be less than 2 MB!'
-            )
-          }
-        ]" accept="image/png, image/jpeg, image/bmp" label="Image" placeholder="Pick an avatar"
+                        (value) => {
+                          return (
+                            !value ||
+                            !value.length ||
+                            value[0].size < 2000000 ||
+                            'Image size should be less than 2 MB!'
+                          )
+                        }
+                      ]" accept="image/png, image/jpeg, image/bmp" label="Image" placeholder="Pick an avatar"
                         prepend-icon="mdi-camera"></v-file-input>
                     </v-col>
                   </v-row>
@@ -175,8 +175,8 @@ const pageCount = computed(() => {
                     <v-row justify="center">
                       <v-col cols="12" sm="12" md="4">
                         <v-img :src="`http://localhost:3000/images/products/` +
-          productStore.editedProduct.image
-          " width="200px"></v-img>
+                          productStore.editedProduct.image
+                          " width="200px"></v-img>
                       </v-col>
                     </v-row>
                   </v-row>

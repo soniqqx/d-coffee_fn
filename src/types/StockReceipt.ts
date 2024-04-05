@@ -4,8 +4,8 @@ import type { User } from './User'
 type StockReceipt = {
   id: number
   receiptDate: Date
-  totalPrice: number
-  totalQuantity: number
+  totalPrice?: number
+  totalQuantity?: number
   employeeName: string
   employeeId: number
   stockReceiptItems?: StockReceiptItem[]

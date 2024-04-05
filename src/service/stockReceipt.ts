@@ -10,7 +10,8 @@ type StockReceiptDto = {
     stockId: number
     quantity: number
     price: number
-  }[]
+  }[],
+  userId: number
 }
 
 function getStockReceipt(id: number) {
@@ -21,8 +22,10 @@ function getStockReceipts() {
 }
 function addStockReceipt(stockReceipt: StockReceipt, stockReceiptItem: StockReceiptItem[]) {
   const stockReceiptDto: StockReceiptDto = {
-    stockReceiptItems: []
+    stockReceiptItems: [],
+    userId: 0
   }
+  stockReceiptDto.userId = authStore.getCurrentUser()?.id!
   stockReceiptDto.stockReceiptItems = stockReceiptItem.map((item) => ({
     stockId: item.stockId,
     quantity: item.quantity,

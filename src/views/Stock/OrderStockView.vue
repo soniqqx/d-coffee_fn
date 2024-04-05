@@ -4,6 +4,7 @@ import { useStockStore } from '@/stores/stock'
 import { useStockReceiptStore } from '@/stores/stockreceipt'
 import type { Stock } from '@/types/Stock'
 import type { StockReceipt } from '@/types/StockReceipt'
+import type { User } from '@/types/User'
 import { computed, nextTick, ref } from 'vue'
 import { onMounted } from 'vue'
 import type { VForm } from 'vuetify/components'
@@ -50,7 +51,7 @@ const search = ref('')
 const dialog = ref(false)
 const tab = ref('')
 const pageCount = computed(() => {
-  return Math.ceil(OrderReceiptStore.stockReceiptItems.length / itemsPerPage.value)
+  return Math.ceil(filteredOrderStock.value.length / itemsPerPage.value)
 })
 const refForm = ref<VForm | null>(null)
 const form = ref(false)
@@ -120,6 +121,19 @@ function formatDate(date: Date) {
   })
   return formattedDate
 }
+const filteredStock = computed(() => {
+  const currentUser = authStore.getCurrentUser()
+  const currentUserRole: User | null = authStore.getCurrentUser()
+  const userId = currentUser ? currentUser.branch.id : null
+
+  return stockStore.stocks.filter((stock) => {
+    const nameMatch = stock.name.toUpperCase().includes(search.value.toUpperCase())
+    const branchMatch = stock.branch?.id === userId
+
+    if (currentUserRole!.roles.some((role) => role.name === 'Owner')) return nameMatch
+    else return nameMatch && branchMatch
+  })
+})
 
 onMounted(async () => {
   await stockStore.getStocks()
@@ -188,7 +202,7 @@ onMounted(async () => {
                   </thead>
                   <tbody>
                     <tr v-for="(item, index) of OrderReceiptStore.editedStockReceipt
-    .stockReceiptItems!" :key="item.id">
+                      .stockReceiptItems!" :key="item.id">
                       <td>{{ index + 1 }}</td>
                       <td>{{ item.name }}</td>
                       <td>{{ item.quantity }}</td>
@@ -230,7 +244,7 @@ onMounted(async () => {
           <v-row>
             <v-col cols="12" sm="12" md="4">
               <v-select v-model="OrderReceiptStore.editedStockReceiptItem.stock" label="Please Select Stock"
-                :items="stockStore.stocks" item-title="name" return-object>
+                :items="filteredStock" item-title="name" return-object>
               </v-select>
             </v-col>
             <v-col cols="12" sm="12" md="4">
@@ -275,9 +289,9 @@ onMounted(async () => {
                   <td>{{ (item.price * item.quantity).toFixed(2) }}</td>
                   <td>
                     <v-icon size="small" @click="() => {
-    OrderReceiptStore.removeStockReceiptItem(item)
-  }
-    ">mdi-delete</v-icon>
+                      OrderReceiptStore.removeStockReceiptItem(item)
+                    }
+                      ">mdi-delete</v-icon>
                   </td>
                 </tr>
               </tbody>

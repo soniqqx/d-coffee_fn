@@ -15,6 +15,7 @@ import {
   type showStockReceiptPerDay
 } from '@/types/ReportStockGraph'
 import type { CheckStock } from '@/types/CheckStock'
+import employee from '@/service/employee'
 export const useStockReceiptStore = defineStore('stock-receipt', () => {
   const loadingStore = useLoadingStore()
   const authStore = useAuthStore()
@@ -45,7 +46,8 @@ export const useStockReceiptStore = defineStore('stock-receipt', () => {
     totalPrice: 0,
     employeeId: 0,
     employeeName: '',
-    stockReceiptItems: []!
+    stockReceiptItems: []!,
+    employee: authStore.getCurrentUser()!
   }
 
   initOrderReceipt()
@@ -56,7 +58,8 @@ export const useStockReceiptStore = defineStore('stock-receipt', () => {
       totalQuantity: 0,
       totalPrice: 0,
       employeeId: authStore.getCurrentUser()!.id!,
-      employeeName: authStore.getCurrentUser()!.fullName
+      employeeName: authStore.getCurrentUser()!.fullName,
+      employee: authStore.getCurrentUser()!
     }
     stockReceiptItems.value = []
   }
@@ -120,8 +123,14 @@ export const useStockReceiptStore = defineStore('stock-receipt', () => {
   async function saveStockReceipt() {
     try {
       loadingStore.doLoad()
+      stockReceipts.value = {
+        id: -1,
+        receiptDate: new Date(),
+        employeeId: authStore.getCurrentUser()!.id!,
+        employeeName: authStore.getCurrentUser()!.fullName,
+        employee: authStore.getCurrentUser()!
+      }
       await StockReceiptService.addStockReceipt(stockReceipts.value!, stockReceiptItems.value)
-      initOrderReceipt()
       getStockReceipts()
       loadingStore.finish()
     } catch (error) {
@@ -162,7 +171,7 @@ export const useStockReceiptStore = defineStore('stock-receipt', () => {
     clearStockReceiptItems()
   }
   function clearStockReceiptItems() {
-    ;(editedStockReceiptItem.value.id = -1),
+    ; (editedStockReceiptItem.value.id = -1),
       (editedStockReceiptItem.value.name = ''),
       (editedStockReceiptItem.value.price = 0),
       (editedStockReceiptItem.value.quantity = 0),

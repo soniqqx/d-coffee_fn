@@ -6,6 +6,7 @@ import type { Stock } from '@/types/Stock'
 import type { CheckStockItem } from '@/types/CheckStockItem'
 import type { CheckStock } from '@/types/CheckStock'
 import CheckStockService from '@/service/checkstock'
+import checkstock from '@/service/checkstock'
 
 export const useCheckStockStore = defineStore('checkStock', () => {
   const loadingStore = useLoadingStore()
@@ -32,18 +33,18 @@ export const useCheckStockStore = defineStore('checkStock', () => {
     checkStockItems: []!
   }
 
-  initCheckStock()
-  function initCheckStock() {
-    checkStocks.value = {
-      id: -1,
-      checkStockDate: new Date(),
-      checkStockAmount: 0,
-      employeeId: authStore.getCurrentUser()!.id!,
-      employeeName: authStore.getCurrentUser()!.fullName,
-      employee: authStore.getCurrentUser()!
-    }
-    checkStockItems.value = []
-  }
+  // initCheckStock()
+  // function initCheckStock() {
+  //   checkStocks.value = {
+  //     id: -1,
+  //     checkStockDate: new Date(),
+  //     checkStockAmount: 0,
+  //     employeeId: authStore.getCurrentUser()!.id!,
+  //     employeeName: authStore.getCurrentUser()!.fullName,
+  //     employee: authStore.getCurrentUser()!
+  //   }
+  //   checkStockItems.value = []
+  // }
 
   const editedCheckStockItem = ref<CheckStockItem>(
     JSON.parse(JSON.stringify(initialCheckStockItems))
@@ -89,9 +90,18 @@ export const useCheckStockStore = defineStore('checkStock', () => {
   async function saveCheckStock() {
     try {
       loadingStore.doLoad()
-      await CheckStockService.addCheckStock(checkStocks.value!, checkStockItems.value)
-      initCheckStock()
+      checkStocks.value = {
+        id: -1,
+        checkStockDate: new Date(),
+        employeeId: authStore.getCurrentUser()!.id!,
+        employeeName: authStore.getCurrentUser()!.fullName,
+        employee: authStore.getCurrentUser()!
+      }
+      // getCheckStocks()
+      await CheckStockService.addCheckStock(checkStocks.value!, checkStockItems.value,)
       getCheckStocks()
+      console.log(authStore.getCurrentUser())
+      console.log(checkStocks.value)
       loadingStore.finish()
     } catch (e: any) {
       loadingStore.finish()

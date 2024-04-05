@@ -30,6 +30,7 @@ function addCheckStock(orderReceipt: CheckStock, checkStockItems: CheckStockItem
     checkStockItems: [],
     userId: 0
   }
+  console.log(orderReceipt)
   CheckStockDto.userId = orderReceipt.employeeId
   CheckStockDto.checkStockItems = checkStockItems.map((item) => {
     return {

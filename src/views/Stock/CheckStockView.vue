@@ -2,10 +2,11 @@
 import { useStockStore } from '@/stores/stock'
 import { useCheckStockStore } from '@/stores/checkstock'
 import { useAuthStore } from '@/stores/auth'
-import { computed, nextTick, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import type { VForm } from 'vuetify/components'
 import type { Stock } from '@/types/Stock'
 import type { CheckStock } from '@/types/CheckStock'
+import type { User } from '@/types/User'
 
 const stockStore = useStockStore()
 const CheckStockStore = useCheckStockStore()
@@ -41,7 +42,7 @@ const headers = [
 const itemsPerPage = ref<any>(8)
 const page = ref(1)
 const pageCount = computed(() => {
-  return Math.ceil(CheckStockStore.checkStockItems.length / itemsPerPage.value)
+  return Math.ceil(filteredCheckStock.value.length / itemsPerPage.value)
 })
 const tab = ref('')
 const search = ref('')
@@ -70,7 +71,6 @@ const filteredCheckStock = computed(() => {
     }
   });
 });
-
 
 function onSubmit() { }
 
@@ -107,7 +107,19 @@ async function save() {
   CheckStockStore.saveCheckStock()
   closeDialog()
 }
+const filteredStock = computed(() => {
+  const currentUser = authStore.getCurrentUser()
+  const currentUserRole: User | null = authStore.getCurrentUser()
+  const userId = currentUser ? currentUser.branch.id : null
 
+  return stockStore.stocks.filter((stock) => {
+    const nameMatch = stock.name.toUpperCase().includes(search.value.toUpperCase())
+    const branchMatch = stock.branch?.id === userId
+
+    if (currentUserRole!.roles.some((role) => role.name === 'Owner')) return nameMatch
+    else return nameMatch && branchMatch
+  })
+})
 function formatDate(date: Date) {
   const formattedDate = new Date(date).toLocaleDateString('en-GB', {
     day: '2-digit',
@@ -166,7 +178,7 @@ onMounted(async () => {
               <v-row>
                 <v-col cols="12" sm="12" md="4">
                   <v-select v-model="CheckStockStore.editedCheckStockItem.stock" label="Please Select Stock"
-                    :items="stockStore.stocks" item-title="name" return-object>
+                    :items="filteredStock" item-title="name" return-object>
                   </v-select>
                 </v-col>
                 <v-col cols="12" sm="12" md="4">
@@ -207,9 +219,9 @@ onMounted(async () => {
                       <td>{{ item.remain }}</td>
                       <td>
                         <v-icon size="small" @click="() => {
-    CheckStockStore.removeCheckStockItems(item)
-  }
-    ">mdi-delete</v-icon>
+                          CheckStockStore.removeCheckStockItems(item)
+                        }
+                          ">mdi-delete</v-icon>
                       </td>
                     </tr>
                   </tbody>
