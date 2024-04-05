@@ -105,6 +105,8 @@ async function save() {
   if (CheckStockStore.checkStockItems.length === 0) return
 
   CheckStockStore.saveCheckStock()
+  await stockStore.getStocks()
+  filteredStock
   closeDialog()
 }
 const filteredStock = computed(() => {
