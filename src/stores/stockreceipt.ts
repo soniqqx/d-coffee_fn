@@ -98,7 +98,7 @@ export const useStockReceiptStore = defineStore('stock-receipt', () => {
       const res = await StockReceiptService.CheckAvg(stockReceipt)
       stockReceipts.value = res.data
       stockReceiptsData.value = res.data
-      console.log(stockReceiptsData)
+
       loadingStore.finish()
     } catch (error) {
       loadingStore.finish()
@@ -110,10 +110,10 @@ export const useStockReceiptStore = defineStore('stock-receipt', () => {
     try {
       loadingStore.doLoad()
       const res = await StockReceiptService.ShowAvg()
-      console.log(res)
+
       stockReceipts.value = res.data
       stockReceiptsDa.value = res.data
-      console.log(stockReceiptsDa)
+
       loadingStore.finish()
     } catch (error) {
       loadingStore.finish()
@@ -138,13 +138,7 @@ export const useStockReceiptStore = defineStore('stock-receipt', () => {
       loadingStore.finish()
     }
   }
-  watch(
-    stockReceiptItems,
-    () => {
-      calculate()
-    },
-    { deep: true }
-  )
+
   const calculate = function () {
     stockReceipts.value!.totalQuantity = 0
     stockReceipts.value!.totalPrice = 0
@@ -207,7 +201,7 @@ export const useStockReceiptStore = defineStore('stock-receipt', () => {
       const res = await StockReceiptService.showStockExpenseReportPerYear(stockReceipt)
       // stockReceipts.value = res.data
       stockReceiptsGraph1.value = res.data
-      console.log(stockReceiptsGraph1.value)
+
     } catch (error) {
       console.error(error)
     }
@@ -217,7 +211,7 @@ export const useStockReceiptStore = defineStore('stock-receipt', () => {
       const res = await StockReceiptService.showStockUsedReportPerMonth(checkStockDate)
       // stockReceipts.value = res.data
       stockReceiptsGraph2.value = res.data
-      console.log(stockReceiptsGraph2.value)
+
     } catch (error) {
       console.error(error)
     }
@@ -227,7 +221,7 @@ export const useStockReceiptStore = defineStore('stock-receipt', () => {
       const res = await StockReceiptService.showStockRemainPerMonth(checkStockDate)
       // stockReceipts.value = res.data
       stockReceiptsGraph3.value = res.data
-      console.log(stockReceiptsGraph3.value)
+
     } catch (error) {
       console.error(error)
     }
@@ -237,7 +231,7 @@ export const useStockReceiptStore = defineStore('stock-receipt', () => {
       const res = await StockReceiptService.showStockQtyPerMonth(stockReceipt)
       // stockReceipts.value = res.data
       stockReceiptsGraph4.value = res.data
-      console.log(stockReceiptsGraph4.value)
+
     } catch (error) {
       console.error(error)
     }
@@ -247,7 +241,6 @@ export const useStockReceiptStore = defineStore('stock-receipt', () => {
       const res = await StockReceiptService.showStockReportPerDay(stockReceipt)
       // stockReceipts.value = res.data
       stockReceiptsGraph5.value = res.data
-      console.log(stockReceiptsGraph5.value)
     } catch (error) {
       console.error(error)
     }

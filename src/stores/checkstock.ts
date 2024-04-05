@@ -65,7 +65,6 @@ export const useCheckStockStore = defineStore('checkStock', () => {
     try {
       loadingStore.doLoad()
       const res = await CheckStockService.showStatusStock(checkStock)
-      console.log(res.data)
       checkStocks.value = res.data
       checkStocksData.value = res.data
       loadingStore.finish()
@@ -100,8 +99,6 @@ export const useCheckStockStore = defineStore('checkStock', () => {
       // getCheckStocks()
       await CheckStockService.addCheckStock(checkStocks.value!, checkStockItems.value,)
       getCheckStocks()
-      console.log(authStore.getCurrentUser())
-      console.log(checkStocks.value)
       loadingStore.finish()
     } catch (e: any) {
       loadingStore.finish()

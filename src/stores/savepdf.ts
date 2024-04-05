@@ -21,7 +21,7 @@ export const useSavePDFStore = defineStore('savepdf', () => {
       const imgWidth = pdf.internal.pageSize.getWidth()
       const imgHeight = (canvas.height * imgWidth) / canvas.width
 
-      pdf.addImage(imgData, 'JPEG', 0, 0, imgWidth, imgHeight)
+      pdf.addImage(imgData, 'JPEG', 0, 0, imgWidth - 100, imgHeight)
       pdf.save(`receipt${recieptStore.receipt.created}.pdf`)
     })
   }
