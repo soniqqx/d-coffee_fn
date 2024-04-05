@@ -136,7 +136,7 @@ onMounted(() => {
     </h1>
     <v-btn class="ma-2" style="background-color: darkorchid">
       <v-icon end icon="mdi-cart" size="25px" class="mr-3"></v-icon>
-      <div style="text-align: left">Total Product <br />{{ stockStore.stocks.length }}</div>
+      <div style="text-align: left">Total Product <br />{{ filteredStock.length }}</div>
     </v-btn>
     <v-btn class="ma-2" style="background-color: limegreen">
       <v-icon end icon="mdi-currency-usd" size="25px" class="mr-3"></v-icon>
@@ -161,7 +161,7 @@ onMounted(() => {
                 <v-pagination v-model="page" :length="pageCount1"></v-pagination>
               </div>
             </template>
-            <template v-slot:[`item.stock`]="{ }">
+            <template v-slot:[`item.stock`]="{}">
               <div class="text-left">
                 <v-chip color="orange-darken-2" text="Almost Out of stock" class="text-uppercase" label
                   size="small"></v-chip>
@@ -192,7 +192,7 @@ onMounted(() => {
                 <v-pagination v-model="page" :length="pageCount2"></v-pagination>
               </div>
             </template>
-            <template v-slot:[`item.stock`]="{ }">
+            <template v-slot:[`item.stock`]="{}">
               <div class="text-left">
                 <v-chip color="red" text="Out of stock" class="text-uppercase" label size="small"></v-chip>
               </div>
@@ -244,16 +244,16 @@ onMounted(() => {
     <template v-slot:[`item.stock`]="{ item }">
       <div class="text-left">
         <v-chip :color="item.quantity > 0 && item.quantity <= 10
-    ? 'orange-darken-2'
-    : item.quantity == 0
-      ? 'red'
-      : 'green'
-    " :text="item.quantity > 0 && item.quantity <= 10
-    ? 'Almost out of stock'
-    : item.quantity == 0
-      ? 'Out of stock'
-      : 'In stock'
-    " class="text-uppercase" label size="small"></v-chip>
+          ? 'orange-darken-2'
+          : item.quantity == 0
+            ? 'red'
+            : 'green'
+          " :text="item.quantity > 0 && item.quantity <= 10
+      ? 'Almost out of stock'
+      : item.quantity == 0
+        ? 'Out of stock'
+        : 'In stock'
+      " class="text-uppercase" label size="small"></v-chip>
       </div>
     </template>
     <template v-slot:[`item.actions`]="{ item }">
