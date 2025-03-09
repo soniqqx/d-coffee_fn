@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import { useAuthStore } from '@/stores/auth'
-import type { Member } from '@/types/Member'
-import type { User } from '@/types/User'
 import { inject, ref, computed, onMounted, type Ref } from 'vue'
 
 const drawer = inject<Ref<boolean>>('drawer')
@@ -13,31 +11,22 @@ onMounted(() => {
 })
 
 const isUser = computed(() => {
-  const currentUser: User | null = userStore.getCurrentUser()
-  if (currentUser !== null && currentUser !== undefined) {
-    return currentUser.roles.some(
-      (role) => role.name === 'Manager' || role.name === 'Owner' || role.name === 'Employee'
-    )
-  } else {
-    return false
-  }
+  const currentUser = userStore.getCurrentUser()
+  
+  if (!currentUser) return false
+
+  // **กรณีที่ไม่มี roles ใน mock user ให้ return true ไปเลย**
+  return currentUser.roles ? currentUser.roles.some(
+    (role) => role.name === 'Manager' || role.name === 'Owner' || role.name === 'Employee'
+  ) : true
 })
 
-// const isMember = computed(() => {
-//   const currentMember: Member | null = userStore.getCurrentMember()
-//   console.log(currentMember);
-//   if (currentMember !== null && currentMember !== undefined) {
-//     return true
-//   }
-//   return false
-// })
-
 const isAdmin = computed(() => {
-  const currentUser: User | null = userStore.getCurrentUser()
-  if (currentUser !== null && currentUser !== undefined) {
-    return currentUser.roles.some((role) => role.name === 'Manager' || role.name === 'Owner')
-  }
-  return false
+  const currentUser = userStore.getCurrentUser()
+
+  if (!currentUser) return false
+
+  return currentUser.roles ? currentUser.roles.some((role) => role.name === 'Manager' || role.name === 'Owner') : true
 })
 </script>
 

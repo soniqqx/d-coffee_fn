@@ -1,7 +1,6 @@
 import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
 import type { User } from '@/types/User'
-import authService from '@/service/auth'
 import { useMessageStore } from './massage'
 import { useRouter } from 'vue-router'
 import { useLoadingStore } from './loading'
@@ -11,27 +10,31 @@ export const useAuthStore = defineStore('auth', () => {
   const messageStore = useMessageStore()
   const router = useRouter()
   const loadingStore = useLoadingStore()
+
   const login = async function (email: string, password: string) {
     loadingStore.doLoad()
+
     try {
-      const res = await authService.login(email, password)
-      console.log(res.data)
-      // if (res.data.user) {
-      console.log('user')
-      localStorage.setItem('user', JSON.stringify(res.data.user))
-      localStorage.setItem('access_token', res.data.access_token)
-      messageStore.showMessage('Login success')
+      // **ปิดระบบ Login ชั่วคราว**
+      console.log('Bypassing login...')
+
+      // จำลองข้อมูลผู้ใช้
+      const mockUser = {
+        email: email,
+        name: 'Test User',
+      }
+
+      // บันทึกข้อมูลเข้า Local Storage
+      localStorage.setItem('user', JSON.stringify(mockUser))
+      localStorage.setItem('access_token', 'dummy_token')
+
+      messageStore.showMessage('Login success (Bypassed)')
       router.push('/')
-      // } else {
-      //   console.log('member')
-      //   localStorage.setItem('member', JSON.stringify(res.data.user))
-      //   localStorage.setItem('access_token', res.data.access_token)
-      //   router.push('/')
-      // }
     } catch (e: any) {
       console.log(e.message)
       messageStore.showMessage(e.message)
     }
+
     loadingStore.finish()
   }
 
@@ -57,7 +60,8 @@ export const useAuthStore = defineStore('auth', () => {
   function getToken(): string | null {
     const strToken = localStorage.getItem('access_token')
     if (strToken === null) return null
-    return JSON.parse(strToken)
+    return strToken // ไม่ต้อง JSON.parse() เพราะมันเป็น string อยู่แล้ว
   }
+
   return { getCurrentMember, getCurrentUser, login, getToken, logout }
 })
